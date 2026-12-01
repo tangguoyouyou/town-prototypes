@@ -1,0 +1,716 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>原型 × 需求 · 联动评审示例</title>
+<style>
+:root{--rv-brand:#ff6b20;--rv-soft:#fff3eb;--rv-ink:#252c38;--rv-muted:#78818f;--rv-line:#e6e8ed;--rv-bg:#f2f3f6}
+*{box-sizing:border-box}body{margin:0;color:var(--rv-ink);background:var(--rv-bg);font:14px/1.65 "Microsoft YaHei",sans-serif}button,input,select{font:inherit}button{cursor:pointer}button:disabled{cursor:not-allowed}button:focus-visible,input:focus-visible,select:focus-visible,[tabindex]:focus-visible{outline:3px solid #2563eb;outline-offset:3px}button{border:1px solid var(--rv-line);border-radius:7px;padding:7px 13px;background:#fff;color:inherit}h1,h2,h3,p{margin:0}.rv-top{height:78px;display:flex;gap:14px;align-items:center;padding:0 26px;background:#fff;border-bottom:1px solid var(--rv-line)}.rv-logo{background:var(--rv-brand);color:#fff;width:38px;height:38px;border-radius:11px;display:grid;place-items:center;font-weight:800}.rv-top h1{font-size:17px}.rv-sub{color:var(--rv-muted);font-size:12px}.rv-status{margin-left:auto;border:1px solid #fed5b9;background:var(--rv-soft);color:#b44b16;border-radius:20px;padding:4px 12px;font-size:12px}.rv-toolbar{display:flex;gap:14px;align-items:center;padding:12px 26px;background:#fff;border-bottom:1px solid var(--rv-line);min-height:64px}.rv-tabs{display:flex;gap:6px;flex-wrap:wrap}.rv-tabs button{border-color:transparent;background:transparent;color:#626b79}.rv-tabs button[aria-pressed=true]{color:#cf5318;background:var(--rv-soft);font-weight:bold}.rv-tools{display:flex;align-items:center;gap:12px;margin-left:auto;white-space:nowrap;font-size:12px;color:var(--rv-muted)}.rv-tools label{cursor:pointer;display:flex;gap:5px;align-items:center}.rv-workspace{display:grid;grid-template-columns:minmax(0,1fr) 390px;height:calc(100dvh - 142px)}.rv-canvas,.rv-docs{overflow:auto;scroll-behavior:smooth}.rv-canvas{padding:24px 30px 50px}.rv-docs{border-left:1px solid #f1d5b9;background:#fffbf2;padding:20px}.rv-intro{display:flex;justify-content:space-between;gap:16px;margin-bottom:20px;align-items:center}.rv-intro h2{font-size:16px}.rv-pill{font-size:11px;border-radius:4px;padding:3px 7px;background:#fff;color:#7b818c}.rv-section{margin-bottom:30px;scroll-margin-top:20px}.rv-section-title{display:flex;align-items:center;gap:9px;font-weight:bold;margin-bottom:12px;font-size:13px}.rv-square{width:23px;height:23px;display:grid;place-items:center;background:var(--rv-brand);color:#fff;border-radius:5px;font-size:12px}.rv-path{font-size:11px;font-weight:normal;color:var(--rv-muted)}.rv-stage{background:#fff;border:1px solid var(--rv-line);border-radius:12px;padding:24px;box-shadow:0 2px 6px #242e4003}.rv-stage.mobile{padding:20px;background:#e9ecf0}.rv-note{border:1px solid #ffd7bc;border-radius:6px;padding:10px 13px;color:#a05228;background:#fffaf6;font-size:12px;margin-bottom:20px}.rv-docs h2{font-size:16px}.rv-doc-intro{font-size:12px;color:#916b45;margin:8px 0 14px}.rv-search{width:100%;border:1px solid #ecd6bb;background:#fff;border-radius:7px;padding:9px 11px;outline:none}.rv-count{font-size:11px;color:#917a61;margin:10px 0}.rv-rule{border:1px solid #eddcc2;border-radius:10px;padding:15px;background:#fffdf7;margin-bottom:12px;scroll-margin:12px;transition:border-color .15s,box-shadow .15s}.rv-rule.selected{border-color:var(--rv-brand);box-shadow:0 0 0 3px #ff6b2014;background:#fff}.rv-rule-meta{font-size:10px;color:#a5825d;letter-spacing:.2px;margin:9px 0 7px;overflow-wrap:anywhere}.rv-rule-title{display:flex;align-items:center;text-align:left;gap:8px;font-weight:bold;font-size:13px;border:0;background:none;padding:0;width:100%}.rv-number{border-radius:50%;min-width:22px;height:22px;background:var(--rv-brand);color:#fff;display:inline-grid;place-items:center;font-size:11px}.rv-rule p,.rv-rule li{font-size:12px;color:#6f6252}.rv-rule ul{margin:5px 0 10px;padding-left:18px}.rv-rule h3{font-size:11px;color:#a05422;margin-top:12px}.rv-rule-footer{display:flex;justify-content:space-between;align-items:center;margin-top:13px}.rv-rule-footer button{font-size:11px;color:#c45b26;border-color:#f5dbc8;padding:4px 8px}.rv-rule-footer a{font-size:11px;color:#a06c45}.rv-shared{margin-top:20px;padding:14px;border:1px dashed #e4c9a5;border-radius:8px;font-size:12px;color:#886849}.rv-shared summary{cursor:pointer;font-weight:bold}.rv-shared p{margin-top:8px}.rv-empty{padding:25px 8px;color:#947b60;font-size:13px}.rv-hotspot{position:relative;border:1px dashed #f9c9a5;border-radius:7px;transition:background .15s;scroll-margin:24px}.rv-hotspot:hover{background:#fff8f1}.rv-hotspot.rv-selected{outline:2px solid var(--rv-brand);outline-offset:2px;background:#fff6ee}.rv-marker{position:absolute;right:-11px;top:50%;transform:translateY(-50%);width:23px;height:23px;border:2px solid #fff;border-radius:50%;padding:0;color:#fff;background:var(--rv-brand);font-size:11px;line-height:19px;box-shadow:0 1px 4px #df6b2433;z-index:2}.rv-no-markers .rv-marker{display:none}.rv-no-markers .rv-hotspot{border-color:transparent}.rv-toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#253041;color:#fff;border-radius:8px;padding:11px 22px;max-width:90vw;z-index:50;box-shadow:0 6px 25px #0002;font-size:13px}.rv-toast:empty{display:none}.rv-help{margin-top:12px;font-size:11px;color:var(--rv-muted)}
+/* 示例业务区域。新项目可在这些位置沿用已有移动端／后台组件。 */
+.demo-tabs{display:flex;gap:30px;border-bottom:1px solid var(--rv-line);padding-bottom:13px;font-size:12px;color:#808897;margin-bottom:20px}.demo-tabs b{color:var(--rv-brand)}.demo-form{max-width:760px;margin:0 auto}.demo-row{display:flex;align-items:center;gap:20px;min-height:52px;padding:10px 22px;margin:4px 0}.demo-label{width:110px;text-align:right;font-size:13px}.demo-row label{font-size:13px;display:flex;align-items:center;gap:6px}.demo-row input{accent-color:var(--rv-brand)}.demo-new{font-size:10px;color:var(--rv-brand);border:1px solid #ffd5ba;border-radius:4px;padding:1px 5px}.demo-footer{display:flex;gap:12px;margin:30px 0 5px 152px}.demo-primary{border-color:var(--rv-brand);background:var(--rv-brand);color:#fff;min-width:85px}.demo-scenarios{display:flex;gap:8px;align-items:center;font-size:12px;flex-wrap:wrap;margin-bottom:16px}.demo-scenarios select{border:1px solid var(--rv-line);border-radius:6px;padding:6px;background:#fff}.demo-phones{display:flex;gap:24px;justify-content:center;flex-wrap:wrap}.demo-phone-wrap{width:280px;max-width:100%}.demo-phone-label{font-size:11px;color:#68717f;margin-bottom:8px}.demo-phone{background:#fff;border:5px solid #fff;border-radius:24px;box-shadow:0 8px 24px #2e374714;overflow:hidden;min-height:355px}.demo-status{display:flex;justify-content:space-between;padding:8px 13px;font-size:10px}.demo-mobile-head{background:var(--rv-brand);color:#fff;padding:20px 13px 28px;font-size:20px;font-weight:bold}.demo-shop{margin:16px 10px;padding:15px 12px}.demo-shop-title{font-weight:bold;margin-bottom:8px}.demo-tags{display:flex;gap:6px;font-size:10px;align-items:center}.demo-tag{color:#21865f;background:#eaf8ef;border-radius:4px;padding:2px 5px}.demo-tag.off{color:#9298a3;background:#f0f1f4}.demo-desc{font-size:11px;color:#8c939e;margin-top:10px}.demo-entry{padding:13px 12px;margin:16px 10px;font-size:13px;display:flex;align-items:center;gap:8px}.demo-entry button:first-child{border:0;background:none;padding:0;text-align:left;flex:1;color:#424c5a}.demo-entry button:disabled{color:#a0a6af}.demo-player{height:175px;background:#e3e8eb;border-radius:9px;margin:12px;display:grid;place-items:center;color:#6c7884;text-align:center;font-size:12px;padding:15px}.demo-player.playing{background:#e8f1ea;color:#51775b}.demo-back{font-size:12px;margin:5px 12px}.demo-player-title{text-align:center;font-size:14px;border-bottom:1px solid #eee;padding:10px}.demo-phone .rv-marker{right:-5px}
+@media(min-width:1600px){.rv-workspace{grid-template-columns:minmax(0,1fr) 430px}.rv-canvas{padding-left:45px;padding-right:45px}}
+@media(max-width:1050px){.rv-workspace{grid-template-columns:minmax(0,1fr) 335px}.rv-canvas{padding:20px 18px}.rv-docs{padding:16px}.rv-status{display:none}.rv-stage{padding:18px 14px}}
+@media(max-width:760px){.rv-top{height:auto;min-height:78px;padding:14px 16px}.rv-top h1{font-size:15px}.rv-toolbar{padding:10px 12px;flex-wrap:wrap;gap:8px}.rv-tools{margin-left:0}.rv-workspace{display:block;height:auto}.rv-canvas,.rv-docs{overflow:visible}.rv-docs{border-left:0;border-top:1px solid #f1d5b9}.rv-intro{align-items:flex-start}.rv-path{display:none}.demo-row{gap:9px;padding:10px}.demo-label{width:100px}.demo-footer{margin-left:10px}.rv-stage.mobile{padding:15px}.rv-rule{scroll-margin:15px}}
+@media(prefers-reduced-motion:reduce){.rv-canvas,.rv-docs{scroll-behavior:auto}*{transition:none!important}}
+@media print{.rv-workspace{display:block;height:auto}.rv-canvas,.rv-docs{overflow:visible}.rv-toolbar,.rv-marker,.rv-toast{display:none}.rv-rule,.rv-stage{break-inside:avoid}.rv-docs{border:0}}
+/* 评审壳布局。业务样式保留在原模板中。 */
+body{height:100dvh;display:flex;flex-direction:column;overflow:hidden}
+.rv-top{height:auto;min-height:68px;flex-shrink:0;padding:12px 24px}.rv-top h1{font-size:17px}.rv-toolbar{min-height:56px;flex-shrink:0;padding:8px 24px;flex-wrap:wrap}.rv-tools{gap:12px}.rv-tabs{gap:4px}.rv-tabs button{padding:6px 12px}.rv-context{display:flex;gap:16px;align-items:center;padding:9px 24px;background:#fafbfc;border-bottom:1px solid var(--rv-line);flex-shrink:0;font-size:12px;flex-wrap:wrap}.rv-page-picker{display:flex;gap:8px;align-items:center;min-width:0;white-space:nowrap}.rv-page-picker select{max-width:320px;min-width:160px}.rv-context select,.rv-jump-label select{padding:6px 9px;border:1px solid var(--rv-line);background:#fff;border-radius:6px;color:var(--rv-ink);min-width:0}.rv-context-hint{color:var(--rv-muted);flex:1}.rv-mode,.rv-reading{display:flex;gap:3px;background:#eef0f4;padding:3px;border-radius:8px}.rv-mode button,.rv-reading button{background:transparent;border-color:transparent;padding:5px 11px;font-size:12px;color:#667181;white-space:nowrap}.rv-mode button[aria-pressed=true],.rv-reading button[aria-pressed=true]{background:#fff;color:#b44b16;box-shadow:0 1px 4px #0001;font-weight:bold}
+.rv-workspace{--rv-doc-width:440px;display:grid;grid-template-columns:minmax(0,1fr) 10px var(--rv-doc-width);height:auto;flex:1;min-height:0;min-width:0}.rv-canvas{padding:24px;min-width:0;min-height:0;overscroll-behavior:contain;overflow:auto}.rv-docs{padding:0;display:flex;flex-direction:column;min-width:0;min-height:0;overflow:hidden;border:0}.rv-doc-head{padding:16px 18px 12px;background:#fffbf2;border-bottom:1px solid #eddcc2;flex-shrink:0;z-index:3}.rv-doc-heading{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}.rv-doc-heading h2{font-size:15px}.rv-kbd{font-size:11px;border:1px solid #e9dac4;border-radius:4px;color:#9b876d;padding:0 5px}.rv-search-row{display:flex;position:relative}.rv-search{font-size:13px;padding:9px 36px 9px 10px}.rv-search::-webkit-search-cancel-button{display:none}#clear-search{position:absolute;right:3px;top:3px;border:0;background:transparent;padding:2px 8px;font-size:20px;color:#967b5f}.rv-reading{margin-top:10px}.rv-reading button{flex:1;padding:5px 4px}.rv-jump-label{display:flex;gap:8px;align-items:center;font-size:11px;color:#917a61;margin-top:10px}.rv-jump-label select{flex:1;width:0;font-size:12px}.rv-progress{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px}.rv-count{margin:0;font-size:11px}.rv-progress>div{display:flex;gap:4px}.rv-progress button{padding:2px 8px;font-size:11px}.rv-progress button:disabled{opacity:.4}.rv-selection-hint{color:#9a744d;font-size:11px;margin-top:7px;overflow-wrap:anywhere}.rv-doc-body{padding:16px 18px 28px;overflow:auto;min-height:0;overscroll-behavior:contain;scroll-behavior:smooth}.rv-rule{padding:16px;background:#fffdf8}.rv-rule-title{font-size:14px;line-height:1.6;align-items:flex-start}.rv-number{flex-shrink:0}.rv-rule-meta{font-size:11px;color:#8b735b}.rv-rule p,.rv-rule li{font-size:13px;line-height:1.85;color:#5e564c}.rv-rule h3,.rv-rule summary{font-size:12px;color:#9d5523;font-weight:bold}.rv-rule summary{cursor:pointer;padding:7px 0}.rv-rule details{border-top:1px solid #f2e9db;margin-top:9px}.rv-rule ul{padding-left:20px}.rv-rule-footer{flex-wrap:wrap;gap:8px}.rv-rule-footer button{font-size:12px}.rv-rule-sections{display:flex;flex-direction:column}.rv-rule-sections>section,.rv-rule-sections>details{order:3}.rv-lens-qa .rv-acceptance{order:0;border:1px solid #c4decf;background:#f1faf4;border-radius:7px;padding:4px 10px}.rv-lens-qa .rv-exceptions{order:1}.rv-lens-dev .rv-rules{border-left:3px solid #c4d2ef;padding-left:10px;order:0}.rv-lens-dev .rv-development{order:1}.rv-lens-note{font-size:11px;color:#88735e;margin:0 0 12px}.rv-cases{margin:8px 0}.rv-case{padding:10px;background:#fff;border:1px solid #e3eadf;border-radius:6px;margin-top:8px}.rv-case b{font-size:12px}.rv-case p{margin-top:4px}.rv-no-target{font-size:11px;color:#8b8173}.rv-empty button{font-size:12px;margin-top:12px}.rv-focus-hint{border-left:3px solid #d4b17c;padding-left:10px;margin-bottom:12px;color:#8a6b43;font-size:12px}
+.rv-hotspot{border-color:transparent}.rv-hotspot:hover{background:transparent}.rv-hotspot.rv-hover,.rv-rule.rv-hover{outline:2px solid #4077d6;outline-offset:2px;background:#f0f6ff}.rv-hotspot.rv-selected{outline:2px solid var(--rv-brand);outline-offset:2px;background:#fff6ee}.rv-rule.selected{box-shadow:0 0 0 2px #ff6b2018}.rv-marker{min-width:26px;width:26px;height:26px;line-height:22px;font-size:12px}.rv-no-markers .rv-marker{display:none}.rv-stage{overflow:visible}.rv-splitter{cursor:col-resize;background:#f4eada;position:relative;touch-action:none}.rv-splitter:before{content:'';position:absolute;left:3px;top:45%;width:4px;height:36px;border-radius:4px;background:#cfb99a}.rv-splitter:hover,.rv-splitter:focus-visible{background:#f2d3a8}.rv-resizing{cursor:col-resize;user-select:none}.rv-resizing .rv-canvas,.rv-resizing .rv-doc-body{scroll-behavior:auto}
+#review-lines{position:fixed;inset:0;width:100vw;height:100dvh;pointer-events:none;z-index:20;overflow:hidden}#review-lines path{fill:none;stroke:#4077d6;stroke-width:2;stroke-dasharray:5 4;filter:drop-shadow(0 1px 1px #fff)}#review-lines circle{fill:#4077d6;stroke:#fff;stroke-width:2}#review-lines[hidden]{display:none}.rv-prototype-only .rv-workspace{grid-template-columns:minmax(0,1fr)}.rv-prototype-only .rv-docs,.rv-prototype-only .rv-splitter,.rv-prototype-only #review-lines{display:none}.rv-prototype-only .rv-marker{display:none}.rv-prototype-only .rv-hotspot{outline:0;background:transparent}
+@media(max-width:1150px){.rv-context-hint{display:none}.rv-canvas{padding:18px}.rv-stage{padding:18px 12px}.demo-tabs{gap:12px;flex-wrap:wrap}.demo-row{gap:12px;padding:10px}.demo-label{width:100px;flex-shrink:0}.demo-footer{margin-left:20px}}
+@media(max-width:860px){body{height:auto;min-height:100dvh;overflow:auto}.rv-top{padding:12px 16px}.rv-toolbar{padding:8px 12px;gap:8px}.rv-tabs{width:100%;flex-wrap:nowrap;overflow-x:auto}.rv-tabs button{flex-shrink:0}.rv-tools{margin-left:0}.rv-context{padding:8px 12px;gap:8px}.rv-page-picker{flex:1}.rv-page-picker select{width:100%;max-width:none;min-width:100px}.rv-mode button{padding:5px 8px}.rv-workspace{display:block;flex:none}.rv-canvas{overflow:visible;padding:16px 12px}.rv-docs{display:flex;border-top:1px solid #e5cfb0;overflow:visible}.rv-doc-body{overflow:visible;padding:14px 12px}.rv-doc-head{padding:14px 12px}.rv-splitter,#review-lines{display:none}.rv-prototype-only .rv-docs{display:none}.rv-intro{flex-wrap:wrap}.rv-path{display:none}.demo-row{gap:10px;flex-wrap:wrap}.demo-label{width:100px}.demo-phone-wrap{width:280px}.rv-jump-label select{padding:8px}.rv-rule{scroll-margin:16px}.rv-rule-title{font-size:15px}}
+@media(prefers-reduced-motion:reduce){.rv-doc-body{scroll-behavior:auto}#review-lines path{stroke-dasharray:none}}
+@media print{body{display:block;height:auto;overflow:visible}.rv-workspace{display:block}.rv-canvas,.rv-docs,.rv-doc-body{display:block!important;overflow:visible}.rv-top{padding:0 0 16px}.rv-toolbar,.rv-context,.rv-splitter,.rv-doc-head,#review-lines,.rv-marker,.rv-toast{display:none!important}.rv-rule{break-inside:avoid}.rv-docs{border:0}.rv-rule details>*{display:block}.rv-rule-footer{display:none}}
+
+[hidden]{display:none!important}.rv-tabs{flex-wrap:wrap}.rv-toolbar{gap:10px;flex-wrap:wrap}.rv-tools{flex-wrap:wrap}.rv-tabs #document-tab{border-left:1px solid #e2e8f0;border-radius:0;margin-left:8px;padding-left:20px}.rv-tabs #document-tab[aria-pressed=true]{border-radius:6px}
+.review-document{display:grid;grid-template-columns:235px minmax(0,1fr);height:calc(100vh - 126px);background:#f5f7fb;overflow:hidden;color:#253b56}.md-sidebar{background:white;border-right:1px solid #e2e8f0;padding:24px 14px;overflow:auto}.md-sidebar h2{font-size:18px;margin:0 8px 8px}.md-sidebar p{font-size:12px;color:#7c8fa8;margin:0 8px 20px}.md-sidebar nav{display:grid;gap:5px}.md-sidebar button{background:transparent;border:0;border-radius:6px;padding:12px 14px;text-align:left;color:#48627c;cursor:pointer;font-size:13px}.md-sidebar button[aria-pressed=true]{background:#eaf3ff;color:#1677ff;font-weight:600}.md-main{min-width:0;display:flex;flex-direction:column;overflow:hidden}.md-tools{display:flex;align-items:center;gap:12px;padding:18px 24px;background:white;border-bottom:1px solid #e2e8f0;flex-wrap:wrap}.md-tools>div{margin-right:auto}.md-tools h2{font-size:18px;margin:0 0 4px}.md-tools p{font-size:12px;color:#8191a5;margin:0}.md-tools label{font-size:11px;color:#71829a}.md-tools input{display:block;border:1px solid #d9e2ed;border-radius:5px;padding:8px;font-size:12px;width:205px}.md-tools button,.local-tools button{background:white;border:1px solid #d8e1ed;border-radius:5px;padding:8px 12px;color:#3b5572;font-size:12px;cursor:pointer}.md-reading{display:grid;grid-template-columns:190px minmax(0,1fr);gap:24px;overflow:auto;padding:24px}.md-reading>nav{display:flex;flex-direction:column;gap:6px;max-height:65vh;overflow:auto;position:sticky;top:0}.md-reading>nav button{border:0;background:transparent;text-align:left;font-size:11px;color:#7c8da1;padding:5px;cursor:pointer;line-height:1.6}.md-reading>nav .level-h3{padding-left:14px}.md-content{padding:26px 34px;background:white;border:1px solid #e3e9f0;border-radius:8px;min-width:0;line-height:1.9;font-size:14px;overflow-wrap:anywhere;scroll-margin-top:24px}.md-content h1{font-size:25px}.md-content h2{font-size:20px;border-bottom:1px solid #edf0f5;padding-bottom:12px;margin-top:30px}.md-content h3{font-size:16px}.md-content pre{white-space:pre-wrap;background:#f4f7fb;padding:16px;border-radius:6px}.md-content code{font-size:12px}.md-content blockquote{background:#eff6ff;border-left:3px solid #88baff;padding:12px 18px;margin-left:0}.md-table{overflow:auto}.md-content table{border-collapse:collapse;width:100%;font-size:12px}.md-content th,.md-content td{border:1px solid #e0e7f0;padding:8px;text-align:left}.md-content th{background:#f5f8fc}.viewing-markdown .rv-link-mobile,.viewing-markdown .rv-connection{display:none!important}
+@media(max-width:900px){.review-document{grid-template-columns:180px minmax(0,1fr)}.md-reading{display:block;padding:14px}.md-reading>nav{display:none}.md-content{padding:16px}.md-tools{padding:14px}.md-tools label{width:100%}.md-tools input{width:100%}}
+@media(max-width:600px){.review-document{display:flex;flex-direction:column;height:auto;min-height:80vh}.md-sidebar{padding:12px;overflow:visible}.md-sidebar p{display:none}.md-sidebar nav{display:flex;flex-wrap:wrap;gap:4px}.md-sidebar button{padding:7px 10px;font-size:11px}.md-main{overflow:visible}.md-reading{overflow:visible}.md-tools h2{font-size:16px}}
+
+[hidden]{display:none!important}.rv-tabs #document-tab{border-left:1px solid #e1d4c7;margin-left:6px;padding-left:18px}.review-document{height:auto;flex:1;min-height:0}.md-sidebar{padding:20px 14px}.md-sidebar nav button{width:100%}.md-main{min-height:0}.md-reading{min-height:0}.md-tools{padding:14px 20px;gap:8px}.md-tools button{padding:7px 10px}.md-tools input{width:220px}.md-result{width:100%;font-size:11px;color:#8b7e6c}.md-mobile-toc{display:none}.md-content{padding:24px 28px}.md-content h1{font-size:24px;line-height:1.5}.md-content h2{font-size:19px}.md-content h3{margin-top:22px}.md-content h1,.md-content h2,.md-content h3{scroll-margin:20px}.md-source{overflow-wrap:anywhere;white-space:pre-wrap}.viewing-markdown #review-lines{display:none!important}
+@media(max-width:1050px){.review-document{grid-template-columns:180px minmax(0,1fr)}.md-reading{display:block;padding:14px}.md-reading>nav{display:none}.md-mobile-toc{display:flex!important;gap:8px;align-items:center;width:100%}.md-mobile-toc select{min-width:0;flex:1;border:1px solid #d9e2ed;padding:7px;background:#fff}.md-tools{padding:12px}.md-tools label{width:100%}.md-tools input{width:100%}}
+@media(max-width:860px){.review-document{display:flex;flex-direction:column;flex:none;height:auto;min-height:70vh}.md-sidebar{padding:12px;overflow:visible;border-bottom:1px solid #e1e7ef}.md-sidebar p{display:none}.md-sidebar nav{display:flex;gap:5px;flex-wrap:wrap}.md-sidebar nav button{width:auto;padding:6px 9px;font-size:12px}.md-main{overflow:visible}.md-reading{overflow:visible}.md-content{padding:16px}.md-tools h2{font-size:17px}.md-tools button{font-size:12px}.md-content h1{font-size:20px}}
+@media print{.viewing-markdown .rv-workspace{display:none!important}.viewing-markdown .review-document{display:block}.md-sidebar,.md-tools,.md-reading>nav{display:none!important}.md-main,.md-reading{display:block;overflow:visible;padding:0}.md-content{border:0;padding:0}.md-content pre{white-space:pre-wrap}}
+
+
+.demo-library{position:relative;border:1px solid #e5e9ef;background:#fff;color:#38465b;font-size:12px}.demo-library>header{display:flex;gap:24px;padding:18px;border-bottom:1px solid #e5e9ef}.demo-library-layout{display:flex;min-height:430px}.demo-library-layout>aside{display:flex;flex-direction:column;gap:12px;padding:22px 12px;background:#fff;border-right:1px solid #e8edf3;min-width:130px}.demo-library-layout>aside button{text-align:left;border:0;color:#1874cd;background:#eef7ff}.demo-library-main{flex:1;min-width:0;padding:22px}.demo-library-main h3{font-size:17px;margin-bottom:10px}.demo-library-main p{font-size:12px;color:#6b7b8d}.demo-library-tools{display:flex;gap:10px;margin:22px 0}.demo-library-tools input{min-width:0;max-width:250px;flex:1;padding:8px;border:1px solid #dbe3ec}.demo-library-table{overflow:auto}.demo-library table{border-collapse:collapse;min-width:640px;width:100%}.demo-library th,.demo-library td{padding:12px;border-bottom:1px solid #e5eaf1;text-align:left;white-space:nowrap}.demo-library th{background:#f5f7fa;color:#718096}.demo-library td input{width:66px;border:1px solid #dbe3ec;padding:5px}.demo-library td button{margin-left:8px;color:#1772c5;border:0;padding:2px}.demo-overlay{position:absolute;inset:0;background:#26344966;display:flex;align-items:center;justify-content:center;padding:30px;z-index:5}.demo-dialog{background:#fff;border-radius:8px;box-shadow:0 12px 50px #182d4f33;padding:24px;width:min(450px,100%);max-height:90%;overflow:auto}.demo-dialog h3{margin-bottom:20px}.demo-dialog label{display:flex;gap:12px;align-items:center;margin:16px 0}.demo-dialog label input:not([type=checkbox]){min-width:0;max-width:100%;flex:1;padding:8px;border:1px solid #dce3ed}.demo-dialog footer{text-align:right;margin-top:25px}.demo-dialog footer button:last-child{background:#1480e6;color:#fff}.demo-preview{width:80px;height:80px;object-fit:cover}.rv-sample-reference{padding:0 24px 20px;font-size:12px;color:#768398}.rv-sample-reference img{max-width:100%;height:auto;border:1px solid #e3e8ef;margin-top:15px}.viewing-markdown .rv-sample-reference{display:none}@media(max-width:860px){.demo-library-layout>aside{min-width:90px;padding:10px 5px}.demo-library-layout>aside button{font-size:10px;padding:6px}.demo-library-main{padding:12px}.demo-overlay{padding:12px}.demo-dialog{padding:15px}.demo-dialog label{flex-wrap:wrap}}
+
+.rv-rule h3.rv-rule-title{font-size:13px;margin:0;color:var(--rv-ink);cursor:default}
+.rv-rule-number{display:inline-grid;place-items:center;min-width:23px;height:23px;padding:0 5px;background:#ff6b20;color:#fff;border-radius:6px;font:600 12px/1 sans-serif;margin-right:8px;vertical-align:middle}
+.rv-marker{border-radius:50%!important;display:grid;place-items:center;padding:0;line-height:1}.rv-rule-number{border-radius:50%!important}
+/* 宁夏门店上报 · 业务页面样式（评审壳内作用域 bx-） */
+.bx-top{padding:12px 2px 0;margin-bottom:14px}
+.bx-crumb{font-size:11px;color:#9aa2ad;margin-bottom:10px}
+.bx-crumb b{color:#606872;font-weight:600}
+.bx-title{display:flex;align-items:baseline;gap:14px;margin-bottom:12px;flex-wrap:wrap}
+.bx-title h2{font-size:17px;font-weight:700;color:#30343b;margin:0}
+.bx-title span{font-size:11px;color:#9aa2ad}
+.bx-bar{display:flex;gap:0;border-bottom:1px solid #e8eaf0;margin-bottom:12px}
+.bx-bar span{padding:9px 18px;font-size:13px;color:#7a828e;cursor:default;position:relative;font-weight:500}
+.bx-bar span.on{color:#ff6b35;font-weight:700}
+.bx-bar span.on::after{content:'';position:absolute;left:0;right:0;bottom:-1px;height:2px;background:#ff6b35;border-radius:2px}
+.bx-note{background:#fff8ed;border:1px solid #ffe2b8;color:#a85c00;font-size:11px;padding:6px 11px;border-radius:6px;display:inline-block}
+.bx-card{border:none;background:#fff;border-radius:6px;margin-bottom:12px;overflow:hidden}
+.bx-card-h{padding:11px 14px;border-bottom:1px solid #f0f1f4;display:flex;align-items:center;justify-content:space-between;gap:10px;background:#fff}
+.bx-card-h b{font-size:13px;color:#30343b;font-weight:700}
+.bx-card-h>span{font-size:11px;color:#9aa2ad}
+.bx-filter{padding:13px 14px;display:flex;align-items:flex-end;gap:14px;flex-wrap:wrap}
+.bx-filter label{display:flex;flex-direction:column;gap:5px;font-size:11px;color:#606872}
+.bx-filter input{height:31px;border:1px solid #dfe2e9;border-radius:5px;padding:0 9px;font-size:12px;outline:none;color:#30343b;background:#fff;min-width:0;width:200px}
+.bx-filter input:focus{border-color:#ff6b35}
+.bx-range{display:flex;align-items:center;gap:6px;color:#9aa2ad}
+.bx-range input{width:130px}
+.bx-btns{display:flex;gap:8px;margin-left:auto}
+.bx-btns button{height:31px;padding:0 14px;border-radius:5px;border:1px solid #dfe2e9;background:#fff;color:#606872;font-size:12px;cursor:pointer}
+.bx-btns button:hover{border-color:#ff6b35;color:#ff6b35}
+.bx-btns .bx-primary{background:#ff6b35;border-color:#ff6b35;color:#fff;font-weight:600}
+.bx-btns .bx-primary:hover{background:#e85a26;color:#fff}
+.bx-table{width:100%;border-collapse:collapse;font-size:12px}
+.bx-table th{background:#f7f8fa;color:#606872;font-weight:600;padding:9px 12px;text-align:left;border-bottom:1px solid #e8eaf0;white-space:nowrap}
+.bx-table td{padding:9px 12px;border-bottom:1px solid #eef0f3;color:#30343b;white-space:nowrap}
+.bx-table tbody tr:last-child td{border-bottom:none}
+.bx-empty{text-align:center;color:#9aa2ad;padding:22px!important}
+.bx-tag{display:inline-block;font-size:11px;padding:2px 8px;border-radius:4px;font-weight:500}
+.bx-t-green{background:#e7f8ef;color:#12b76a}
+.bx-t-red{background:#fdeceb;color:#f0453a}
+.bx-t-grey{background:#f0f1f4;color:#98a0ab}
+.bx-t-orange{background:#fff2ec;color:#ff6b35}
+.bx-t-blue{background:#eaf2ff;color:#2e7cf6}
+.bx-link{border:0;background:none;color:#ff6b35;font-size:12px;font-weight:600;cursor:pointer;padding:0}
+.bx-link:hover{text-decoration:underline}
+.bx-sum-cards{display:flex;gap:30px;padding:14px;border-bottom:1px solid #e8eaf0;flex-wrap:wrap}
+.bx-sum-cards>div{font-size:12px;color:#8f95a1}
+.bx-sum-cards>div b{font-size:21px;color:#30343b;font-weight:700;margin:0 3px}
+.bx-sum-cards .hl b{color:#ff6b35}
+.bx-rate{display:flex;align-items:center;gap:8px}
+.bx-track{width:92px;height:7px;background:#eef0f4;border-radius:4px;overflow:hidden;display:inline-block}
+.bx-track i{display:block;height:100%;background:#ff6b35;border-radius:4px}
+.bx-track i.low{background:#f0453a}
+.bx-track i.mid{background:#f79009}
+.bx-rate b{width:38px;text-align:right;font-variant-numeric:tabular-nums}
+.bx-back{margin-bottom:10px}
+.bx-back button{border:0;background:none;color:#ff6b35;font-size:12px;font-weight:600;cursor:pointer;padding:0}
+/* 小镇下钻 · 右侧抽屉 */
+/* 原型舞台作为弹窗/抽屉的定位容器：仅覆盖左侧原型区，不遮挡右侧需求说明 */
+.rv-stage{position:relative}
+.bx-drawer-mask{position:absolute;inset:0;background:rgba(15,18,25,.45);z-index:90}
+.bx-drawer{position:absolute;top:0;right:0;bottom:0;width:760px;max-width:92vw;background:#fff;z-index:91;display:flex;flex-direction:column;box-shadow:-12px 0 40px rgba(0,0,0,.18)}
+.bx-drawer-h{padding:14px 18px;border-bottom:1px solid #eef0f3;display:flex;align-items:center;justify-content:space-between;flex:none;background:#fff}
+.bx-drawer-h b{font-size:14px;color:#30343b}
+.bx-drawer-b{padding:14px 18px;overflow:auto;background:#fff}
+.bx-drawer-b .bx-stat{margin-bottom:14px}
+.bx-mask{position:absolute;inset:0;background:rgba(18,22,30,.45);display:flex;align-items:center;justify-content:center;padding:20px;z-index:120}
+.bx-modal{background:#fff;border-radius:10px;width:720px;max-width:100%;max-height:88%;display:flex;flex-direction:column;box-shadow:0 18px 60px rgba(0,0,0,.25)}
+.bx-modal-h{padding:13px 18px;border-bottom:1px solid #e8eaf0;display:flex;align-items:center;justify-content:space-between}
+.bx-modal-h b{font-size:14px}
+.bx-x{border:0;background:none;font-size:16px;color:#98a0ab;cursor:pointer}
+.bx-modal-b{padding:16px 18px;overflow:auto;flex:1}
+.bx-sec{font-size:13px;font-weight:700;margin:2px 0 10px;padding-left:8px;border-left:3px solid #ff6b35}
+.bx-sec small{font-weight:400;color:#9aa2ad;font-size:11px;margin-left:8px}
+.bx-kv{display:grid;grid-template-columns:repeat(3,1fr);gap:10px 16px;margin-bottom:20px}
+.bx-kv>div span{display:block;font-size:11px;color:#9aa2ad}
+.bx-kv>div b{display:block;font-size:12px;color:#30343b;margin-top:3px;font-weight:600}
+.bx-foot{font-size:11px;color:#9aa2ad;margin-top:9px}
+.bx-modal-f{padding:11px 18px;border-top:1px solid #e8eaf0;text-align:right}
+.bx-modal-f button{height:30px;padding:0 16px;border-radius:5px;border:1px solid #dfe2e9;background:#fff;color:#606872;font-size:12px;cursor:pointer}
+/* 总后台左侧菜单 */
+.bx-shell{display:flex;gap:0;margin:-2px -2px 0;min-height:420px}
+.bx-sidebar{width:150px;flex:none;background:#2b303c;color:#aeb4be;padding:10px 0;font-size:11px;position:relative}
+.bx-side-logo{padding:8px 12px 12px;font-size:12px;font-weight:700;color:#fff;border-bottom:1px solid rgba(255,255,255,.08);margin-bottom:6px;white-space:nowrap}
+.bx-nav{display:flex;align-items:center;gap:7px;padding:7px 12px 7px 14px;white-space:nowrap;cursor:default}
+.bx-nav i{font-style:normal;font-size:12px;width:13px;text-align:center;opacity:.8}
+.bx-nav em{font-style:normal;margin-left:auto;opacity:.6}
+.bx-nav.top{font-weight:600;color:#e7e9ed}
+.bx-nav.child{padding-left:34px;color:#aeb4be}
+.bx-nav.child.on{background:#ff6b35;color:#fff;font-weight:700}
+.bx-content{flex:1;min-width:0;padding:2px 14px 14px;background:#f0f2f5}
+@media(max-width:860px){.bx-shell{display:block}.bx-sidebar{width:100%;display:flex;flex-wrap:wrap;gap:0 4px}.bx-side-logo{width:100%}.bx-nav{padding:5px 8px}.bx-kv{grid-template-columns:repeat(2,1fr)}.bx-filter input{width:100%}.bx-btns{margin-left:0}.bx-modal{width:100%}}
+
+/* 门店列表标题统计（筛选小镇后展示） */
+.bx-stat{display:flex;align-items:baseline;gap:26px}
+.bx-stat span{font-size:12px;color:#8a94a3}
+.bx-stat b{font-size:18px;font-weight:700;color:#30343b;margin:0 3px}
+.bx-stat b.hl{color:#f08519}
+
+/* 完整上报记录 · 时间轴（参照订单流转记录样式） */
+.bx-timeline{display:flex;flex-direction:column;gap:14px;padding:4px 0 2px}
+.bx-tl-item{display:flex;flex-direction:column}
+.bx-tl-row{display:flex;align-items:center;gap:8px}
+.bx-tl-dot{width:6px;height:6px;border-radius:50%;background:#98a2b3;flex:none}
+.bx-tl-title{color:#2b3440;font-weight:600;font-size:13px}
+.bx-tl-time{margin-left:auto;color:#8a94a3;font-size:12px;flex:none}
+.bx-tl-sub{margin:4px 0 0 14px;color:#f08519;font-size:12px;line-height:1.5}
+
+</style>
+</head>
+<body>
+<header class="rv-top"><div class="rv-logo">PR</div><div><h1 id="review-title"></h1><div class="rv-sub" id="review-sub"></div></div><span class="rv-status">交互示例 · 非业务定稿</span></header>
+<div class="rv-toolbar"><nav class="rv-tabs" id="end-nav" aria-label="按端查看"></nav><div class="rv-tools"><label><input type="checkbox" id="markers" checked>标注</label><label><input type="checkbox" id="lines" checked>关联线</label><button id="reset" type="button">重置演示</button></div></div>
+<div class="rv-context"><label class="rv-page-picker">页面 <select id="page-filter" aria-label="按页面筛选"></select></label><span class="rv-context-hint">悬停看关联 · 点标注读需求 · 业务控件可直接操作</span><div class="rv-mode" role="group" aria-label="展示模式"><button type="button" data-view="review" aria-pressed="true">联动评审</button><button type="button" data-view="prototype" aria-pressed="false">仅原型</button></div></div>
+<div class="rv-workspace" id="workspace">
+ <main class="rv-canvas" id="canvas" aria-label="交互原型"></main>
+ <div id="splitter" class="rv-splitter" role="separator" tabindex="0" aria-label="调整需求面板宽度" aria-orientation="vertical" aria-valuemin="340" aria-valuemax="680" aria-valuenow="440" title="拖动调整宽度；方向键微调；双击还原"></div>
+ <aside class="rv-docs" aria-label="对应需求文档">
+  <div class="rv-doc-head"><div class="rv-doc-heading"><h2>功能需求说明</h2><span class="rv-kbd">/ 搜索</span></div>
+   <div class="rv-search-row"><input type="search" id="search" class="rv-search" placeholder="搜索名称、规则、异常、验收…" aria-label="搜索当前范围需求"><button type="button" id="clear-search" aria-label="清除搜索" title="清除搜索">×</button></div>
+   <div class="rv-reading" role="group" aria-label="查阅重点"><button type="button" data-lens="all" aria-pressed="true">完整需求</button><button type="button" data-lens="dev" aria-pressed="false">后端规则</button><button type="button" data-lens="frontend" aria-pressed="false">前端 UI</button><button type="button" data-lens="qa" aria-pressed="false">测试查阅</button></div>
+   <label class="rv-jump-label">需求目录 <select id="req-jump" aria-label="按需求目录跳转"></select></label>
+   <div class="rv-progress"><p id="doc-count" class="rv-count" role="status"></p><div><button id="prev-req" type="button" aria-label="上一条需求">↑</button><button id="next-req" type="button" aria-label="下一条需求">↓</button></div></div>
+   <p id="review-context" class="rv-selection-hint" role="status">点击原型标注查看对应需求；目录与翻阅仅用于文档查阅。</p>
+  </div>
+  <div id="doc-body" class="rv-doc-body"><div id="requirements"></div><div id="shared"></div></div>
+ </aside>
+</div>
+<svg id="review-lines" aria-hidden="true"><path></path><circle r="4"></circle><circle r="4"></circle></svg>
+<div class="rv-toast" id="toast" role="status" aria-live="polite"></div>
+<section id="review-document" class="review-document" hidden aria-label="Markdown 文档阅读">
+ <aside class="md-sidebar"><h2>Markdown 文档</h2><p>按模块查阅，按需下载</p><nav id="md-categories" aria-label="文档分类"></nav></aside>
+ <main class="md-main"><div class="md-tools"><div><h2 id="md-title"></h2><p id="md-hint"></p></div><label>搜索当前分类<input id="md-search" type="search" placeholder="搜索规则或需求名称"></label><button id="md-clear" type="button">清除搜索</button><button id="md-source-toggle" type="button">查看 Markdown 源码</button><button id="md-download" type="button">下载当前分类 .md</button><button id="md-download-all" type="button">下载完整 PRD .md</button><button id="md-return" type="button">返回原型</button><p id="md-result" class="md-result" role="status"></p><label class="md-mobile-toc">章节 <select id="md-section-jump" aria-label="文档章节跳转"></select></label></div><div class="md-reading" id="md-reading"><nav id="md-toc" aria-label="文档目录"></nav><article id="md-content" class="md-content"></article></div></main>
+</section>
+<script type="application/json" id="review-source">{
+  "title": "宁夏门店上报定时处理 · 需求与原型",
+  "version": "V1.2 · 2026-11-30 · 联动评审稿",
+  "ends": [
+    {
+      "id": "admin",
+      "name": "总后台",
+      "device": "desktop"
+    }
+  ],
+  "pages": [
+    {
+      "id": "detail",
+      "end": "admin",
+      "name": "宁夏门店上报",
+      "path": "小店管理 → 门店管理 → 宁夏门店上报"
+    }
+  ],
+  "shared": [
+    {
+      "title": "需求背景",
+      "ends": [
+        "admin"
+      ],
+      "text": "1、按宁夏市场监管电子证照核验对接要求，归属宁夏省份的小镇及其门店需将开店、关店、资质变更结果上报监管服务端。现有流程缺少定时自动上报能力与运营查看入口，本次建立定时上报任务，并在总后台提供上报门店查看页面。"
+    }
+  ],
+  "requirements": [
+    {
+      "id": "NX-TOWNS",
+      "title": "8.3 小镇信息列表",
+      "end": "admin",
+      "page": "detail",
+      "summary": "默认展示小镇信息列表：字段、统计口径、排序、右侧抽屉下钻",
+      "frontend": {
+        "markdown": "**① 默认展示**\n\n页面默认优先展示小镇信息列表，一行一个归属宁夏省份的小镇。\n\n**② 列表字段**\n\n依次为：ID、小镇名称、门店总数、已上报门店数、上报率、操作。\n\n**③ 统计口径**\n\n- 门店总数：该小镇下全部门店数量（含已删除门店）。\n- 已上报门店数：执行过\"门店上报\"接口的门店数量（含上报成功、关店已上报）。\n- 上报率 = 已上报门店数 ÷ 门店总数 × 100%，以进度条 + 百分比展示。\n\n**④ 排序与操作**\n\n按上报率由低到高排序；操作列提供【查看详情】，点击后以右侧抽屉弹窗形式展示该小镇的门店列表（不跳转新界面，见 8.5）。",
+        "rules": [],
+        "exceptions": [],
+        "acceptance": []
+      },
+      "hotspot": null,
+      "rules": [],
+      "exceptions": [],
+      "acceptance": [],
+      "legacyUnclassified": false,
+      "state": ""
+    },
+    {
+      "id": "NX-FILTER",
+      "title": "8.4 查询条件",
+      "end": "admin",
+      "page": "detail",
+      "summary": "小镇列表查询仅保留小镇名称：ID 精准 / 名称模糊",
+      "frontend": {
+        "markdown": "**① 查询条件**\n\n小镇信息列表的查询条件仅保留\"小镇名称\"一项（不提供门店名称、创建时间查询）。\n\n**② 匹配规则**\n\n复用现有小镇查询规则：支持小镇 ID 精准搜索或小镇名称模糊搜索，占位文案\"请输入小镇名称/小镇ID\"。\n\n**③ 联动**\n\n【查询】按条件过滤小镇列表并同步各行统计数据；【重置】恢复展示全部宁夏小镇。",
+        "rules": [],
+        "exceptions": [],
+        "acceptance": []
+      },
+      "rules": [],
+      "exceptions": [],
+      "acceptance": [],
+      "legacyUnclassified": false,
+      "state": ""
+    },
+    {
+      "id": "NX-LIST",
+      "title": "8.5 门店列表（小镇下钻）",
+      "end": "admin",
+      "page": "detail",
+      "summary": "右侧抽屉展示门店列表：字段与上报记录操作（不含统计条）",
+      "frontend": {
+        "markdown": "**① 展示形式**\n\n以右侧抽屉弹窗形式展示（不跳转新界面）：抽屉自带遮罩，标题为\"{小镇名称} · 门店列表\"，点击遮罩或右上角 ✕ 关闭并返回小镇列表。\n\n**② 列表字段**\n\n依次为：门店 ID、门店名称、所属小镇、当前门店状态、最近一次上报状态、操作。\n\n**③ 操作**\n\n操作列文案为【上报记录】，点击后弹出该门店的上报记录弹窗（见 8.7）。",
+        "rules": [],
+        "exceptions": [],
+        "acceptance": []
+      },
+      "backend": {
+        "markdown": "**① 门店状态展示判定（四种互斥）**\n\n强制关店：命中“已强制关店”标记。删除：命中“已删除”标记。禁用：命中“已禁用”标记。运营中：门店经营状态开启且未命中上述三种标记；门店状态关闭也按第 3.2 节视为正常运营。同时命中多个标记时，按 强制关店＞删除＞禁用 的优先级展示其中一种（仅展示口径，不改变第 4.2 节关店上报分流）。",
+        "rules": [],
+        "exceptions": [],
+        "acceptance": []
+      },
+      "rules": [],
+      "exceptions": [],
+      "acceptance": [],
+      "legacyUnclassified": false,
+      "state": ""
+    },
+    {
+      "id": "NX-STATUS",
+      "title": "8.6 状态展示",
+      "end": "admin",
+      "page": "detail",
+      "summary": "上报状态取最近一次定时任务执行结果",
+      "locatable": false,
+      "backend": {
+        "markdown": "上报状态取最近一次定时任务对该门店的执行结果，五类取值：\n\n- 上报成功：命中入驻完成上报或变更上报且接口返回成功（见 5.1、5.3）。\n- 关店已上报：命中关店上报且接口返回成功（见 5.2）。\n- 上报失败：有接口调用但返回失败。\n- 本次不处理：归入“不处理”分支。\n- 未上报：尚无定时任务执行记录。",
+        "rules": [],
+        "exceptions": [],
+        "acceptance": []
+      },
+      "rules": [],
+      "exceptions": [],
+      "acceptance": [],
+      "legacyUnclassified": false,
+      "state": ""
+    },
+    {
+      "id": "NX-DETAIL",
+      "title": "8.7 上报记录弹窗",
+      "end": "admin",
+      "page": "detail",
+      "summary": "查看详情弹窗仅含上报记录：时间轴样式、字段与排序规则",
+      "frontend": {
+        "markdown": "**① 触发与内容**\n\n点击门店列表操作列【查看详情】打开弹窗，弹窗仅包含上报记录内容（不含门店详情模块）；弹窗只保留一个标题，即头部\"上报记录（门店名称）\"，记录区域不再重复显示\"上报记录\"栏目标题。\n\n**② 上报记录展示形式**\n\n参照订单流转记录的时间轴样式展示。每一条上报记录对应一次定时任务执行，显示为一条：任务名称、执行时间、执行状态、失败原因。任务名称按上报类型取值：新商户入驻完成上报、变更上报、关店上报；执行时间取该次任务的执行完成时间（未执行时显示任务开始时间）。\n\n**③ 展示规则**\n\n记录按开始上报时间由晚到早（最新在前）展示全部条目，不分页、不折叠；执行状态取值：上报成功、上报失败、未执行（本次不处理）；上报失败时在执行状态后追加显示失败原因，无失败原因显示\"—\"。弹窗仅查看，提供【关闭】退出，不提供编辑、重新上报等操作；弹窗底部不显示说明文案。",
+        "rules": [],
+        "exceptions": [],
+        "acceptance": []
+      },
+      "rules": [],
+      "exceptions": [],
+      "acceptance": [],
+      "legacyUnclassified": false,
+      "state": ""
+    }
+  ],
+  "documentGroups": [
+    {
+      "id": "overview",
+      "name": "功能说明",
+      "hint": "背景、范围、触发与分流",
+      "requirementIds": [],
+      "markdown": "# 功能说明\n\n背景、范围、触发与分流\n\n"
+    },
+    {
+      "id": "page",
+      "name": "宁夏门店上报页面",
+      "hint": "小镇信息列表、门店列表与上报记录",
+      "requirementIds": [
+        "NX-TOWNS",
+        "NX-FILTER",
+        "NX-LIST",
+        "NX-STATUS",
+        "NX-DETAIL"
+      ],
+      "markdown": "# 宁夏门店上报页面\n\n小镇信息列表、门店列表与上报记录\n\n### 8.3 小镇信息列表\n\n#### 前端 UI 与交互\n\n**① 默认展示**\n\n页面默认优先展示小镇信息列表，一行一个归属宁夏省份的小镇。\n\n**② 列表字段**\n\n依次为：ID、小镇名称、门店总数、已上报门店数、上报率、操作。\n\n**③ 统计口径**\n\n- 门店总数：该小镇下全部门店数量（含已删除门店）。\n- 已上报门店数：执行过\"门店上报\"接口的门店数量（含上报成功、关店已上报）。\n- 上报率 = 已上报门店数 ÷ 门店总数 × 100%，以进度条 + 百分比展示。\n\n**④ 排序与操作**\n\n按上报率由低到高排序；操作列提供【查看详情】，点击后以右侧抽屉弹窗形式展示该小镇的门店列表（不跳转新界面，见 8.5）。\n\n\n### 8.4 查询条件\n\n#### 前端 UI 与交互\n\n**① 查询条件**\n\n小镇信息列表的查询条件仅保留\"小镇名称\"一项（不提供门店名称、创建时间查询）。\n\n**② 匹配规则**\n\n复用现有小镇查询规则：支持小镇 ID 精准搜索或小镇名称模糊搜索，占位文案\"请输入小镇名称/小镇ID\"。\n\n**③ 联动**\n\n【查询】按条件过滤小镇列表并同步各行统计数据；【重置】恢复展示全部宁夏小镇。\n\n\n### 8.5 门店列表（小镇下钻）\n\n#### 后端功能规则\n\n**① 门店状态展示判定（四种互斥）**\n\n强制关店：命中“已强制关店”标记。删除：命中“已删除”标记。禁用：命中“已禁用”标记。运营中：门店经营状态开启且未命中上述三种标记；门店状态关闭也按第 3.2 节视为正常运营。同时命中多个标记时，按 强制关店＞删除＞禁用 的优先级展示其中一种（仅展示口径，不改变第 4.2 节关店上报分流）。\n\n#### 前端 UI 与交互\n\n**① 展示形式**\n\n以右侧抽屉弹窗形式展示（不跳转新界面）：抽屉自带遮罩，标题为\"{小镇名称} · 门店列表\"，点击遮罩或右上角 ✕ 关闭并返回小镇列表。\n\n**② 列表字段**\n\n依次为：门店 ID、门店名称、所属小镇、当前门店状态、最近一次上报状态、操作。\n\n**③ 操作**\n\n操作列文案为【上报记录】，点击后弹出该门店的上报记录弹窗（见 8.7）。\n\n\n### 8.6 状态展示\n\n#### 后端功能规则\n\n上报状态取最近一次定时任务对该门店的执行结果，五类取值：\n\n- 上报成功：命中入驻完成上报或变更上报且接口返回成功（见 5.1、5.3）。\n- 关店已上报：命中关店上报且接口返回成功（见 5.2）。\n- 上报失败：有接口调用但返回失败。\n- 本次不处理：归入“不处理”分支。\n- 未上报：尚无定时任务执行记录。\n\n\n### 8.7 上报记录弹窗\n\n#### 前端 UI 与交互\n\n**① 触发与内容**\n\n点击门店列表操作列【查看详情】打开弹窗，弹窗仅包含上报记录内容（不含门店详情模块）；弹窗只保留一个标题，即头部\"上报记录（门店名称）\"，记录区域不再重复显示\"上报记录\"栏目标题。\n\n**② 上报记录展示形式**\n\n参照订单流转记录的时间轴样式展示。每一条上报记录对应一次定时任务执行，显示为一条：任务名称、执行时间、执行状态、失败原因。任务名称按上报类型取值：新商户入驻完成上报、变更上报、关店上报；执行时间取该次任务的执行完成时间（未执行时显示任务开始时间）。\n\n**③ 展示规则**\n\n记录按开始上报时间由晚到早（最新在前）展示全部条目，不分页、不折叠；执行状态取值：上报成功、上报失败、未执行（本次不处理）；上报失败时在执行状态后追加显示失败原因，无失败原因显示\"—\"。弹窗仅查看，提供【关闭】退出，不提供编辑、重新上报等操作；弹窗底部不显示说明文案。\n\n"
+    }
+  ],
+  "documentMarkdown": "# 宁夏门店上报定时处理 · 需求与原型\n\n版本：V1.2 · 2026-11-30 · 联动评审稿\n\n## 公共说明\n\n### 需求背景\n\n1、按宁夏市场监管电子证照核验对接要求，归属宁夏省份的小镇及其门店需将开店、关店、资质变更结果上报监管服务端。现有流程缺少定时自动上报能力与运营查看入口，本次建立定时上报任务，并在总后台提供上报门店查看页面。\n\n## 一、业务目标\n1、宁夏门店资质审核沿用现有接口对接逻辑，接口对比成功即审核通过，本次不另建审核流程。\n2、每日 00:01 定时完成宁夏范围内的上报，非宁夏数据不处理\n3、运营可按小镇查看门店上报率，并查看单店状态与逐次上报记录。\n4、页面保持只读，不提供触发上报或编辑入口，避免误操作改变上报链路。\n\n## 二、数据处理   \n全程只处理归属宁夏省份的小镇及其门店；非宁夏数据不查询、不上报、不产生记录。\n\n## 三、模块说明\n\n### 3.1 总后台\n\n1、**新增【宁夏门店上报栏目】**\n\n- 入口：总后台--门店管理--门店管理下方新增【宁夏门店上报】；\n- 数据范围：仅展示归属宁夏省份的小镇及其门店，非宁夏数据不展示。\n- 查询：条件仅小镇名称，占位文案为：请输入小镇名称/小镇ID；支持 ID 精准搜索与名称模糊搜索，复用系统内已有的小镇插件。点击【查询】后列表与统计同步刷新，点击【重置】恢复全部宁夏小镇。\n- 小镇列表：列顺序为 ID、小镇名称、门店总数、已上报门店数、上报率、操作；按上报率由低到高排序。门店总数统计口径：未删除的当前小镇的全部门店；已上报门店数统计口径：仅展示提交上报的门店，关店和更新的门店不统计；上报率 = 已上报门店数 ÷ 门店总数 × 100%，以进度条 + 百分比展示。\n- 操作：点击【查看详情】在页面右侧打开，不跳转新界面；标题为 {小镇名称} · 门店列表；列表字段：门店ID、门店名称、所属小镇、当前门店状态、最近一次上报状态、操作；点击遮罩或右上角 ✕ 关闭。\n- 状态取值：当前门店状态为：运营中／强制关店／删除／禁用，同时命中多个标记时按：强制关店＞删除＞禁用 展示；最近一次上报状态为：上报成功／上报失败／关店已上报／关店上报失败／变更已上报／变更上报失败／本次不处理／未上报。\n- 门店列表操作：操作文案为【上报记录】；点击弹窗显示界面。弹窗标题为：上报记录（门店名称）；内容显示：以时间轴展示任务名称（新商户入驻完成上报／门店资质变更上报／关店上报）、执行时间、执行状态（上报成功／上报失败／未执行）、失败原因（无原因显示 —）；按开始上报时间由晚到早排列，不分页、不折叠；仅提供【关闭】退出，不提供编辑或重新上报。\n\n### 3.2 服务端定时任务\n\n1、**新增功能模块**\n\n- 每日 00:01 执行的定时上报任务，按处理结果分为关店上报、门店上报两类。\n- 省份过滤 → 小镇级分流 → 门店级分流 → 批量调用接口 → 结果记录；上报结果供总后台页面展示。\n\n**业务规则**\n\n- 范围：小镇归属省份为 宁夏 或 宁夏回族自治区 时纳入处理，门店随所属小镇判定；非宁夏数据不查询、不上报、不产生记录。\n- 小镇级分流：小镇停运或禁用时，其下全部门店进入关店上报；小镇正常时进入门店级分流。\n- 门店级分流（优先级由高到低）：应关店门店（已删除／已强制关店／已禁用）走关店上报；可上报且未上报走新商户入驻完成上报；可上报、已上报且资质有变更走门店资质变更上报；其余不处理。关店优先于开店，未上报优先于变更。\n- 接口与结果：三个接口只取必填字段；入驻完成上报与资质变更上报以 status=0 为成功，关店上报以 status=1 为成功；已有成功记录不重复上报。失败记录原因，本轮不即时重试，下一轮 00:01 重新判定，且不影响同批其他门店。\n- 结果记录：记录处理小镇数、各分支命中数、成功与失败数及失败明细；上报结果不在用户端或商家端展示。\n\n\n## 附：接口必填字段清单（沿用对接文档，仅取必填项）\n\n三个接口仅获取下表必填字段并发起调用；非必填字段不获取、不传递。字段命名与类型沿用《宁夏市场监管电子证照核验接口》定义，时间为 14 位 yyyyMMddHHmmss。\n\n### 9.1 关店上报（busi_name: validRet）\n\n接口文档未设“是否必填”列，以下 4 个参数均需传递。\n\n|参数名|类型|说明|\n|-|-|-|\n|uniscid|String|统一社会信用代码|\n|merchant_id|String|商户ID|\n|status|String|店铺状态：2 关店|\n|opertime|String|请求时间，格式 yyyyMMddHHmmss|\n\n### 9.2 新商户入驻完成上报（busi_name: newRegistRet）\n\n必填 17 项：\n\n|参数名|类型|说明|\n|-|-|-|\n|uniscid|String|统一社会信用代码|\n|merchant_id|String|最终的商户ID|\n|merchant_id_ys|String|对应“新商户入驻上报接口”的 merchant_id|\n|status|String|店铺状态：1 已上线开店|\n|merchant_name|String|商户网店名称|\n|merchant_url|String|商户页面URL地址|\n|merchant_jzjszh|String|资金结算账户|\n|merchant_qcdz|String|取餐地址|\n|province_name|String|商户所在省，例如XX省|\n|city_name|String|商户所在市，例如XX市|\n|district_name|String|商户所在区/县，例如XX区|\n|merchant_jyz_name|String|店铺联系人姓名|\n|merchant_jyz_lxdh|String|店铺绑定的手机号|\n|merchant_jyz_idcard|String|经营者证件号，如身份证等|\n|rz_time|String|入驻完成时间，格式 yyyyMMddHHmmss|\n|rz_shr|String|入驻审核人（平台端审核人）|\n|opertime|String|请求时间，格式 yyyyMMddHHmmss|\n\n### 9.3 门店资质变更上报（busi_name: merchantChange）\n\n必填 21 项：\n\n|参数名|类型|说明|\n|-|-|-|\n|uniscid|String|统一社会信用代码|\n|entname|String|企业名称|\n|dom|String|住所|\n|business_address|String|经营场所|\n|spjy_lic_num|String|食品经营许可证编号|\n|merchant_id|String|商户ID|\n|merchant_name|String|商户网店名称|\n|merchant_url|String|商户页面URL地址|\n|province_name|String|商户所在省，例如XX省|\n|city_name|String|商户所在市，例如XX市|\n|district_name|String|商户所在区/县，例如XX区|\n|rz_time|String|入驻完成时间，格式 yyyyMMddHHmmss|\n|rz_shr|String|入驻审核人（平台端审核人）|\n|merchant_qcdz|String|取餐地址|\n|merchant_jyz_name|String|店铺联系人姓名|\n|merchant_jyz_lxdh|String|店铺绑定的手机号|\n|merchant_jyz_idcard|String|经营者证件号，如身份证等|\n|merchant_jzjszh|String|资金结算账户|\n|dineinserv|String|是否提供堂食服务：1 有堂食，2 无堂食，3 其他|\n|openkit|String|1 有明厨亮灶，2 无明厨亮灶|\n|opertime|String|请求时间，格式 yyyyMMddHHmmss|\n\n说明：接口文档中 merchant_jzjszh 在 9.2 表格重复出现两次，按同一字段只取一次；pripid、merchant_dzmc 等标注为“否”的字段不获取。\n\n## 附：页面原型联动明细（与总需求 3.1 一致）\n\n以下明细用于评审页热点联动，规则与总需求相同。\n\n\n### 8.3 小镇信息列表\n\n#### 前端 UI 与交互\n\n**① 默认展示**\n\n页面默认优先展示小镇信息列表，一行一个归属宁夏省份的小镇。\n\n**② 列表字段**\n\n依次为：ID、小镇名称、门店总数、已上报门店数、上报率、操作。\n\n**③ 统计口径**\n\n- 门店总数：该小镇下全部门店数量（含已删除门店）。\n- 已上报门店数：执行过\"门店上报\"接口的门店数量（含上报成功、关店已上报）。\n- 上报率 = 已上报门店数 ÷ 门店总数 × 100%，以进度条 + 百分比展示。\n\n**④ 排序与操作**\n\n按上报率由低到高排序；操作列提供【查看详情】，点击后以右侧抽屉弹窗形式展示该小镇的门店列表（不跳转新界面，见 8.5）。\n\n\n### 8.4 查询条件\n\n#### 前端 UI 与交互\n\n**① 查询条件**\n\n小镇信息列表的查询条件仅保留\"小镇名称\"一项（不提供门店名称、创建时间查询）。\n\n**② 匹配规则**\n\n复用现有小镇查询规则：支持小镇 ID 精准搜索或小镇名称模糊搜索，占位文案\"请输入小镇名称/小镇ID\"。\n\n**③ 联动**\n\n【查询】按条件过滤小镇列表并同步各行统计数据；【重置】恢复展示全部宁夏小镇。\n\n\n### 8.5 门店列表（小镇下钻）\n\n#### 后端功能规则\n\n**① 门店状态展示判定（四种互斥）**\n\n强制关店：命中“已强制关店”标记。删除：命中“已删除”标记。禁用：命中“已禁用”标记。运营中：门店经营状态开启且未命中上述三种标记；门店状态关闭也按第 3.2 节视为正常运营。同时命中多个标记时，按 强制关店＞删除＞禁用 的优先级展示其中一种（仅展示口径，不改变第 4.2 节关店上报分流）。\n\n#### 前端 UI 与交互\n\n**① 展示形式**\n\n以右侧抽屉弹窗形式展示（不跳转新界面）：抽屉自带遮罩，标题为\"{小镇名称} · 门店列表\"，点击遮罩或右上角 ✕ 关闭并返回小镇列表。\n\n**② 列表字段**\n\n依次为：门店 ID、门店名称、所属小镇、当前门店状态、最近一次上报状态、操作。\n\n**③ 操作**\n\n操作列文案为【上报记录】，点击后弹出该门店的上报记录弹窗（见 8.7）。\n\n\n### 8.6 状态展示\n\n#### 后端功能规则\n\n上报状态取最近一次定时任务对该门店的执行结果，五类取值：\n\n- 上报成功：命中入驻完成上报或变更上报且接口返回成功（见 5.1、5.3）。\n- 关店已上报：命中关店上报且接口返回成功（见 5.2）。\n- 上报失败：有接口调用但返回失败。\n- 本次不处理：归入“不处理”分支。\n- 未上报：尚无定时任务执行记录。\n\n\n### 8.7 上报记录弹窗\n\n#### 前端 UI 与交互\n\n**① 触发与内容**\n\n点击门店列表操作列【查看详情】打开弹窗，弹窗仅包含上报记录内容（不含门店详情模块）；弹窗只保留一个标题，即头部\"上报记录（门店名称）\"，记录区域不再重复显示\"上报记录\"栏目标题。\n\n**② 上报记录展示形式**\n\n参照订单流转记录的时间轴样式展示。每一条上报记录对应一次定时任务执行，显示为一条：任务名称、执行时间、执行状态、失败原因。任务名称按上报类型取值：新商户入驻完成上报、变更上报、关店上报；执行时间取该次任务的执行完成时间（未执行时显示任务开始时间）。\n\n**③ 展示规则**\n\n记录按开始上报时间由晚到早（最新在前）展示全部条目，不分页、不折叠；执行状态取值：上报成功、上报失败、未执行（本次不处理）；上报失败时在执行状态后追加显示失败原因，无失败原因显示\"—\"。弹窗仅查看，提供【关闭】退出，不提供编辑、重新上报等操作；弹窗底部不显示说明文案。\n",
+  "documentViews": {
+    "common": "# 宁夏门店上报定时处理 · 需求与原型\n\n版本：V1.2 · 2026-11-30 · 联动评审稿\n\n## 公共说明\n\n### 需求背景\n\n1、按宁夏市场监管电子证照核验对接要求，归属宁夏省份的小镇及其门店需将开店、关店、资质变更结果上报监管服务端。现有流程缺少定时自动上报能力与运营查看入口，本次建立定时上报任务，并在总后台提供上报门店查看页面。\n\n## 一、业务目标\n1、宁夏门店资质审核沿用现有接口对接逻辑，接口对比成功即审核通过，本次不另建审核流程。\n2、每日 00:01 定时完成宁夏范围内的上报，非宁夏数据不处理\n3、运营可按小镇查看门店上报率，并查看单店状态与逐次上报记录。\n4、页面保持只读，不提供触发上报或编辑入口，避免误操作改变上报链路。\n\n## 二、数据处理   \n全程只处理归属宁夏省份的小镇及其门店；非宁夏数据不查询、不上报、不产生记录。\n\n## 三、模块说明\n\n### 3.1 总后台\n\n1、**新增【宁夏门店上报栏目】**\n\n- 入口：总后台--门店管理--门店管理下方新增【宁夏门店上报】；\n- 数据范围：仅展示归属宁夏省份的小镇及其门店，非宁夏数据不展示。\n- 查询：条件仅小镇名称，占位文案为：请输入小镇名称/小镇ID；支持 ID 精准搜索与名称模糊搜索，复用系统内已有的小镇插件。点击【查询】后列表与统计同步刷新，点击【重置】恢复全部宁夏小镇。\n- 小镇列表：列顺序为 ID、小镇名称、门店总数、已上报门店数、上报率、操作；按上报率由低到高排序。门店总数统计口径：未删除的当前小镇的全部门店；已上报门店数统计口径：仅展示提交上报的门店，关店和更新的门店不统计；上报率 = 已上报门店数 ÷ 门店总数 × 100%，以进度条 + 百分比展示。\n- 操作：点击【查看详情】在页面右侧打开，不跳转新界面；标题为 {小镇名称} · 门店列表；列表字段：门店ID、门店名称、所属小镇、当前门店状态、最近一次上报状态、操作；点击遮罩或右上角 ✕ 关闭。\n- 状态取值：当前门店状态为：运营中／强制关店／删除／禁用，同时命中多个标记时按：强制关店＞删除＞禁用 展示；最近一次上报状态为：上报成功／上报失败／关店已上报／关店上报失败／变更已上报／变更上报失败／本次不处理／未上报。\n- 门店列表操作：操作文案为【上报记录】；点击弹窗显示界面。弹窗标题为：上报记录（门店名称）；内容显示：以时间轴展示任务名称（新商户入驻完成上报／门店资质变更上报／关店上报）、执行时间、执行状态（上报成功／上报失败／未执行）、失败原因（无原因显示 —）；按开始上报时间由晚到早排列，不分页、不折叠；仅提供【关闭】退出，不提供编辑或重新上报。\n\n### 3.2 服务端定时任务\n\n1、**新增功能模块**\n\n- 每日 00:01 执行的定时上报任务，按处理结果分为关店上报、门店上报两类。\n- 省份过滤 → 小镇级分流 → 门店级分流 → 批量调用接口 → 结果记录；上报结果供总后台页面展示。\n\n**业务规则**\n\n- 范围：小镇归属省份为 宁夏 或 宁夏回族自治区 时纳入处理，门店随所属小镇判定；非宁夏数据不查询、不上报、不产生记录。\n- 小镇级分流：小镇停运或禁用时，其下全部门店进入关店上报；小镇正常时进入门店级分流。\n- 门店级分流（优先级由高到低）：应关店门店（已删除／已强制关店／已禁用）走关店上报；可上报且未上报走新商户入驻完成上报；可上报、已上报且资质有变更走门店资质变更上报；其余不处理。关店优先于开店，未上报优先于变更。\n- 接口与结果：三个接口只取必填字段；入驻完成上报与资质变更上报以 status=0 为成功，关店上报以 status=1 为成功；已有成功记录不重复上报。失败记录原因，本轮不即时重试，下一轮 00:01 重新判定，且不影响同批其他门店。\n- 结果记录：记录处理小镇数、各分支命中数、成功与失败数及失败明细；上报结果不在用户端或商家端展示。\n\n\n## 附：接口必填字段清单（沿用对接文档，仅取必填项）\n\n三个接口仅获取下表必填字段并发起调用；非必填字段不获取、不传递。字段命名与类型沿用《宁夏市场监管电子证照核验接口》定义，时间为 14 位 yyyyMMddHHmmss。\n\n### 9.1 关店上报（busi_name: validRet）\n\n接口文档未设“是否必填”列，以下 4 个参数均需传递。\n\n|参数名|类型|说明|\n|-|-|-|\n|uniscid|String|统一社会信用代码|\n|merchant_id|String|商户ID|\n|status|String|店铺状态：2 关店|\n|opertime|String|请求时间，格式 yyyyMMddHHmmss|\n\n### 9.2 新商户入驻完成上报（busi_name: newRegistRet）\n\n必填 17 项：\n\n|参数名|类型|说明|\n|-|-|-|\n|uniscid|String|统一社会信用代码|\n|merchant_id|String|最终的商户ID|\n|merchant_id_ys|String|对应“新商户入驻上报接口”的 merchant_id|\n|status|String|店铺状态：1 已上线开店|\n|merchant_name|String|商户网店名称|\n|merchant_url|String|商户页面URL地址|\n|merchant_jzjszh|String|资金结算账户|\n|merchant_qcdz|String|取餐地址|\n|province_name|String|商户所在省，例如XX省|\n|city_name|String|商户所在市，例如XX市|\n|district_name|String|商户所在区/县，例如XX区|\n|merchant_jyz_name|String|店铺联系人姓名|\n|merchant_jyz_lxdh|String|店铺绑定的手机号|\n|merchant_jyz_idcard|String|经营者证件号，如身份证等|\n|rz_time|String|入驻完成时间，格式 yyyyMMddHHmmss|\n|rz_shr|String|入驻审核人（平台端审核人）|\n|opertime|String|请求时间，格式 yyyyMMddHHmmss|\n\n### 9.3 门店资质变更上报（busi_name: merchantChange）\n\n必填 21 项：\n\n|参数名|类型|说明|\n|-|-|-|\n|uniscid|String|统一社会信用代码|\n|entname|String|企业名称|\n|dom|String|住所|\n|business_address|String|经营场所|\n|spjy_lic_num|String|食品经营许可证编号|\n|merchant_id|String|商户ID|\n|merchant_name|String|商户网店名称|\n|merchant_url|String|商户页面URL地址|\n|province_name|String|商户所在省，例如XX省|\n|city_name|String|商户所在市，例如XX市|\n|district_name|String|商户所在区/县，例如XX区|\n|rz_time|String|入驻完成时间，格式 yyyyMMddHHmmss|\n|rz_shr|String|入驻审核人（平台端审核人）|\n|merchant_qcdz|String|取餐地址|\n|merchant_jyz_name|String|店铺联系人姓名|\n|merchant_jyz_lxdh|String|店铺绑定的手机号|\n|merchant_jyz_idcard|String|经营者证件号，如身份证等|\n|merchant_jzjszh|String|资金结算账户|\n|dineinserv|String|是否提供堂食服务：1 有堂食，2 无堂食，3 其他|\n|openkit|String|1 有明厨亮灶，2 无明厨亮灶|\n|opertime|String|请求时间，格式 yyyyMMddHHmmss|\n\n说明：接口文档中 merchant_jzjszh 在 9.2 表格重复出现两次，按同一字段只取一次；pripid、merchant_dzmc 等标注为“否”的字段不获取。\n\n## 附：页面原型联动明细（与总需求 3.1 一致）\n\n以下明细用于评审页热点联动，规则与总需求相同。\n",
+    "backend": "# 宁夏门店上报定时处理 · 需求与原型\n\n版本：V1.2 · 2026-11-30 · 联动评审稿\n\n## 公共说明\n\n### 需求背景\n\n1、按宁夏市场监管电子证照核验对接要求，归属宁夏省份的小镇及其门店需将开店、关店、资质变更结果上报监管服务端。现有流程缺少定时自动上报能力与运营查看入口，本次建立定时上报任务，并在总后台提供上报门店查看页面。\n\n## 一、业务目标\n1、宁夏门店资质审核沿用现有接口对接逻辑，接口对比成功即审核通过，本次不另建审核流程。\n2、每日 00:01 定时完成宁夏范围内的上报，非宁夏数据不处理\n3、运营可按小镇查看门店上报率，并查看单店状态与逐次上报记录。\n4、页面保持只读，不提供触发上报或编辑入口，避免误操作改变上报链路。\n\n## 二、数据处理   \n全程只处理归属宁夏省份的小镇及其门店；非宁夏数据不查询、不上报、不产生记录。\n\n## 三、模块说明\n\n### 3.1 总后台\n\n1、**新增【宁夏门店上报栏目】**\n\n- 入口：总后台--门店管理--门店管理下方新增【宁夏门店上报】；\n- 数据范围：仅展示归属宁夏省份的小镇及其门店，非宁夏数据不展示。\n- 查询：条件仅小镇名称，占位文案为：请输入小镇名称/小镇ID；支持 ID 精准搜索与名称模糊搜索，复用系统内已有的小镇插件。点击【查询】后列表与统计同步刷新，点击【重置】恢复全部宁夏小镇。\n- 小镇列表：列顺序为 ID、小镇名称、门店总数、已上报门店数、上报率、操作；按上报率由低到高排序。门店总数统计口径：未删除的当前小镇的全部门店；已上报门店数统计口径：仅展示提交上报的门店，关店和更新的门店不统计；上报率 = 已上报门店数 ÷ 门店总数 × 100%，以进度条 + 百分比展示。\n- 操作：点击【查看详情】在页面右侧打开，不跳转新界面；标题为 {小镇名称} · 门店列表；列表字段：门店ID、门店名称、所属小镇、当前门店状态、最近一次上报状态、操作；点击遮罩或右上角 ✕ 关闭。\n- 状态取值：当前门店状态为：运营中／强制关店／删除／禁用，同时命中多个标记时按：强制关店＞删除＞禁用 展示；最近一次上报状态为：上报成功／上报失败／关店已上报／关店上报失败／变更已上报／变更上报失败／本次不处理／未上报。\n- 门店列表操作：操作文案为【上报记录】；点击弹窗显示界面。弹窗标题为：上报记录（门店名称）；内容显示：以时间轴展示任务名称（新商户入驻完成上报／门店资质变更上报／关店上报）、执行时间、执行状态（上报成功／上报失败／未执行）、失败原因（无原因显示 —）；按开始上报时间由晚到早排列，不分页、不折叠；仅提供【关闭】退出，不提供编辑或重新上报。\n\n### 3.2 服务端定时任务\n\n1、**新增功能模块**\n\n- 每日 00:01 执行的定时上报任务，按处理结果分为关店上报、门店上报两类。\n- 省份过滤 → 小镇级分流 → 门店级分流 → 批量调用接口 → 结果记录；上报结果供总后台页面展示。\n\n**业务规则**\n\n- 范围：小镇归属省份为 宁夏 或 宁夏回族自治区 时纳入处理，门店随所属小镇判定；非宁夏数据不查询、不上报、不产生记录。\n- 小镇级分流：小镇停运或禁用时，其下全部门店进入关店上报；小镇正常时进入门店级分流。\n- 门店级分流（优先级由高到低）：应关店门店（已删除／已强制关店／已禁用）走关店上报；可上报且未上报走新商户入驻完成上报；可上报、已上报且资质有变更走门店资质变更上报；其余不处理。关店优先于开店，未上报优先于变更。\n- 接口与结果：三个接口只取必填字段；入驻完成上报与资质变更上报以 status=0 为成功，关店上报以 status=1 为成功；已有成功记录不重复上报。失败记录原因，本轮不即时重试，下一轮 00:01 重新判定，且不影响同批其他门店。\n- 结果记录：记录处理小镇数、各分支命中数、成功与失败数及失败明细；上报结果不在用户端或商家端展示。\n\n\n## 附：接口必填字段清单（沿用对接文档，仅取必填项）\n\n三个接口仅获取下表必填字段并发起调用；非必填字段不获取、不传递。字段命名与类型沿用《宁夏市场监管电子证照核验接口》定义，时间为 14 位 yyyyMMddHHmmss。\n\n### 9.1 关店上报（busi_name: validRet）\n\n接口文档未设“是否必填”列，以下 4 个参数均需传递。\n\n|参数名|类型|说明|\n|-|-|-|\n|uniscid|String|统一社会信用代码|\n|merchant_id|String|商户ID|\n|status|String|店铺状态：2 关店|\n|opertime|String|请求时间，格式 yyyyMMddHHmmss|\n\n### 9.2 新商户入驻完成上报（busi_name: newRegistRet）\n\n必填 17 项：\n\n|参数名|类型|说明|\n|-|-|-|\n|uniscid|String|统一社会信用代码|\n|merchant_id|String|最终的商户ID|\n|merchant_id_ys|String|对应“新商户入驻上报接口”的 merchant_id|\n|status|String|店铺状态：1 已上线开店|\n|merchant_name|String|商户网店名称|\n|merchant_url|String|商户页面URL地址|\n|merchant_jzjszh|String|资金结算账户|\n|merchant_qcdz|String|取餐地址|\n|province_name|String|商户所在省，例如XX省|\n|city_name|String|商户所在市，例如XX市|\n|district_name|String|商户所在区/县，例如XX区|\n|merchant_jyz_name|String|店铺联系人姓名|\n|merchant_jyz_lxdh|String|店铺绑定的手机号|\n|merchant_jyz_idcard|String|经营者证件号，如身份证等|\n|rz_time|String|入驻完成时间，格式 yyyyMMddHHmmss|\n|rz_shr|String|入驻审核人（平台端审核人）|\n|opertime|String|请求时间，格式 yyyyMMddHHmmss|\n\n### 9.3 门店资质变更上报（busi_name: merchantChange）\n\n必填 21 项：\n\n|参数名|类型|说明|\n|-|-|-|\n|uniscid|String|统一社会信用代码|\n|entname|String|企业名称|\n|dom|String|住所|\n|business_address|String|经营场所|\n|spjy_lic_num|String|食品经营许可证编号|\n|merchant_id|String|商户ID|\n|merchant_name|String|商户网店名称|\n|merchant_url|String|商户页面URL地址|\n|province_name|String|商户所在省，例如XX省|\n|city_name|String|商户所在市，例如XX市|\n|district_name|String|商户所在区/县，例如XX区|\n|rz_time|String|入驻完成时间，格式 yyyyMMddHHmmss|\n|rz_shr|String|入驻审核人（平台端审核人）|\n|merchant_qcdz|String|取餐地址|\n|merchant_jyz_name|String|店铺联系人姓名|\n|merchant_jyz_lxdh|String|店铺绑定的手机号|\n|merchant_jyz_idcard|String|经营者证件号，如身份证等|\n|merchant_jzjszh|String|资金结算账户|\n|dineinserv|String|是否提供堂食服务：1 有堂食，2 无堂食，3 其他|\n|openkit|String|1 有明厨亮灶，2 无明厨亮灶|\n|opertime|String|请求时间，格式 yyyyMMddHHmmss|\n\n说明：接口文档中 merchant_jzjszh 在 9.2 表格重复出现两次，按同一字段只取一次；pripid、merchant_dzmc 等标注为“否”的字段不获取。\n\n## 附：页面原型联动明细（与总需求 3.1 一致）\n\n以下明细用于评审页热点联动，规则与总需求相同。\n\n\n### 8.5 门店列表（小镇下钻）\n\n**① 门店状态展示判定（四种互斥）**\n\n强制关店：命中“已强制关店”标记。删除：命中“已删除”标记。禁用：命中“已禁用”标记。运营中：门店经营状态开启且未命中上述三种标记；门店状态关闭也按第 3.2 节视为正常运营。同时命中多个标记时，按 强制关店＞删除＞禁用 的优先级展示其中一种（仅展示口径，不改变第 4.2 节关店上报分流）。\n\n\n### 8.6 状态展示\n\n上报状态取最近一次定时任务对该门店的执行结果，五类取值：\n\n- 上报成功：命中入驻完成上报或变更上报且接口返回成功（见 5.1、5.3）。\n- 关店已上报：命中关店上报且接口返回成功（见 5.2）。\n- 上报失败：有接口调用但返回失败。\n- 本次不处理：归入“不处理”分支。\n- 未上报：尚无定时任务执行记录。\n",
+    "frontend": "# 宁夏门店上报定时处理 · 需求与原型\n\n版本：V1.2 · 2026-11-30 · 联动评审稿\n\n## 公共说明\n\n### 需求背景\n\n1、按宁夏市场监管电子证照核验对接要求，归属宁夏省份的小镇及其门店需将开店、关店、资质变更结果上报监管服务端。现有流程缺少定时自动上报能力与运营查看入口，本次建立定时上报任务，并在总后台提供上报门店查看页面。\n\n## 一、业务目标\n1、宁夏门店资质审核沿用现有接口对接逻辑，接口对比成功即审核通过，本次不另建审核流程。\n2、每日 00:01 定时完成宁夏范围内的上报，非宁夏数据不处理\n3、运营可按小镇查看门店上报率，并查看单店状态与逐次上报记录。\n4、页面保持只读，不提供触发上报或编辑入口，避免误操作改变上报链路。\n\n## 二、数据处理   \n全程只处理归属宁夏省份的小镇及其门店；非宁夏数据不查询、不上报、不产生记录。\n\n## 三、模块说明\n\n### 3.1 总后台\n\n1、**新增【宁夏门店上报栏目】**\n\n- 入口：总后台--门店管理--门店管理下方新增【宁夏门店上报】；\n- 数据范围：仅展示归属宁夏省份的小镇及其门店，非宁夏数据不展示。\n- 查询：条件仅小镇名称，占位文案为：请输入小镇名称/小镇ID；支持 ID 精准搜索与名称模糊搜索，复用系统内已有的小镇插件。点击【查询】后列表与统计同步刷新，点击【重置】恢复全部宁夏小镇。\n- 小镇列表：列顺序为 ID、小镇名称、门店总数、已上报门店数、上报率、操作；按上报率由低到高排序。门店总数统计口径：未删除的当前小镇的全部门店；已上报门店数统计口径：仅展示提交上报的门店，关店和更新的门店不统计；上报率 = 已上报门店数 ÷ 门店总数 × 100%，以进度条 + 百分比展示。\n- 操作：点击【查看详情】在页面右侧打开，不跳转新界面；标题为 {小镇名称} · 门店列表；列表字段：门店ID、门店名称、所属小镇、当前门店状态、最近一次上报状态、操作；点击遮罩或右上角 ✕ 关闭。\n- 状态取值：当前门店状态为：运营中／强制关店／删除／禁用，同时命中多个标记时按：强制关店＞删除＞禁用 展示；最近一次上报状态为：上报成功／上报失败／关店已上报／关店上报失败／变更已上报／变更上报失败／本次不处理／未上报。\n- 门店列表操作：操作文案为【上报记录】；点击弹窗显示界面。弹窗标题为：上报记录（门店名称）；内容显示：以时间轴展示任务名称（新商户入驻完成上报／门店资质变更上报／关店上报）、执行时间、执行状态（上报成功／上报失败／未执行）、失败原因（无原因显示 —）；按开始上报时间由晚到早排列，不分页、不折叠；仅提供【关闭】退出，不提供编辑或重新上报。\n\n### 3.2 服务端定时任务\n\n1、**新增功能模块**\n\n- 每日 00:01 执行的定时上报任务，按处理结果分为关店上报、门店上报两类。\n- 省份过滤 → 小镇级分流 → 门店级分流 → 批量调用接口 → 结果记录；上报结果供总后台页面展示。\n\n**业务规则**\n\n- 范围：小镇归属省份为 宁夏 或 宁夏回族自治区 时纳入处理，门店随所属小镇判定；非宁夏数据不查询、不上报、不产生记录。\n- 小镇级分流：小镇停运或禁用时，其下全部门店进入关店上报；小镇正常时进入门店级分流。\n- 门店级分流（优先级由高到低）：应关店门店（已删除／已强制关店／已禁用）走关店上报；可上报且未上报走新商户入驻完成上报；可上报、已上报且资质有变更走门店资质变更上报；其余不处理。关店优先于开店，未上报优先于变更。\n- 接口与结果：三个接口只取必填字段；入驻完成上报与资质变更上报以 status=0 为成功，关店上报以 status=1 为成功；已有成功记录不重复上报。失败记录原因，本轮不即时重试，下一轮 00:01 重新判定，且不影响同批其他门店。\n- 结果记录：记录处理小镇数、各分支命中数、成功与失败数及失败明细；上报结果不在用户端或商家端展示。\n\n\n## 附：接口必填字段清单（沿用对接文档，仅取必填项）\n\n三个接口仅获取下表必填字段并发起调用；非必填字段不获取、不传递。字段命名与类型沿用《宁夏市场监管电子证照核验接口》定义，时间为 14 位 yyyyMMddHHmmss。\n\n### 9.1 关店上报（busi_name: validRet）\n\n接口文档未设“是否必填”列，以下 4 个参数均需传递。\n\n|参数名|类型|说明|\n|-|-|-|\n|uniscid|String|统一社会信用代码|\n|merchant_id|String|商户ID|\n|status|String|店铺状态：2 关店|\n|opertime|String|请求时间，格式 yyyyMMddHHmmss|\n\n### 9.2 新商户入驻完成上报（busi_name: newRegistRet）\n\n必填 17 项：\n\n|参数名|类型|说明|\n|-|-|-|\n|uniscid|String|统一社会信用代码|\n|merchant_id|String|最终的商户ID|\n|merchant_id_ys|String|对应“新商户入驻上报接口”的 merchant_id|\n|status|String|店铺状态：1 已上线开店|\n|merchant_name|String|商户网店名称|\n|merchant_url|String|商户页面URL地址|\n|merchant_jzjszh|String|资金结算账户|\n|merchant_qcdz|String|取餐地址|\n|province_name|String|商户所在省，例如XX省|\n|city_name|String|商户所在市，例如XX市|\n|district_name|String|商户所在区/县，例如XX区|\n|merchant_jyz_name|String|店铺联系人姓名|\n|merchant_jyz_lxdh|String|店铺绑定的手机号|\n|merchant_jyz_idcard|String|经营者证件号，如身份证等|\n|rz_time|String|入驻完成时间，格式 yyyyMMddHHmmss|\n|rz_shr|String|入驻审核人（平台端审核人）|\n|opertime|String|请求时间，格式 yyyyMMddHHmmss|\n\n### 9.3 门店资质变更上报（busi_name: merchantChange）\n\n必填 21 项：\n\n|参数名|类型|说明|\n|-|-|-|\n|uniscid|String|统一社会信用代码|\n|entname|String|企业名称|\n|dom|String|住所|\n|business_address|String|经营场所|\n|spjy_lic_num|String|食品经营许可证编号|\n|merchant_id|String|商户ID|\n|merchant_name|String|商户网店名称|\n|merchant_url|String|商户页面URL地址|\n|province_name|String|商户所在省，例如XX省|\n|city_name|String|商户所在市，例如XX市|\n|district_name|String|商户所在区/县，例如XX区|\n|rz_time|String|入驻完成时间，格式 yyyyMMddHHmmss|\n|rz_shr|String|入驻审核人（平台端审核人）|\n|merchant_qcdz|String|取餐地址|\n|merchant_jyz_name|String|店铺联系人姓名|\n|merchant_jyz_lxdh|String|店铺绑定的手机号|\n|merchant_jyz_idcard|String|经营者证件号，如身份证等|\n|merchant_jzjszh|String|资金结算账户|\n|dineinserv|String|是否提供堂食服务：1 有堂食，2 无堂食，3 其他|\n|openkit|String|1 有明厨亮灶，2 无明厨亮灶|\n|opertime|String|请求时间，格式 yyyyMMddHHmmss|\n\n说明：接口文档中 merchant_jzjszh 在 9.2 表格重复出现两次，按同一字段只取一次；pripid、merchant_dzmc 等标注为“否”的字段不获取。\n\n## 附：页面原型联动明细（与总需求 3.1 一致）\n\n以下明细用于评审页热点联动，规则与总需求相同。\n\n\n### 8.3 小镇信息列表\n\n**① 默认展示**\n\n页面默认优先展示小镇信息列表，一行一个归属宁夏省份的小镇。\n\n**② 列表字段**\n\n依次为：ID、小镇名称、门店总数、已上报门店数、上报率、操作。\n\n**③ 统计口径**\n\n- 门店总数：该小镇下全部门店数量（含已删除门店）。\n- 已上报门店数：执行过\"门店上报\"接口的门店数量（含上报成功、关店已上报）。\n- 上报率 = 已上报门店数 ÷ 门店总数 × 100%，以进度条 + 百分比展示。\n\n**④ 排序与操作**\n\n按上报率由低到高排序；操作列提供【查看详情】，点击后以右侧抽屉弹窗形式展示该小镇的门店列表（不跳转新界面，见 8.5）。\n\n\n### 8.4 查询条件\n\n**① 查询条件**\n\n小镇信息列表的查询条件仅保留\"小镇名称\"一项（不提供门店名称、创建时间查询）。\n\n**② 匹配规则**\n\n复用现有小镇查询规则：支持小镇 ID 精准搜索或小镇名称模糊搜索，占位文案\"请输入小镇名称/小镇ID\"。\n\n**③ 联动**\n\n【查询】按条件过滤小镇列表并同步各行统计数据；【重置】恢复展示全部宁夏小镇。\n\n\n### 8.5 门店列表（小镇下钻）\n\n**① 展示形式**\n\n以右侧抽屉弹窗形式展示（不跳转新界面）：抽屉自带遮罩，标题为\"{小镇名称} · 门店列表\"，点击遮罩或右上角 ✕ 关闭并返回小镇列表。\n\n**② 列表字段**\n\n依次为：门店 ID、门店名称、所属小镇、当前门店状态、最近一次上报状态、操作。\n\n**③ 操作**\n\n操作列文案为【上报记录】，点击后弹出该门店的上报记录弹窗（见 8.7）。\n\n\n### 8.7 上报记录弹窗\n\n**① 触发与内容**\n\n点击门店列表操作列【查看详情】打开弹窗，弹窗仅包含上报记录内容（不含门店详情模块）；弹窗只保留一个标题，即头部\"上报记录（门店名称）\"，记录区域不再重复显示\"上报记录\"栏目标题。\n\n**② 上报记录展示形式**\n\n参照订单流转记录的时间轴样式展示。每一条上报记录对应一次定时任务执行，显示为一条：任务名称、执行时间、执行状态、失败原因。任务名称按上报类型取值：新商户入驻完成上报、变更上报、关店上报；执行时间取该次任务的执行完成时间（未执行时显示任务开始时间）。\n\n**③ 展示规则**\n\n记录按开始上报时间由晚到早（最新在前）展示全部条目，不分页、不折叠；执行状态取值：上报成功、上报失败、未执行（本次不处理）；上报失败时在执行状态后追加显示失败原因，无失败原因显示\"—\"。弹窗仅查看，提供【关闭】退出，不提供编辑、重新上报等操作；弹窗底部不显示说明文案。\n"
+  }
+}</script>
+<script>
+'use strict';
+const embeddedReview = JSON.parse(document.getElementById('review-source').textContent);
+const reviewData = embeddedReview;
+/* 宁夏门店上报 · 业务页面与状态（联动评审内注入） */
+/* 单端：总后台；单页面：门店上报明细（筛选小镇后列表标题区展示统计） */
+const BX_STORES=[
+  {id:'294073',name:'花漫花艺',town:'鲁棉小镇外卖',townId:'T001',storeStatus:'运营中',reportStatus:'上报成功',reported:true,created:'2026-11-30 14:44:26',records:[
+    {start:'2026-11-28 00:01:03',ok:'2026-11-28 00:01:04',fail:'',reason:'',close:''},
+    {start:'2026-11-29 00:01:02',ok:'2026-11-29 00:01:03',fail:'',reason:'',close:''},
+    {start:'2026-11-30 00:01:05',ok:'2026-11-30 00:01:06',fail:'',reason:'',close:''}]},
+  {id:'294072',name:'伊鹏惠食',town:'大河家小镇外卖',townId:'T002',storeStatus:'运营中',reportStatus:'上报成功',reported:true,created:'2026-11-30 14:13:05',records:[
+    {start:'2026-11-30 00:01:07',ok:'2026-11-30 00:01:08',fail:'',reason:'',close:''}]},
+  {id:'294071',name:'刘丽鸭肉拌面',town:'三岔河小镇外卖',townId:'T003',storeStatus:'运营中',reportStatus:'上报失败',reported:false,created:'2026-11-30 14:07:54',records:[
+    {start:'2026-11-29 00:01:02',ok:'',fail:'2026-11-29 00:01:04',reason:'参数校验失败',close:''},
+    {start:'2026-11-30 00:01:03',ok:'',fail:'2026-11-30 00:01:05',reason:'参数校验失败',close:''}]},
+  {id:'294070',name:'福福老鸭汤面',town:'卓尼小镇外卖',townId:'T004',storeStatus:'运营中',reportStatus:'上报成功',reported:true,created:'2026-11-30 13:28:48',records:[
+    {start:'2026-11-30 00:01:09',ok:'2026-11-30 00:01:10',fail:'',reason:'',close:''}]},
+  {id:'294069',name:'德福手抓羊肉',town:'西固头小镇外卖',townId:'T005',storeStatus:'禁用',reportStatus:'关店已上报',reported:true,created:'2026-11-30 13:25:54',records:[
+    {start:'2026-11-28 00:01:02',ok:'2026-11-28 00:01:03',fail:'',reason:'',close:''},
+    {start:'2026-11-30 00:01:11',ok:'',fail:'',reason:'',close:'2026-11-30 00:01:12'}]},
+  {id:'294068',name:'沪上阿姨',town:'西固头小镇外卖',townId:'T005',storeStatus:'运营中',reportStatus:'本次不处理',reported:false,created:'2026-11-30 13:23:55',records:[
+    {start:'2026-11-30 00:01:02',ok:'',fail:'',reason:'',close:'',status:'未执行（本次不处理）'}]},
+  {id:'294067',name:'源鑫餐厅',town:'闽宁小镇外卖',townId:'T006',storeStatus:'运营中',reportStatus:'上报成功',reported:true,created:'2026-11-30 13:11:10',records:[
+    {start:'2026-11-30 00:01:06',ok:'2026-11-30 00:01:07',fail:'',reason:'',close:''},
+    {task:'变更上报',start:'2026-11-30 00:01:12',ok:'2026-11-30 00:01:13',fail:'',reason:'',close:''}]},
+  {id:'294066',name:'闽宁农家菜',town:'闽宁小镇外卖',townId:'T006',storeStatus:'强制关店',reportStatus:'关店已上报',reported:true,created:'2026-11-29 18:20:31',records:[
+    {start:'2026-11-29 18:30:02',ok:'',fail:'',reason:'',close:'2026-11-29 18:30:04'}]},
+  {id:'294065',name:'包尔色肉夹馍店',town:'上姚小镇外卖',townId:'T007',storeStatus:'运营中',reportStatus:'未上报',reported:false,created:'2026-11-30 13:25:24',records:[]},
+  {id:'294064',name:'上姚牛肉面',town:'上姚小镇外卖',townId:'T007',storeStatus:'删除',reportStatus:'关店已上报',reported:true,created:'2026-11-28 10:02:11',records:[
+    {start:'2026-11-30 00:01:13',ok:'',fail:'',reason:'',close:'2026-11-30 00:01:15'}]},
+  {id:'294063',name:'三岔河川菜馆',town:'三岔河小镇外卖',townId:'T003',storeStatus:'运营中',reportStatus:'上报成功',reported:true,created:'2026-11-29 09:41:20',records:[
+    {start:'2026-11-30 00:01:04',ok:'2026-11-30 00:01:05',fail:'',reason:'',close:''}]},
+  {id:'294062',name:'卓尼清真餐厅',town:'卓尼小镇外卖',townId:'T004',storeStatus:'运营中',reportStatus:'上报失败',reported:false,created:'2026-11-29 11:12:00',records:[
+    {start:'2026-11-30 00:01:08',ok:'',fail:'2026-11-30 00:01:10',reason:'加密失败！',close:''}]},
+  {id:'294061',name:'大河家面片馆',town:'大河家小镇外卖',townId:'T002',storeStatus:'运营中',reportStatus:'未上报',reported:false,created:'2026-11-28 15:30:42',records:[]},
+  {id:'294060',name:'鲁棉烘焙坊',town:'鲁棉小镇外卖',townId:'T001',storeStatus:'运营中',reportStatus:'关店已上报',reported:true,created:'2026-11-27 16:05:09',records:[
+    {start:'2026-11-30 00:01:14',ok:'',fail:'',reason:'',close:'2026-11-30 00:01:16'}]}
+];
+const BX_STORETAG={'运营中':'bx-t-green','禁用':'bx-t-red','删除':'bx-t-grey','强制关店':'bx-t-orange'};
+const BX_REPORTTAG={'未上报':'bx-t-grey','上报成功':'bx-t-green','上报失败':'bx-t-red','关店已上报':'bx-t-blue','本次不处理':'bx-t-grey'};
+const bxState={view:'town',q:'',applied:null,curTown:null,modal:null};
+
+/* 名称模糊或 ID 精准：输入命中小镇/门店名称(模糊)或 ID(精准) */
+function bxMatchTown(s,q){if(!q)return true;const t=String(q).trim().toLowerCase();return s.town.toLowerCase().includes(t)||s.townId.toLowerCase()===t;}
+
+/* 小镇信息列表：门店总数=该小镇全部门店数（含删除）；已上报=执行过门店上报接口（上报成功/关店已上报）；率=已上报÷总数，按上报率由低到高 */
+function bxTowns(){
+  const q=bxState.applied;
+  const list=BX_STORES.filter(s=>bxMatchTown(s,q));
+  const m={};
+  list.forEach(s=>{if(!m[s.townId])m[s.townId]={id:s.townId,name:s.town,total:0,done:0};m[s.townId].total++;if(s.reported)m[s.townId].done++;});
+  return Object.values(m).map(t=>({...t,rate:t.total?Math.round(t.done/t.total*100):0})).sort((a,b)=>a.rate-b.rate);
+}
+function bxTownRows(){
+  return bxTowns().map(t=>`<tr><td>${esc(t.id)}</td><td>${esc(t.name)}</td><td>${t.total}</td><td>${t.done}</td><td><div class="bx-rate"><span class="bx-track"><i class="${t.rate<50?'low':t.rate<100?'mid':''}" style="width:${t.rate}%"></i></span><b>${t.rate}%</b></div></td><td><button type="button" class="bx-link" data-action="bx-open-town" data-id="${t.id}">查看详情</button></td></tr>`).join('')||'<tr><td colspan="6" class="bx-empty">无符合条件的小镇</td></tr>';
+}
+function bxTownPageInner(){
+  return `<div class="bx-card rv-hotspot" data-req="NX-FILTER"><div class="bx-filter">
+    <label>小镇名称<input data-bx-q="q" value="${esc(bxState.q)}" placeholder="请输入小镇名称/小镇ID"></label>
+    <span class="bx-btns"><button type="button" data-action="bx-town-reset">重置</button><button type="button" class="bx-primary" data-action="bx-town-query">查询</button></span>
+  </div></div>
+  <div class="bx-card rv-hotspot" data-req="NX-TOWNS">
+  <table class="bx-table"><thead><tr><th>ID</th><th>小镇名称</th><th>门店总数</th><th>已上报门店数</th><th>上报率</th><th>操作</th></tr></thead><tbody>${bxTownRows()}</tbody></table></div>`;
+}
+function bxSidebar(){
+  const item=(t,opt={})=>{const c=['bx-nav'];
+    if(opt.top)c.push('top');if(opt.child)c.push('child');if(opt.on)c.push('on');
+    return `<div class="${c.join(' ')}">${opt.ico?`<i>${opt.ico}</i>`:''}${t}${opt.arrow?'<em>›</em>':''}</div>`;
+  };
+  return `<aside class="bx-sidebar"><div class="bx-side-logo">小镇外卖 · 总后台</div>
+    ${item('首页',{ico:'⌂'})}${item('待办事项',{ico:'◷'})}
+    ${item('运营管理',{ico:'◈',arrow:1,top:1})}${item('运单管理',{ico:'▤',arrow:1,top:1})}
+    ${item('数据中心',{ico:'▦',arrow:1,top:1})}${item('城市管理',{ico:'▣',arrow:1,top:1})}
+    ${item('小店管理',{ico:'▥',arrow:1,top:1})}
+    ${item('门店管理',{ico:'▧',arrow:1})}
+    ${item('门店管理',{child:1})}${item('宁夏门店上报',{child:1,on:1})}
+    ${item('物资申领',{child:1})}${item('门店资金管理',{child:1})}${item('门店活动管理',{child:1})}
+    ${item('餐品制作',{child:1})}${item('打印机制导',{child:1})}${item('常用识别工具',{child:1})}
+  </aside>`;
+}
+function bxTop(){return `<div class="bx-top"><div class="bx-crumb">首页 / 小店管理 / 门店管理 / <b>宁夏门店上报</b></div></div>`;}
+function bxShell(content){return `<div class="bx-shell">${bxSidebar()}<div class="bx-content">${content}</div></div>`;}
+/* 门店列表（小镇下钻，右侧抽屉）：标题区统计口径与小镇列表行一致 */
+function bxTownStores(townId){return BX_STORES.filter(s=>s.townId===townId);}
+function bxStoreStats(townId){
+  const list=bxTownStores(townId);
+  const total=list.length,done=list.filter(s=>s.reported).length;
+  return {total,done,rate:total?Math.round(done/total*100):0};
+}
+function bxStoreDrawer(townId){
+  const t=bxTowns().find(x=>x.id===townId)||{name:''};
+  const rows=bxTownStores(townId).map(s=>`<tr><td>${esc(s.id)}</td><td>${esc(s.name)}</td><td>${esc(s.town)}</td><td><span class="bx-tag ${BX_STORETAG[s.storeStatus]}">${esc(s.storeStatus)}</span></td><td><span class="bx-tag ${BX_REPORTTAG[s.reportStatus]}">${esc(s.reportStatus)}</span></td><td><button type="button" class="bx-link" data-action="bx-detail" data-id="${s.id}">上报记录</button></td></tr>`).join('')||'<tr><td colspan="6" class="bx-empty">无符合条件的门店</td></tr>';
+  return `<div class="bx-drawer-mask" data-action="bx-drawer-close"></div><aside class="bx-drawer rv-hotspot" data-req="NX-LIST"><div class="bx-drawer-h"><b>${esc(t.name)} · 门店列表</b><button type="button" class="bx-x" data-action="bx-drawer-close">✕</button></div><div class="bx-drawer-b">
+  <table class="bx-table"><thead><tr><th>门店 ID</th><th>门店名称</th><th>所属小镇</th><th>当前门店状态</th><th>最近一次上报状态</th><th>操作</th></tr></thead><tbody>${rows}</tbody></table></div></aside>`;
+}
+function bxPage(){
+  return bxShell(bxTop()+bxTownPageInner())+(bxState.curTown?bxStoreDrawer(bxState.curTown)+bxModal():'');
+}
+function bxModal(){
+  if(!bxState.modal)return '';
+  const s=BX_STORES.find(x=>x.id===bxState.modal);if(!s)return '';
+  const recs=[...s.records].sort((a,b)=>b.start.localeCompare(a.start));
+  const tl=recs.map(r=>{
+    const task=r.task||(r.close?'关店上报':'新商户入驻完成上报');
+    const st=r.status||(r.close?'上报成功':r.fail?'上报失败':r.ok?'上报成功':'未执行');
+    const time=r.close||r.fail||r.ok||r.start||'—';
+    const sub=r.fail?('执行状态：'+st+' · 失败原因：'+(r.reason||'—')):('执行状态：'+st);
+    return `<div class="bx-tl-item"><div class="bx-tl-row"><span class="bx-tl-dot"></span><span class="bx-tl-title">${esc(task)}</span><span class="bx-tl-time">${esc(time)}</span></div><div class="bx-tl-sub">${esc(sub)}</div></div>`;
+  }).join('')||'<div class="bx-empty">暂无上报记录</div>';
+  return `<div class="bx-mask"><div class="bx-modal"><div class="bx-modal-h"><b>上报记录（${esc(s.name)}）</b><button type="button" class="bx-x" data-action="bx-modal-close">✕</button></div><div class="bx-modal-b" data-req="NX-DETAIL"><div class="bx-timeline">${tl}</div></div><div class="bx-modal-f"><button type="button" data-action="bx-modal-close">关闭</button></div></div></div>`;
+}
+const pageMarkup={detail:()=>bxPage()};
+async function activateBusinessRequirement(req){
+  if(req.id==='NX-DETAIL'&&!bxState.modal){bxState.curTown=bxState.curTown||bxTowns()[0]?.id;bxState.modal=bxTownStores(bxState.curTown)[0]?.id;}else if(req.id==='NX-TOWNS'||req.id==='NX-FILTER'){bxState.curTown=null;}
+}
+function handleBusinessAction(action,b){
+  if(action==='bx-town-query'){bxState.applied=bxState.q.trim();renderCanvas();return true;}
+  if(action==='bx-town-reset'){bxState.q='';bxState.applied=null;renderCanvas();return true;}
+  if(action==='bx-open-town'){bxState.curTown=b.dataset.id;renderCanvas();return true;}
+  if(action==='bx-drawer-close'){bxState.curTown=null;renderCanvas();return true;}
+  if(action==='bx-detail'){bxState.modal=b.dataset.id;renderCanvas();return true;}
+  if(action==='bx-modal-close'){bxState.modal=null;renderCanvas();return true;}
+  return false;
+}
+function bindBusinessEvents(){
+  document.getElementById('canvas').addEventListener('input',e=>{
+    if(e.target.dataset.bxQ!==undefined){bxState.q=e.target.value;}
+  });
+}
+function resetBusiness(){bxState.q='';bxState.applied=null;bxState.curTown=null;bxState.modal=null;}
+bindBusinessEvents();
+
+const ReviewDocument=(()=>{
+ const escape=value=>String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ function safeHref(href){
+  if(!href||/[\u0000-\u001f\u007f\\]/.test(href)||/^(?:\/\/|\/)/.test(href))return false;
+  if(/^[a-z][a-z0-9+.-]*:/i.test(href))return /^https?:\/\/[^\s]+$/i.test(href);
+  return true;
+ }
+ function inline(text){
+  const token=/\x60([^\x60]+)\x60|\[([^\]]+)\]\(([^)]+)\)|\*\*([^*]+)\*\*/g;
+  let out='',last=0;
+  for(const m of text.matchAll(token)){
+   out+=escape(text.slice(last,m.index));
+   if(m[1]!==undefined)out+='<code>'+escape(m[1])+'</code>';
+   else if(m[2]!==undefined){const href=m[3].trim();out+=safeHref(href)?'<a href="'+escape(href)+'"'+(/^https?:/i.test(href)?' target="_blank" rel="noopener"':'')+'>'+escape(m[2])+'</a>':escape(m[2]);}
+   else out+='<strong>'+escape(m[4])+'</strong>';
+   last=m.index+m[0].length;
+  }
+  return out+escape(text.slice(last));
+ }
+ function slug(text){return text.toLowerCase().replace(/[\x60*_]/g,'').replace(/[^\p{L}\p{N}\s-]/gu,'').trim().replace(/\s+/g,'-');}
+ function render(md){
+  const lines=md.replace(/\r/g,'').split('\n'),seen=new Map();let out='',code=false,block=[],list='';
+  const close=()=>{if(list){out+='</'+list+'>';list='';}};
+  for(let i=0;i<lines.length;i++){
+   const line=lines[i];if(line.startsWith('\x60\x60\x60')){close();if(code){out+='<pre><code>'+escape(block.join('\n'))+'</code></pre>';block=[];}code=!code;continue;}
+   if(code){block.push(line);continue;}
+   if(!line.trim()){close();continue;}
+   if(/^\|/.test(line)&&/^\|\s*:?-+/.test(lines[i+1]||'')){
+    close();const cells=t=>t.replace(/^\||\|$/g,'').split('|').map(s=>s.trim());
+    out+='<div class="md-table"><table><thead><tr>'+cells(line).map(c=>'<th>'+inline(c)+'</th>').join('')+'</tr></thead><tbody>';i++;
+    while(/^\|/.test(lines[i+1]||'')){out+='<tr>'+cells(lines[++i]).map(c=>'<td>'+inline(c)+'</td>').join('')+'</tr>';}out+='</tbody></table></div>';continue;
+   }
+   const h=line.match(/^(#{1,6})\s+(.+)/);if(h){close();const base=slug(h[2]),n=seen.get(base)||0;seen.set(base,n+1);out+='<h'+h[1].length+' data-md-anchor="'+escape(base+(n?'-'+n:''))+'">'+inline(h[2])+'</h'+h[1].length+'>';continue;}
+   const item=line.match(/^(?:([-*]) |(\d+)\. )(.+)/);
+   if(item){const type=item[2]?'ol':'ul';if(list!==type){close();list=type;out+='<'+type+(item[2]?' start="'+Number(item[2])+'"':'')+'>';}out+='<li>'+inline(item[3])+'</li>';continue;}
+   close();out+=(line.startsWith('> ')?'<blockquote>'+inline(line.slice(2))+'</blockquote>':'<p>'+inline(line)+'</p>');
+  }
+  close();if(code)out+='<pre><code>'+escape(block.join('\n'))+'</code></pre>';return out;
+ }
+ return {render};
+})();
+// 文档阅读能力来自现有项目，分类由配置或页面生成，不携带项目专属前缀。
+const documentState={on:false,category:'all',source:false};
+function documentGroups(){return [{id:'all',name:'完整 PRD',hint:'完整需求与共享说明'},
+ {id:'common',name:'公共说明',hint:'范围、流程、跨端规则与待确认项'},
+ {id:'backend',name:'后端功能规则',hint:'公共说明与业务规则'},
+ {id:'frontend',name:'前端 UI 与交互',hint:'公共说明与界面交互'},
+ ...(reviewData.documentGroups||reviewData.pages.map(p=>({id:'page:'+p.id,name:endName(p.end)+' · '+p.name,hint:'页面相关规则、边界与验收',requirementIds:reviewData.requirements.filter(r=>r.page===p.id).map(r=>r.id)})))];}
+function renderRequirement(r, endName, pageName, audience='all', level=2) {
+ const heading=(name,depth=0)=>level+depth>4?'**'+name+'**\n\n':'#'.repeat(level+depth)+' '+name+'\n\n';
+ const list=values=>(values||[]).map(v=>'- '+v).join('\n')+'\n';
+ const legacy=r.legacyUnclassified??!(r.common||r.backend||r.frontend);
+ let body='';
+ const section=(name,part)=>{
+  if(!part)return '';
+  let out=part.markdown?.trim()?part.markdown.trim()+'\n\n':'';
+  for(const [key,label] of [['rules','规则'],['exceptions','异常与边界'],['acceptance','关键验证']])
+   if(part[key]?.length){const title=key==='rules'?(name==='旧格式未分类，需结合全文确认'?name:''):label;out+=(title?'**'+title+'**\n\n':'')+list(part[key])+'\n';}
+  return out?(audience==='all'?heading(name,1)+out:out):'';
+ };
+ if((r.rules?.length||r.exceptions?.length||r.acceptance?.length))
+  body+=section(legacy?'旧格式未分类，需结合全文确认':'共用规则',r);
+ body+=section('共用规则',r.common);
+ for(const role of ['backend','frontend'])if(audience==='all'||audience===role)
+  body+=section(role==='backend'?'后端功能规则':'前端 UI 与交互',r[role]);
+ for(const c of r.cases||[])if(audience==='all'||!c.audience||c.audience==='all'||c.audience===audience)
+  body+=heading('验证场景：'+c.name,1)+'前置条件：'+(c.precondition||'无额外条件')+'\n\n'+c.steps.map((s,i)=>(i+1)+'. '+s).join('\n')+'\n\n预期结果：'+c.expected+'\n\n';
+ if(r.development?.length)body+=heading('共用研发说明',1)+list(r.development)+'\n';
+ if(!body.trim())return '';
+ // End/page/summary remain on review cards; document chapters already supply context.
+ return heading(r.title)+body;
+}
+function requirementMarkdown(r,audience='all',level=3){return renderRequirement(r,endName,pageName,audience,level);}
+function documentMarkdown(category=documentState.category){
+ const group=documentGroups().find(g=>g.id===category);
+ const shared=reviewData.shared.map(s=>'### '+s.title+'\n\n'+s.text+'\n').join('\n');
+ const commonItem=r=>{
+  const item={...r,backend:undefined,frontend:undefined,legacyUnclassified:r.legacyUnclassified??!(r.common||r.backend||r.frontend)};
+  item.cases=(r.cases||[]).filter(c=>!c.audience||c.audience==='all');
+  return requirementMarkdown(item,'common',4);
+ };
+ const roleItem=(r,role)=>{
+  const item={...r,common:undefined,rules:[],exceptions:[],acceptance:[],development:[]};
+  item.cases=(r.cases||[]).filter(c=>c.audience===role);
+  return requirementMarkdown(item,role,4);
+ };
+ const chapter=(title,body)=>body.trim()?'## '+title+'\n\n'+body+'\n':'';
+ const publicBody=chapter('公共说明',shared);
+ const byEnd=audience=>reviewData.ends.map(end=>{
+  const rows=reviewData.requirements.filter(r=>r.end===end.id);
+  const section=(name,body)=>body.trim()?'### '+name+'\n\n'+body+'\n':'';
+  let body=section('共用说明',rows.map(commonItem).filter(Boolean).join('\n'));
+  for(const role of ['backend','frontend'])if(audience==='all'||audience===role)
+   body+=section(role==='backend'?'后端调整':'前端 UI 调整',rows.map(r=>roleItem(r,role)).filter(Boolean).join('\n'));
+  return chapter(end.name,body);
+ }).join('\n');
+ const title='# '+reviewData.title+' PRD\n\n版本：'+reviewData.version+'\n\n';
+ if(category==='all')return reviewData.documentMarkdown||title+publicBody+byEnd('all');
+ if(category==='common')return reviewData.documentViews?.common||title+publicBody+byEnd('common');
+ if(category==='backend'||category==='frontend')return reviewData.documentViews?.[category]||title+publicBody+byEnd(category);
+ if(!group)return '';
+ return group.markdown||'# '+group.name+'\n\n'+(group.hint||'')+'\n\n## 功能需求\n\n'+reviewData.requirements.filter(r=>group.requirementIds?.includes(r.id)).map(r=>requirementMarkdown(r)).join('\n');
+}
+function refreshDocument(){
+ const groups=documentGroups(),group=groups.find(g=>g.id===documentState.category)||groups[0];documentState.category=group.id;
+ $('md-title').textContent=group.name;$('md-hint').textContent=group.hint||'';
+ $('md-categories').innerHTML=groups.map(g=>`<button type="button" data-category="${esc(g.id)}" aria-pressed="${g.id===group.id}">${esc(g.name)}</button>`).join('');
+ const md=documentMarkdown(),q=$('md-search').value.trim().toLowerCase();
+ const blocks=q?md.split(/(?=^## )/m).filter(b=>b.toLowerCase().includes(q)):null;
+ const shown=q?(blocks.length?blocks.join('\n'):'未找到符合条件的内容。'):md;
+ $('md-content').innerHTML=documentState.source?'<pre class="md-source">'+esc(shown)+'</pre>':ReviewDocument.render(shown);
+ $('md-source-toggle').textContent=documentState.source?'阅读文档':'查看 Markdown 源码';
+ const heads=[...$('md-content').querySelectorAll('h1,h2,h3,h4,h5,h6')];heads.forEach((h,i)=>h.id='md-section-'+i);
+ $('md-toc').innerHTML=documentState.source?'':heads.map((h,i)=>`<button type="button" data-md-section="${i}" class="level-${h.tagName.toLowerCase()}">${esc(h.textContent)}</button>`).join('');
+ $('md-result').textContent=q?'当前关键词：'+$('md-search').value+'；下载保留本分类全部内容。':'下载保留当前分类完整内容。';
+ $('md-section-jump').innerHTML='<option value="">跳转章节…</option>'+heads.map((h,i)=>`<option value="${i}">${esc(h.textContent)}</option>`).join('');
+}
+function showReviewDocument(on){documentState.on=on;document.body.classList.toggle('viewing-markdown',on);$('review-document').hidden=!on;$('workspace').hidden=on;document.querySelector('.rv-context').hidden=on;document.querySelector('.rv-tools').hidden=on;if(on){hoverId='';refreshDocument();}renderNav();scheduleLine();}
+function enterDocument(category='all',{push=true}={}){if(!documentGroups().some(g=>g.id===category)){notify('该文档分类不存在，已打开完整 PRD。');category='all';}documentState.category=category;showReviewDocument(true);if(push)pushHash('#document='+encodeURIComponent(category));}
+function downloadDocument(category){
+ const group=documentGroups().find(g=>g.id===category);if(!group)return;
+ const content=documentMarkdown(category),url=URL.createObjectURL(new Blob([content],{type:'text/markdown;charset=utf-8'})),a=document.createElement('a');a.href=url;a.download=(reviewData.title+'_'+group.name).replace(/[<>:"/\\|?*]/g,'_')+'.md';a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);
+}
+function locateDocumentHeading(index){const target=$('md-section-'+index);if(target)target.scrollIntoView({block:'start',behavior:motion()});}
+function bindDocumentControls(){
+ $('md-content').addEventListener('click',e=>{
+  const link=e.target.closest('a[href^="#"]');if(!link)return;
+  const hash=link.getAttribute('href');if(/^#(?:req|end|document)=/.test(hash))return;
+  e.preventDefault();let anchor;try{anchor=decodeURIComponent(hash.slice(1));}catch{return notify('文档锚点格式无效。');}
+  const target=[...$('md-content').querySelectorAll('[data-md-anchor]')].find(h=>h.dataset.mdAnchor===anchor||h.id===anchor);
+  if(target)target.scrollIntoView({block:'start',behavior:motion()});else notify('当前文档中未找到该章节，可清除搜索或查看完整 PRD。');
+ });
+ $('md-categories').addEventListener('click',e=>{const b=e.target.closest('[data-category]');if(!b)return;documentState.category=b.dataset.category;$('md-search').value='';refreshDocument();pushHash('#document='+encodeURIComponent(documentState.category));$('md-reading').scrollTop=0;});
+ $('md-toc').addEventListener('click',e=>{const b=e.target.closest('[data-md-section]');if(b)locateDocumentHeading(b.dataset.mdSection);});
+ $('md-section-jump').addEventListener('change',e=>{if(e.target.value!=='')locateDocumentHeading(e.target.value);});
+ $('md-search').addEventListener('input',refreshDocument);$('md-clear').addEventListener('click',()=>{$('md-search').value='';refreshDocument();$('md-search').focus();});
+ $('md-source-toggle').addEventListener('click',()=>{documentState.source=!documentState.source;refreshDocument();});
+ $('md-download').addEventListener('click',()=>downloadDocument(documentState.category));$('md-download-all').addEventListener('click',()=>downloadDocument('all'));
+ $('md-return').addEventListener('click',()=>{showReviewDocument(false);pushHash(selectedId?'#req='+encodeURIComponent(selectedId):'#end='+encodeURIComponent(currentEnd)+(currentPage==='all'?'':'&page='+encodeURIComponent(currentPage)));});
+}
+// 评审交互；业务数据和状态适配与评审壳分开维护。
+let currentEnd='all',currentPage='all',selectedId='',hoverId='',lens='all',view='review',toastTimer,lineFrame;
+
+const $=id=>document.getElementById(id);
+const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const reqById=id=>reviewData.requirements.find(r=>r.id===id);
+const endName=id=>reviewData.ends.find(e=>e.id===id)?.name||id;
+const pageName=id=>reviewData.pages.find(p=>p.id===id)?.name||id;
+const narrow=()=>matchMedia('(max-width:860px)').matches;
+const motion=()=>matchMedia('(prefers-reduced-motion:reduce)').matches?'instant':'smooth';
+function notify(message){clearTimeout(toastTimer);$('toast').textContent=message;toastTimer=setTimeout(()=>$('toast').textContent='',3500);}
+function scopedRequirements(){return reviewData.requirements.filter(r=>(currentEnd==='all'||r.end===currentEnd)&&(currentPage==='all'||r.page===currentPage));}
+function matchesSearch(r,q){return [r.id,r.title,r.summary,...(r.rules||[]),...(r.exceptions||[]),...(r.acceptance||[]),...['common','backend','frontend'].flatMap(role=>[r[role]?.markdown||'',...['rules','exceptions','acceptance'].flatMap(key=>r[role]?.[key]||[])]),...(r.cases||[]).map(c=>[c.name,c.precondition,...(c.steps||[]),c.expected].join(' ')),...(r.development||[])].join(' ').toLowerCase().includes(q);}
+function filteredRequirements(){const q=$('search').value.trim().toLowerCase();return scopedRequirements().filter(r=>matchesSearch(r,q));}
+function pushHash(hash){if(location.hash!==hash)history.pushState(null,'',hash);}
+function renderNav(){const items=[{id:'all',name:'全部端'},...reviewData.ends];$('end-nav').innerHTML=items.map(e=>`<button type="button" data-end="${esc(e.id)}" aria-pressed="${!documentState.on&&currentEnd===e.id}">${esc(e.name)}</button>`).join('')+`<button type="button" id="document-tab" aria-pressed="${documentState.on}">Markdown 文档</button>`;const pages=reviewData.pages.filter(p=>currentEnd==='all'||p.end===currentEnd);$('page-filter').innerHTML='<option value="all">全部页面</option>'+pages.map(p=>`<option value="${esc(p.id)}">${esc(currentEnd==='all'?endName(p.end)+' · ':'')}${esc(p.name)}</option>`).join('');$('page-filter').value=currentPage;}
+function renderCanvas(){
+ const scroll=$('canvas').scrollTop;
+ const pages=reviewData.pages.filter(p=>(currentEnd==='all'||p.end===currentEnd)&&(currentPage==='all'||p.id===currentPage));
+ $('canvas').innerHTML=`<div class="rv-intro"><div><h2>${currentEnd==='all'?'全端功能评审':esc(endName(currentEnd))+' · 功能原型'}</h2><div class="rv-sub">操作按钮体验流程，点击橙色标注查阅需求</div></div><span class="rv-pill">${pages.length} 个页面分组</span></div>`+pages.map(p=>`<section class="rv-section" id="page-${esc(p.id)}"><div class="rv-section-title"><span class="rv-square">${reviewData.pages.indexOf(p)+1}</span>${esc(endName(p.end))} · ${esc(p.name)}<span class="rv-path">${esc(p.path)}</span></div><div class="rv-stage ${reviewData.ends.find(e=>e.id===p.end)?.device==='mobile'?'mobile':''}">${pageMarkup[p.id]()}</div></section>`).join('');
+ $('canvas').querySelectorAll('[data-req]').forEach(el=>{const r=reqById(el.dataset.req);if(!r)return;const marker=document.createElement('button');marker.type='button';marker.className='rv-marker';marker.textContent=String(reviewData.requirements.indexOf(r)+1);marker.setAttribute('aria-label','查看需求：'+r.title);marker.title='查看需求：'+r.title;el.append(marker);});
+ $('canvas').scrollTop=scroll;highlight();
+}
+function roleSections(r){
+ const legacy=r.legacyUnclassified??!(r.common||r.backend||r.frontend);
+ const section=(name,part,role)=>{
+  if(!part)return '';
+  const body=(part.markdown?.trim()?ReviewDocument.render(part.markdown):'')+[['rules','规则'],['exceptions','异常与边界'],['acceptance','关键验证']].filter(([key])=>part[key]?.length).map(([key,label])=>'<h3>'+label+'</h3>'+list(part[key])).join('');
+  if(!body)return '';
+  const open=role==='common'||lens==='all'||lens==='qa'||(role==='backend'&&lens==='dev')||role===lens;
+  return '<details class="rv-role" '+(open?'open':'')+'><summary>'+name+'</summary>'+body+'</details>';
+ };
+ return section(legacy?'旧格式未分类，需结合全文确认':'共用规则',r,'common')+section('共用规则',r.common,'common')+section('后端功能规则',r.backend,'backend')+section('前端 UI 与交互',r.frontend,'frontend');
+}
+function list(values){return `<ul>${values.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`;}
+function casesMarkup(r){return (r.cases||[]).length?`<div class="rv-cases">${r.cases.map(c=>`<div class="rv-case"><b>${esc(c.name)}</b><p>前置条件：${esc(c.precondition||'无额外条件')}</p><p>操作步骤</p><ol>${(c.steps||[]).map(s=>`<li>${esc(s)}</li>`).join('')}</ol><p>预期结果：${esc(c.expected)}</p></div>`).join('')}</div>`:'';}
+function renderDocs(){
+ const scroll=$('doc-body').scrollTop,rows=filteredRequirements();
+ const lensNote=lens==='qa'?'测试查阅：展开关键验证与场景。':lens==='dev'?'后端规则：展开业务内容，前端 UI 可按需展开。':lens==='frontend'?'前端 UI：展开界面交互，后端规则可按需展开。':'完整需求：公共说明、后端规则与前端 UI 分组查阅。';
+ $('requirements').innerHTML=`<p class="rv-lens-note">${lensNote}</p>`+(rows.length?rows.map(r=>`<article class="rv-rule" id="req-${esc(r.id)}" data-doc="${esc(r.id)}"><h3 class="rv-rule-title"><span class="rv-rule-number">${reviewData.requirements.indexOf(r)+1}</span>${esc(r.title)}</h3><div class="rv-rule-meta">${esc(endName(r.end))} / ${esc(pageName(r.page))}</div><p>${esc(r.summary)}</p><div class="rv-rule-sections">${roleSections(r)}${r.cases?.length?`<details class="rv-acceptance" ${lens==='qa'?'open':''}><summary>验证场景（${r.cases.length}）</summary>${casesMarkup(r)}</details>`:''}${r.development?.length?`<details class="rv-development" ${lens==='dev'?'open':''}><summary>研发说明</summary>${list(r.development)}</details>`:''}</div>${r.locatable===false?'<div class="rv-rule-footer"><span class="rv-no-target">全局规则 · 无独立界面</span></div>':''}</article>`).join(''):'<div class="rv-empty">未找到匹配需求。<br><button type="button" data-clear>清除关键词</button></div>');
+ $('shared').innerHTML=reviewData.shared.filter(s=>currentEnd==='all'||s.ends.includes(currentEnd)).map(s=>`<details class="rv-shared" open><summary>${esc(s.title)}</summary><p>${esc(s.text)}</p></details>`).join('');
+ $('doc-body').scrollTop=scroll;updateNavigation();highlight();
+}
+function updateNavigation(){
+ const rows=filteredRequirements(),index=rows.findIndex(r=>r.id===selectedId);
+ $('doc-count').textContent=`${rows.length} / ${scopedRequirements().length} 条${index>=0?' · 当前 '+(index+1):''}`;
+ $('req-jump').innerHTML='<option value="">跳转到需求…</option>'+rows.map(r=>`<option value="${esc(r.id)}">${esc(r.title)}</option>`).join('');$('req-jump').value=index>=0?selectedId:'';
+ $('prev-req').disabled=!rows.length||index===0;$('next-req').disabled=!rows.length||index===rows.length-1;
+ const r=reqById(selectedId);$('review-context').textContent=r?endName(r.end)+' / '+pageName(r.page)+' / '+r.title:'点击原型标注查看对应需求；目录与翻阅仅用于文档查阅。';
+}
+function highlight(){document.querySelectorAll('[data-req]').forEach(el=>{el.classList.toggle('rv-selected',el.dataset.req===selectedId);el.classList.toggle('rv-hover',el.dataset.req===hoverId);});document.querySelectorAll('[data-doc]').forEach(el=>{el.classList.toggle('selected',el.dataset.doc===selectedId);el.classList.toggle('rv-hover',el.dataset.doc===hoverId);});scheduleLine();}
+function setView(value){view=value;document.body.classList.toggle('rv-prototype-only',view==='prototype');document.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.view===view));scheduleLine();}
+function setScope(end,page,{push=true}={}){currentEnd=end;currentPage=page;selectedId='';hoverId='';$('search').value='';if(push)pushHash('#end='+encodeURIComponent(end)+(page==='all'?'':'&page='+encodeURIComponent(page)));renderNav();renderCanvas();renderDocs();$('canvas').scrollTop=0;$('doc-body').scrollTop=0;}
+// 项目适配入口：仅在直接打开已有需求地址时进入必要状态。普通业务操作不会调用这里。
+async function activateRequirement(req){
+ if(typeof activateBusinessRequirement==='function')await activateBusinessRequirement(req);
+}
+function scrollTarget(container,target){if(!target)return;if(narrow()){target.scrollIntoView({behavior:motion(),block:'center'});return;}const rect=target.getBoundingClientRect(),bounds=container.getBoundingClientRect();container.scrollTo({top:container.scrollTop+rect.top-bounds.top-Math.max(16,(bounds.height-Math.min(rect.height,bounds.height-32))/2),behavior:motion()});}
+function hotspotFor(id){return [...$('canvas').querySelectorAll('[data-req]')].find(el=>el.dataset.req===id);}
+async function choose(id,source,{push=true,keepSearch=false}={}){
+ const r=reqById(id);if(!r)return notify('未找到对应需求，请从端导航重新选择。');
+ let rerender=false;if(currentEnd!=='all'&&currentEnd!==r.end){currentEnd=r.end;rerender=true;}if(currentPage!=='all'&&currentPage!==r.page){currentPage=r.page;rerender=true;}
+ if(rerender){renderNav();renderCanvas();}if(!keepSearch&&$('search').value){$('search').value='';renderDocs();}
+ if(!document.getElementById('req-'+id))renderDocs();selectedId=id;hoverId='';
+ if(source==='link'&&r.locatable!==false){if(view==='prototype')setView('review');await activateRequirement(r);}
+ const card=document.getElementById('req-'+id);card?.querySelector('.rv-acceptance')?.setAttribute('open','');highlight();updateNavigation();if(push)pushHash('#req='+encodeURIComponent(id));
+ if(source==='link'&&r.locatable!==false){const target=hotspotFor(id);if(target)scrollTarget($('canvas'),target);else notify('该需求暂未提供可定位界面，请查阅右侧规则。');}
+ if(source==='canvas'||source==='navigate'||source==='link'&&!narrow())scrollTarget($('doc-body'),card);
+ scheduleLine();
+}
+async function applyHash(){const params=new URLSearchParams(location.hash.slice(1));if(params.has('document')){enterDocument(params.get('document'),{push:false});return;}if(documentState.on)showReviewDocument(false);if(params.has('req')){const r=reqById(params.get('req'));if(!r){notify('此需求链接已失效，可从端导航查看现有需求。');return;}currentEnd=r.end;currentPage=r.page;$('search').value='';renderNav();renderCanvas();renderDocs();await choose(r.id,'link',{push:false});}else if(params.has('end')){const end=params.get('end'),page=params.get('page')||'all';if((end==='all'||reviewData.ends.some(e=>e.id===end))&&(page==='all'||reviewData.pages.some(p=>p.id===page&&(end==='all'||p.end===end))))setScope(end,page,{push:false});else notify('此端或页面不存在，已保留当前评审页。');}else setScope('all','all',{push:false});}
+function setHover(id){if(hoverId===id)return;hoverId=id;highlight();}
+function bindHover(container,attribute){container.addEventListener('pointerover',e=>{const hot=e.target.closest('['+attribute+']');if(hot)setHover(hot.getAttribute(attribute));});container.addEventListener('pointerout',e=>{const hot=e.target.closest('['+attribute+']');if(hot&&!hot.contains(e.relatedTarget))setHover('');});container.addEventListener('focusin',e=>{const hot=e.target.closest('['+attribute+']');if(hot)setHover(hot.getAttribute(attribute));});container.addEventListener('focusout',e=>{if(!container.contains(e.relatedTarget))setHover('');});}
+function scheduleLine(){if(lineFrame)return;lineFrame=requestAnimationFrame(()=>{lineFrame=0;drawLine();});}
+function visibleIn(el,panel){const r=el.getBoundingClientRect(),p=panel.getBoundingClientRect();return r.width>0&&r.height>0&&r.right>p.left&&r.left<p.right&&r.bottom>p.top&&r.top<p.bottom;}
+function drawLine(){
+ const svg=$('review-lines');svg.style.display='none';if(documentState.on||narrow()||view!=='review'||!$('lines').checked)return;
+ const id=hoverId||selectedId;if(!id)return;const card=document.getElementById('req-'+id),target=[...$('canvas').querySelectorAll('[data-req]')].find(el=>el.dataset.req===id&&visibleIn(el,$('canvas')));if(!card||!target||!visibleIn(card,$('doc-body')))return;
+ const a=target.getBoundingClientRect(),b=card.getBoundingClientRect(),ca=$('canvas').getBoundingClientRect(),cb=$('doc-body').getBoundingClientRect();const x1=Math.min(a.right,ca.right-4),y1=Math.max(ca.top+8,Math.min(ca.bottom-8,a.top+a.height/2)),x2=b.left,y2=Math.max(cb.top+8,Math.min(cb.bottom-8,b.top+Math.min(b.height/2,70))),dx=Math.max(35,(x2-x1)/2);
+ svg.querySelector('path').setAttribute('d',`M${x1},${y1} C${x1+dx},${y1} ${x2-dx},${y2} ${x2},${y2}`);const dots=svg.querySelectorAll('circle');dots[0].setAttribute('cx',x1);dots[0].setAttribute('cy',y1);dots[1].setAttribute('cx',x2);dots[1].setAttribute('cy',y2);svg.style.display='block';
+}
+function adjustWidth(width){const max=Math.max(340,Math.min(680,window.innerWidth-420));const actual=Math.min(max,Math.max(340,width));$('workspace').style.setProperty('--rv-doc-width',actual+'px');$('splitter').setAttribute('aria-valuemax',max);$('splitter').setAttribute('aria-valuenow',Math.round(actual));scheduleLine();}
+$('splitter').addEventListener('pointerdown',e=>{if(e.button!==0)return;e.preventDefault();$('splitter').setPointerCapture(e.pointerId);document.body.classList.add('rv-resizing');});
+$('splitter').addEventListener('pointermove',e=>{if($('splitter').hasPointerCapture(e.pointerId))adjustWidth(window.innerWidth-e.clientX);});
+function stopResize(){document.body.classList.remove('rv-resizing');}
+$('splitter').addEventListener('pointerup',stopResize);$('splitter').addEventListener('lostpointercapture',stopResize);$('splitter').addEventListener('dblclick',()=>adjustWidth(440));
+$('splitter').addEventListener('keydown',e=>{const width=Number($('splitter').getAttribute('aria-valuenow'));if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();adjustWidth(width+(e.key==='ArrowLeft'?20:-20));}if(e.key==='Home'){e.preventDefault();adjustWidth(440);}});
+document.title=reviewData.title;
+$('review-title').textContent=reviewData.title;$('review-sub').textContent=reviewData.version+' · 点击原型查阅需求 · 支持研发与测试查阅';
+$('end-nav').addEventListener('click',e=>{if(e.target.closest('#document-tab')){enterDocument();return;}const b=e.target.closest('[data-end]');if(b){if(documentState.on)showReviewDocument(false);setScope(b.dataset.end,'all');}});
+$('page-filter').addEventListener('change',e=>setScope(currentEnd,e.target.value));
+$('search').addEventListener('input',renderDocs);$('clear-search').addEventListener('click',()=>{$('search').value='';renderDocs();$('search').focus();});
+$('markers').addEventListener('change',e=>{document.body.classList.toggle('rv-no-markers',!e.target.checked);scheduleLine();});$('lines').addEventListener('change',scheduleLine);
+document.querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click',()=>setView(b.dataset.view)));
+document.querySelectorAll('[data-lens]').forEach(b=>b.addEventListener('click',()=>{lens=b.dataset.lens;document.body.classList.remove('rv-lens-qa','rv-lens-dev','rv-lens-frontend');if(lens!=='all')document.body.classList.add('rv-lens-'+lens);document.querySelectorAll('[data-lens]').forEach(btn=>btn.setAttribute('aria-pressed',btn===b));renderDocs();}));
+$('req-jump').addEventListener('change',e=>{if(e.target.value)choose(e.target.value,'navigate',{keepSearch:true});});
+function stepRequirement(delta){const rows=filteredRequirements(),index=rows.findIndex(r=>r.id===selectedId),next=index<0?(delta>0?0:rows.length-1):index+delta;if(rows[next])choose(rows[next].id,'navigate',{keepSearch:true});}
+$('prev-req').addEventListener('click',()=>stepRequirement(-1));$('next-req').addEventListener('click',()=>stepRequirement(1));
+$('requirements').addEventListener('click',e=>{if(e.target.closest('[data-clear]')){$('search').value='';renderDocs();}});
+// 标注只查说明，不触发所在业务操作。业务按钮／输入框仍只执行本身操作，点击空白热点可定位需求。
+$('canvas').addEventListener('click',e=>{
+ const marker=e.target.closest('.rv-marker');if(marker){e.preventDefault();e.stopPropagation();choose(marker.closest('[data-req]').dataset.req,'canvas');return;}
+ const hot=e.target.closest('[data-req]'),interactive=e.target.closest('button,input,select,textarea,label,a,[role="button"],[contenteditable="true"]');if(view==='review'&&hot&&!interactive)choose(hot.dataset.req,'canvas');
+ const b=e.target.closest('[data-action]');if(!b||b.disabled)return;
+ if(typeof handleBusinessAction==='function'&&handleBusinessAction(b.dataset.action,b))return;
+},true);
+bindHover($('canvas'),'data-req');bindHover($('requirements'),'data-doc');
+document.addEventListener('keydown',e=>{if(e.key==='/'&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!e.target.closest('input,textarea,select,[contenteditable="true"]')){e.preventDefault();if(documentState.on)$('md-search').focus();else{setView('review');$('search').focus();if(narrow())$('search').scrollIntoView({block:'center'});}}if(e.key==='Escape'&&e.target===$('search')){$('search').value='';renderDocs();$('search').blur();}});
+$('reset').addEventListener('click',()=>{if(typeof resetBusiness==='function')resetBusiness();setScope('all','all');notify('演示已重置');});
+document.addEventListener('scroll',scheduleLine,true);document.addEventListener('toggle',scheduleLine,true);window.addEventListener('resize',()=>{adjustWidth(Number($('splitter').getAttribute('aria-valuenow')));scheduleLine();});new ResizeObserver(scheduleLine).observe($('workspace'));
+window.addEventListener('hashchange',applyHash);window.addEventListener('popstate',applyHash);
+bindDocumentControls();renderNav();renderCanvas();renderDocs();adjustWidth(440);applyHash();
+
+</script>
+</body>
+</html>

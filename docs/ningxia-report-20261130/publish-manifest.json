@@ -1,0 +1,20 @@
+{
+  "name": "宁夏门店上报定时处理",
+  "source_identity": "宁夏门店上报定时处理_2026-11-30",
+  "version": "V1.2",
+  "mode": "read-only",
+  "slug": "ningxia-report-20261130",
+  "files_sha256": {
+    "index.html": "056d34e291f49417d5e34311b7fc6fc52dfc669bc66f948dd7d175c657c2c648",
+    "宁夏门店上报定时处理_联动评审.html": "056d34e291f49417d5e34311b7fc6fc52dfc669bc66f948dd7d175c657c2c648",
+    "宁夏门店上报定时处理_PRD_V1.2.md": "826949ee63966cf97db3be2d75d0b8d3daaac6ed535d6cc3f12c27e4bd166565"
+  },
+  "source_files_sha256": {
+    "需求源.json": "4d62ac1e3146407c1cb87af00087948b8ba11c742d210d52a31e961f6f511da0",
+    "评审模板.html": "9c571aa38c549f98adc83c03a2f20a1176d203e9b3d0176f4dc8416e4fec30a5",
+    "原型样式.css": "1e6b7ddb9db661673c803794089e3f7837f398b4e0b707815874c268aa932104",
+    "原型业务.js": "ca939136ca7d531db6451f5b6ca290045711c8192e4d83c4c76fbdc447fd0056",
+    "build.mjs": "ccfdb775ad061c0f3dfaf46a6c8258c41cf1b0e2e19f146d5c87428853e964ab",
+    "tools/review_build.mjs": "4dbcfa0b9b83f60052dd3ed1bd9035c956f92b451a6b99f1c7f8e245d9112b9f"
+  }
+}
