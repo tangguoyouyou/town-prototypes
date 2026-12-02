@@ -2,16 +2,16 @@
   "name": "骑手外卖多单路线规划 · 需求文档",
   "source_identity": "骑手外卖多单路线规划_2026-11-23",
   "source_archive": "2026年需求文档/骑手外卖多单路线规划_2026-11-23/",
-  "version": "V1.3 · 2026-11-27 · 本地评审版",
+  "version": "V1.3 · 2026-12-02 · 本地评审版",
   "mode": "read-only",
   "slug": "rider-route-20261123",
   "files_sha256": {
-    "index.html": "ae9dd952f63cd166a527009d1a5ac03362d7da9a253e18b58a5b1f0c814c37d3",
-    "骑手外卖多单路线规划_联动评审.html": "ae9dd952f63cd166a527009d1a5ac03362d7da9a253e18b58a5b1f0c814c37d3",
-    "骑手外卖多单路线规划_PRD_V1.3.md": "064904d9ddf7fc30a47ea74a712f8838a1aa21bde1d9b3baad0a6577626e4ba8"
+    "index.html": "3d6720a0b205133f1557263742877228c1734bc5c36924445ab86d576fdcfdbc",
+    "骑手外卖多单路线规划_联动评审.html": "3d6720a0b205133f1557263742877228c1734bc5c36924445ab86d576fdcfdbc",
+    "骑手外卖多单路线规划_PRD_V1.3.md": "6c1c6b3c28dbc2734da4947fb90796d31015632fbb162255b99b70391e0e5324"
   },
   "source_files_sha256": {
-    "需求源.json": "a729ff8bf21b8600c901187b25c9690b3761c14c5bd11ce2a3b6ac807dca4672",
+    "需求源.json": "b85b40d315319aae997c0f41807a8df851fa9b498a4d982bc1f9af7184b975fc",
     "评审模板.html": "0c7b9b5556aa3e1478e8faf96ad3a775ba754f1520d6963280f854670727e5f3",
     "原型样式.css": "ef9b22bde675f1b3f359f70f338d1f3d2b6d12694ff259031453a37049e3e728",
     "骑手界面样式.css": "cbbb10670430eec0d933b2b83f464507c0d0018cd675eead4ac2d094a786a8a1",
