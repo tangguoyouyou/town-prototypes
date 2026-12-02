@@ -2081,31 +2081,5 @@ rdReset();
 bindDocumentControls();renderNav();renderCanvas();renderDocs();adjustWidth(440);applyHash();
 
 </script>
-<!-- LOCAL_EDITOR_START -->
-<script>
-(() => {
-  function openEditor(id='') {
-    if(location.protocol==='http:'&&location.hostname==='127.0.0.1') {
-      const pending=window.open('about:blank','_blank');
-      fetch('api/health',{cache:'no-store'}).then(r=>r.json()).then(info=>{
-        if(info.service!=='prd-local-editor-v1')throw Error();
-        const url='本地编辑.html'+(id?'#requirement='+encodeURIComponent(id):'');
-        if(pending)pending.location.href=url;else location.href=url;
-      }).catch(()=>{pending?.close();alert('请先双击当前需求目录中的“启动本地编辑.cmd”，再从服务页面编辑。');});
-    }else alert('请先双击当前需求目录中的“启动本地编辑.cmd”。保存后会同步本地文档和评审正文。');
-  }
-  const button=document.createElement('button');button.type='button';button.id='local-edit';button.textContent='本地编辑';button.onclick=()=>openEditor();
-  (document.querySelector('.rv-toolbar')||document.body).append(button);
-  function links(){document.querySelectorAll('.rv-rule[data-doc]').forEach(card=>{
-    if(card.querySelector('.le-edit-link'))return;
-    const edit=document.createElement('button');edit.type='button';edit.className='le-edit-link';edit.textContent='编辑本条';
-    edit.onclick=event=>{event.stopPropagation();openEditor(card.dataset.doc);};card.append(edit);
-  });}
-  links();const container=document.querySelector('#requirements');
-  if(container)new MutationObserver(links).observe(container,{childList:true});
-})();
-
-</script>
-<!-- LOCAL_EDITOR_END -->
 </body>
 </html>

@@ -2,12 +2,12 @@
   "name": "骑手外卖多单路线规划 · 需求文档",
   "source_identity": "骑手外卖多单路线规划_2026-11-23",
   "source_archive": "2026年需求文档/骑手外卖多单路线规划_2026-11-23/",
-  "version": "V1.3 · 2026-12-02 · 本地评审版",
+  "version": "V1.3 · 2026-11-27 · 本地评审版",
   "mode": "read-only",
   "slug": "rider-route-20261123",
   "files_sha256": {
-    "index.html": "3d6720a0b205133f1557263742877228c1734bc5c36924445ab86d576fdcfdbc",
-    "骑手外卖多单路线规划_联动评审.html": "3d6720a0b205133f1557263742877228c1734bc5c36924445ab86d576fdcfdbc",
+    "index.html": "a0b5665c9ecc2a8c299e2e061a13cd1bce4fdefcbaecae535b93a12e570ae855",
+    "骑手外卖多单路线规划_联动评审.html": "a0b5665c9ecc2a8c299e2e061a13cd1bce4fdefcbaecae535b93a12e570ae855",
     "骑手外卖多单路线规划_PRD_V1.3.md": "6c1c6b3c28dbc2734da4947fb90796d31015632fbb162255b99b70391e0e5324"
   },
   "source_files_sha256": {
