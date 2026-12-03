@@ -6,12 +6,12 @@
   "mode": "read-only",
   "slug": "rider-route-20261123",
   "files_sha256": {
-    "index.html": "a0b5665c9ecc2a8c299e2e061a13cd1bce4fdefcbaecae535b93a12e570ae855",
-    "骑手外卖多单路线规划_联动评审.html": "a0b5665c9ecc2a8c299e2e061a13cd1bce4fdefcbaecae535b93a12e570ae855",
-    "骑手外卖多单路线规划_PRD_V1.3.md": "6c1c6b3c28dbc2734da4947fb90796d31015632fbb162255b99b70391e0e5324"
+    "index.html": "370412870ce5fb40b15a64f9d4b22d63b208534212eb9c23535f7f2763993df4",
+    "骑手外卖多单路线规划_联动评审.html": "370412870ce5fb40b15a64f9d4b22d63b208534212eb9c23535f7f2763993df4",
+    "骑手外卖多单路线规划_PRD_V1.3.md": "3ce63dff4adbc781c93d5ca724ff3651dbc24df4e89f1388fb7374c20fb6b639"
   },
   "source_files_sha256": {
-    "需求源.json": "b85b40d315319aae997c0f41807a8df851fa9b498a4d982bc1f9af7184b975fc",
+    "需求源.json": "17fda32d000f7804656b3ef5ad761c9ac4467b50dbf77bf0cd38bc4fe0230f09",
     "评审模板.html": "0c7b9b5556aa3e1478e8faf96ad3a775ba754f1520d6963280f854670727e5f3",
     "原型样式.css": "ef9b22bde675f1b3f359f70f338d1f3d2b6d12694ff259031453a37049e3e728",
     "骑手界面样式.css": "cbbb10670430eec0d933b2b83f464507c0d0018cd675eead4ac2d094a786a8a1",
