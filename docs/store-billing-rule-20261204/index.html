@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>门店商品计费规则 × 品牌标签 联动约束 · 联动评审</title>
+<style>
+:root{
+  --brand:#FF6A00;--brand-dark:#E55F00;--brand-soft:#FFF4EA;--brand-line:#FFD9BC;
+  --bg:#F3F5F8;--line:#E5E8EE;--line-soft:#EFF1F5;
+  --text:#1C2230;--sub:#6B7280;--mute:#9AA1AC;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;height:100%}
+body{background:var(--bg);color:var(--text);font-size:14px;line-height:1.55;
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  -webkit-font-smoothing:antialiased;overflow:hidden}
+h1,h2,h3,p{margin:0}
+
+header{height:58px;display:flex;align-items:center;gap:14px;padding:0 18px;background:#fff;border-bottom:1px solid var(--line);position:relative;z-index:20}
+.logo{width:30px;height:30px;border-radius:8px;background:linear-gradient(135deg,#FF8A3D,#FF6A00);color:#fff;font-weight:700;font-size:14px;display:grid;place-items:center;flex:none}
+.ttl{min-width:0}
+.ttl b{display:block;font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ttl small{display:block;font-size:11.5px;color:var(--mute)}
+.badge{flex:none;font-size:11px;color:var(--brand-dark);background:var(--brand-soft);border:1px solid var(--brand-line);border-radius:20px;padding:1px 9px}
+.acts{margin-left:auto;display:flex;align-items:center;gap:8px;flex:none}
+.btn{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px;border-radius:8px;border:1px solid var(--line);background:#fff;color:var(--text);font-size:12.5px;cursor:pointer;text-decoration:none;white-space:nowrap;transition:.15s}
+.btn:hover{border-color:var(--brand-line);color:var(--brand-dark);background:var(--brand-soft)}
+.btn.primary{background:var(--brand);border-color:var(--brand);color:#fff}
+.btn.primary:hover{background:var(--brand-dark);border-color:var(--brand-dark);color:#fff}
+
+main{height:calc(100vh - 58px);position:relative}
+iframe{display:block;width:100%;height:100%;border:0;background:#fff}
+
+.drawer{position:absolute;top:0;right:0;bottom:0;width:420px;max-width:92vw;background:#fff;border-left:1px solid var(--line);box-shadow:-16px 0 40px -28px rgba(16,24,40,.5);transform:translateX(100%);transition:transform .22s ease;display:flex;flex-direction:column;z-index:15}
+.drawer.on{transform:none}
+.drawer-head{display:flex;align-items:center;padding:14px 18px;border-bottom:1px solid var(--line-soft)}
+.drawer-head h2{font-size:14px;font-weight:600}
+.drawer-head button{margin-left:auto;border:0;background:transparent;font-size:19px;line-height:1;color:var(--mute);cursor:pointer}
+.drawer-body{flex:1;overflow-y:auto;padding:16px 18px 26px}
+.sec{font-size:11.5px;color:var(--mute);margin:16px 0 8px;letter-spacing:.3px}
+.sec:first-child{margin-top:0}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+td{border-bottom:1px solid var(--line-soft);padding:8px 0;vertical-align:top;line-height:1.6}
+td.k{width:44px;color:var(--brand-dark);font-weight:600;white-space:nowrap}
+td.k2{width:34px;color:var(--sub);white-space:nowrap}
+.note{margin-top:16px;padding:10px 12px;background:var(--brand-soft);border:1px solid var(--brand-line);border-radius:8px;font-size:12px;color:#B4530A;line-height:1.65}
+.foot{margin-top:14px;font-size:11.5px;color:var(--mute);line-height:1.7}
+@media (max-width:700px){.ttl small{display:none}.btn span{display:none}.btn{padding:0 10px}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">镇</div>
+  <div class="ttl">
+    <b>门店「商品计费规则」×「品牌标签」联动约束</b>
+    <small>小镇外卖 · 品牌类门店计费规则锁定 · 只读评审稿</small>
+  </div>
+  <span class="badge">v1.1</span>
+  <div class="acts">
+    <button class="btn" id="btnRules" type="button">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>
+      <span>规则要点</span>
+    </button>
+    <a class="btn" href="门店商品计费规则与品牌标签联动_PRD_V1.1.md" download>
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M7 11l5 5 5-5"/><path d="M4 20h16"/></svg>
+      <span>下载 PRD</span>
+    </a>
+    <a class="btn primary" href="prototype.html" target="_blank" rel="noopener">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3h7v7"/><path d="M10 14L21 3"/><path d="M21 14v5a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h5"/></svg>
+      <span>新窗口打开原型</span>
+    </a>
+  </div>
+</header>
+
+<main>
+  <iframe src="prototype.html" title="交互原型"></iframe>
+
+  <aside class="drawer" id="drawer" aria-hidden="true">
+    <div class="drawer-head">
+      <h2>规则要点</h2>
+      <button type="button" id="btnClose" aria-label="关闭">×</button>
+    </div>
+    <div class="drawer-body">
+      <div class="sec">核心约束</div>
+      <p style="font-size:13px">品牌标签 = 品牌 ⇒ 商品计费规则 = 行业规则。四端展示、字段权限、保存校验与落库结果一致。</p>
+
+      <div class="sec">业务规则</div>
+      <table>
+        <tr><td class="k">R1</td><td>新增门店选择「品牌」，计费规则立即默认选中「行业规则」</td></tr>
+        <tr><td class="k">R2</td><td>品牌类门店该字段锁定，「小镇规则」不可点选，常驻提示 T1</td></tr>
+        <tr><td class="k">R3</td><td>品牌标签改回「无 / 连锁」即解锁，当前值不回退</td></tr>
+        <tr><td class="k">R4</td><td>已选小镇规则后改为「品牌」，当场强制改写为行业规则</td></tr>
+        <tr><td class="k">R5</td><td>保存 / 提交时若非行业规则，拦截并提示 T4</td></tr>
+        <tr><td class="k">R6</td><td>连锁店后台审核通过时，仅将计费规则写为行业规则</td></tr>
+        <tr><td class="k">R7</td><td>服务端对写入接口复校，绕过前端同样拦截</td></tr>
+        <tr><td class="k">R8</td><td>四端字段名、选项文案与顺序统一</td></tr>
+        <tr><td class="k">R9</td><td>审核通过为一次性流转，驳回不改动计费规则</td></tr>
+      </table>
+
+      <div class="sec">提示文案</div>
+      <table>
+        <tr><td class="k2">T1</td><td>品牌类门店字段下常驻</td></tr>
+        <tr><td class="k2">T2</td><td>已选小镇规则后切「品牌」，当场改写提示</td></tr>
+        <tr><td class="k2">T3</td><td>点击锁定态下的「小镇规则」</td></tr>
+        <tr><td class="k2">T4</td><td>保存 / 提交校验不通过</td></tr>
+        <tr><td class="k2">T5</td><td>品牌审核通过成功</td></tr>
+        <tr><td class="k2">T6</td><td>品牌标签改回「无 / 连锁」后解锁</td></tr>
+      </table>
+
+      <div class="note">T1、T3、T4 必须是同一句话：<br>当前门店为品牌类门店，商品计费规则统一为行业规则</div>
+
+      <p class="foot">
+        品牌标签只有总后台可维护；小镇 PC 后台、运营商 APP、商家 APP 均无该字段，锁定态依据接口返回的品牌类标识判定，解锁只能回总后台。<br>
+        本页为只读评审稿，原型为静态演示、数据为模拟数据，不连接真实业务接口。
+      </p>
+    </div>
+  </aside>
+</main>
+
+<script>
+  var drawer = document.getElementById("drawer");
+  document.getElementById("btnRules").addEventListener("click", function(){
+    drawer.classList.add("on");
+    drawer.setAttribute("aria-hidden", "false");
+  });
+  document.getElementById("btnClose").addEventListener("click", function(){
+    drawer.classList.remove("on");
+    drawer.setAttribute("aria-hidden", "true");
+  });
+</script>
+</body>
+</html>

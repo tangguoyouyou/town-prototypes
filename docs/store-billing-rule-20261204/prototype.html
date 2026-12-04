@@ -1,0 +1,1130 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>门店商品计费规则 × 品牌标签 联动约束 · 交互原型 v1.1</title>
+<style>
+:root{
+  --brand:#FF6A00; --brand-dark:#E55F00; --brand-soft:#FFF4EA; --brand-line:#FFD9BC;
+  --bg:#F3F5F8; --card:#FFFFFF; --line:#E5E8EE; --line-soft:#EFF1F5;
+  --text:#1C2230; --sub:#6B7280; --mute:#9AA1AC;
+  --danger:#D92D20; --danger-soft:#FEF3F2; --danger-line:#FDA29B;
+  --success:#0F9D58; --success-soft:#ECFDF3; --success-line:#A6E7C3;
+  --radius:12px; --shadow:0 1px 2px rgba(16,24,40,.04),0 8px 24px -12px rgba(16,24,40,.12);
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:var(--bg); color:var(--text); font-size:14px; line-height:1.55;
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  -webkit-font-smoothing:antialiased;
+}
+h1,h2,h3,h4,p{margin:0}
+button{font-family:inherit}
+
+/* ---------- header ---------- */
+.topbar{position:sticky;top:0;z-index:30;background:rgba(255,255,255,.94);backdrop-filter:saturate(180%) blur(8px);border-bottom:1px solid var(--line)}
+.topbar-in{max-width:1320px;margin:0 auto;padding:12px 24px;display:flex;align-items:center;gap:20px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.logo{width:34px;height:34px;border-radius:9px;background:linear-gradient(135deg,#FF8A3D,#FF6A00);color:#fff;font-weight:700;font-size:16px;display:grid;place-items:center;flex:none;box-shadow:0 4px 12px -4px rgba(255,106,0,.6)}
+.brand-txt b{display:block;font-size:14.5px;letter-spacing:.2px}
+.brand-txt small{display:block;color:var(--sub);font-size:12px;margin-top:1px}
+.tabs{display:flex;gap:6px;margin-left:auto;flex-wrap:wrap}
+.tab{border:1px solid transparent;background:transparent;color:var(--sub);cursor:pointer;padding:7px 12px;border-radius:8px;font-size:13px;transition:.16s}
+.tab:hover{background:#F5F6F9;color:var(--text)}
+.tab.active{background:var(--brand-soft);border-color:var(--brand-line);color:var(--brand-dark);font-weight:600}
+
+/* ---------- layout ---------- */
+main{max-width:1320px;margin:0 auto;padding:22px 24px 64px}
+.panel{display:none}
+.panel.active{display:block;animation:fade .22s ease}
+@keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.page-head{margin-bottom:16px}
+.page-head h1{font-size:18px;letter-spacing:.2px}
+.page-head p{color:var(--sub);font-size:13px;margin-top:5px;max-width:1000px}
+.crumb{color:var(--mute);font-size:12.5px;margin-bottom:6px}
+.crumb span{color:var(--text)}
+
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+.card+.card{margin-top:14px}
+.card-head{padding:14px 18px;border-bottom:1px solid var(--line-soft);display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.card-head h2{font-size:14.5px}
+.card-head .sp{margin-left:auto}
+.card-body{padding:16px 18px}
+.badge{font-size:12px;color:var(--sub);background:#F4F5F8;border:1px solid var(--line);padding:2px 8px;border-radius:20px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:16px;align-items:start}
+@media (max-width:1080px){.grid3{grid-template-columns:1fr}}
+
+/* ---------- app window (list + drawer) ---------- */
+.app-window{display:grid;grid-template-columns:minmax(0,1fr) 430px;background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden;box-shadow:var(--shadow)}
+@media (max-width:1080px){.app-window{grid-template-columns:1fr}}
+.aw-list{padding:14px 16px;min-width:0}
+.aw-tabs{display:flex;gap:4px;border-bottom:1px solid var(--line-soft);margin:-2px 0 12px}
+.aw-tab{font-size:13px;color:var(--sub);padding:7px 10px;border-bottom:2px solid transparent;cursor:default}
+.aw-tab.on{color:var(--brand-dark);border-bottom-color:var(--brand);font-weight:600}
+.aw-toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+.aw-drawer{border-left:1px solid var(--line);display:flex;flex-direction:column;max-height:800px;background:#fff}
+@media (max-width:1080px){.aw-drawer{border-left:0;border-top:1px solid var(--line);max-height:none}}
+.drawer-head{padding:13px 18px;border-bottom:1px solid var(--line-soft);display:flex;align-items:center;gap:10px;flex:none}
+.drawer-head h3{font-size:14.5px;font-weight:600}
+.drawer-body{padding:16px 18px;overflow-y:auto;flex:1}
+.drawer-foot{padding:12px 18px;border-top:1px solid var(--line-soft);display:flex;justify-content:flex-end;gap:10px;background:#FCFCFD;flex:none}
+
+/* ---------- form ---------- */
+.field{margin-bottom:15px}
+.field:last-child{margin-bottom:0}
+.label{display:block;font-size:13px;color:#3A4150;font-weight:500;margin-bottom:7px}
+.req{color:var(--danger);font-style:normal;margin-left:2px}
+.input,.select{width:100%;height:34px;border:1px solid #DDE1E8;border-radius:7px;padding:0 9px;font-size:13px;color:var(--text);background:#fff;outline:none;transition:.16s}
+.input:focus,.select:focus{border-color:var(--brand);box-shadow:0 0 0 3px rgba(255,106,0,.12)}
+.input:disabled,.select:disabled{background:#F6F7F9;color:var(--mute);cursor:not-allowed}
+.hint{font-size:12px;color:var(--mute);line-height:1.65;margin-top:5px;display:block}
+.hint.red{color:#E5484D}
+.lock-hint{display:flex;gap:7px;align-items:flex-start;background:var(--brand-soft);border:1px solid var(--brand-line);border-left:3px solid var(--brand);color:#B4530A;border-radius:6px;padding:8px 10px;font-size:12px;margin-top:7px;line-height:1.6}
+.lock-hint[hidden]{display:none}
+.fix-hint{display:flex;gap:7px;align-items:flex-start;background:var(--danger-soft);border:1px solid var(--danger-line);border-left:3px solid var(--danger);color:#B42318;border-radius:6px;padding:8px 10px;font-size:12px;margin-top:7px;line-height:1.6}
+.fix-hint[hidden]{display:none}
+
+.radios{display:flex;gap:20px;flex-wrap:wrap}
+.radio-item{display:inline-flex;align-items:center;gap:7px;border:0;background:transparent;padding:0;font-size:13.5px;color:var(--text);cursor:pointer;transition:.14s}
+.radio-item .dot{width:15px;height:15px;border-radius:50%;border:1.5px solid #C9D0DA;position:relative;flex:none;transition:.14s;background:#fff}
+.radio-item.is-on .dot{border-color:var(--brand)}
+.radio-item.is-on .dot::after{content:"";position:absolute;inset:3px;border-radius:50%;background:var(--brand)}
+.radio-item.is-on{font-weight:600}
+.radios.locked .radio-item{cursor:not-allowed;color:#98A0AC}
+.radios.locked .radio-item.is-on{color:var(--text)}
+.radios.locked .radio-item:not(.is-on) .dot{border-color:#DDE1E8;background:#F6F7F9}
+.radios.locked .radio-item.is-on .dot{border-color:#F0A97A}
+.radios.locked .radio-item.is-on .dot::after{background:#F0A97A}
+.radios.sm .radio-item{font-size:13px}
+.radios.sm .radio-item .dot{width:14px;height:14px}
+.chip-lock{display:none;font-size:11px;line-height:1.5;color:var(--brand-dark);background:var(--brand-soft);border:1px solid var(--brand-line);border-radius:20px;padding:0 7px;margin-left:2px;font-weight:500}
+.field.is-locked .chip-lock{display:inline-block}
+
+.radios.vertical{flex-direction:column;gap:16px;align-items:stretch}
+.opt-title{font-size:14.5px}
+.opt-desc{font-size:12px;color:#DE7A3C;line-height:1.75;margin-top:5px;padding-left:22px}
+.radios.locked .opt-desc{color:#E9AB80}
+.modal-foot.center{justify-content:center;gap:18px}
+.btn.wide{min-width:130px;height:38px;font-size:13.5px;border-radius:7px}
+.modal-foot.center .btn:not(.primary){background:#F0F1F3;border-color:#F0F1F3;color:#3A4150}
+.modal-foot.center .btn:not(.primary):hover{background:#E7E9EC;border-color:#E7E9EC}
+
+.logo-box{width:96px;height:72px;border:1px dashed var(--line);border-radius:7px;background:linear-gradient(135deg,#FFF1E4,#FFDFC4);display:grid;place-items:center;color:#B4530A;font-size:11px;font-weight:600;position:relative}
+.logo-box .del{position:absolute;top:-7px;right:-7px;width:18px;height:18px;border-radius:50%;background:#fff;border:1px solid var(--line);color:var(--sub);font-size:11px;line-height:16px;text-align:center}
+
+.btn{border:1px solid #DDE1E8;background:#fff;color:var(--text);border-radius:8px;padding:7px 15px;font-size:13px;cursor:pointer;transition:.14s}
+.btn:hover{border-color:#C4CBD6;background:#FAFBFC}
+.btn.primary{background:var(--brand);border-color:var(--brand);color:#fff;font-weight:500}
+.btn.primary:hover{background:var(--brand-dark);border-color:var(--brand-dark)}
+.btn.sm{padding:4px 10px;font-size:12px;border-radius:6px}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+
+.alert{display:none;gap:8px;align-items:flex-start;border-radius:8px;padding:9px 12px;font-size:12.5px;margin-bottom:14px;line-height:1.6}
+.alert.show{display:flex}
+.alert.danger{background:var(--danger-soft);border:1px solid var(--danger-line);color:#B42318}
+
+/* ---------- aside cards ---------- */
+.rule-list{list-style:none;margin:0;padding:0}
+.rule-list li{display:flex;gap:9px;font-size:12.5px;color:#414A59;padding:7px 0;border-bottom:1px dashed var(--line-soft)}
+.rule-list li:last-child{border-bottom:0;padding-bottom:0}
+.rule-list .k{flex:none;color:var(--brand-dark);font-weight:600;font-size:11.5px;background:var(--brand-soft);border-radius:5px;padding:1px 6px;height:19px}
+.kv{display:grid;grid-template-columns:80px minmax(0,1fr);gap:6px 10px;font-size:12.5px;margin:0}
+.kv dt{color:var(--sub)}
+.kv dd{margin:0;color:var(--text);font-weight:500;word-break:break-all;line-height:1.7}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:11.5px}
+.tag{display:inline-block;font-size:11.5px;padding:1px 7px;border-radius:5px;border:1px solid}
+.tag.ok{color:#047857;background:var(--success-soft);border-color:var(--success-line)}
+.tag.bad{color:#B42318;background:var(--danger-soft);border-color:var(--danger-line)}
+.tag.gray{color:var(--sub);background:#F4F5F8;border-color:var(--line)}
+.tag.brand{color:var(--brand-dark);background:var(--brand-soft);border-color:var(--brand-line)}
+
+.switch-row{display:flex;align-items:center;gap:10px;font-size:12.5px;color:#414A59;cursor:pointer;user-select:none}
+.switch{width:36px;height:20px;border-radius:20px;background:#D5DAE2;position:relative;transition:.2s;flex:none}
+.switch::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff;transition:.2s;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.switch.on{background:var(--danger)}
+.switch.on::after{transform:translateX(16px)}
+
+/* ---------- table ---------- */
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:10px 11px;text-align:left;border-bottom:1px solid var(--line-soft);white-space:nowrap}
+th{background:#FAFBFC;color:var(--sub);font-weight:500;font-size:12.5px}
+tbody tr:hover{background:#FCFCFD}
+tbody tr.clickable{cursor:pointer}
+tbody tr.active{background:var(--brand-soft)}
+tbody tr.active td:first-child{box-shadow:inset 3px 0 0 var(--brand)}
+td.name{white-space:normal;min-width:140px}
+.pill{display:inline-block;font-size:11.5px;padding:2px 9px;border-radius:20px;border:1px solid}
+.pill.pending{color:#B4530A;background:var(--brand-soft);border-color:var(--brand-line)}
+.pill.ok{color:#047857;background:var(--success-soft);border-color:var(--success-line)}
+.pill.reject{color:#B42318;background:var(--danger-soft);border-color:var(--danger-line)}
+.thumb{width:36px;height:25px;border-radius:4px;border:1px solid var(--line);background:linear-gradient(135deg,#FFE8D6,#FFD3B0);display:grid;place-items:center;font-size:10px;color:#B4530A}
+
+/* ---------- ends ---------- */
+.ends2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media (max-width:1000px){.ends2{grid-template-columns:1fr}}
+.ends2 .card{display:flex;flex-direction:column}
+.ends2 .card .card-body{display:flex;flex-direction:column;flex:1}
+.ends2 .card .card-body>.btn.primary{margin-top:auto}
+.end-name{font-size:13.5px;font-weight:600}
+.end-page{font-size:11.5px;color:var(--mute);margin-top:2px}
+.ends-bar{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:14px;padding:11px 14px;background:#fff;border:1px solid var(--line);border-radius:10px}
+.ends-bar .txt{font-size:12.5px;color:var(--sub)}
+.snippet{border:1px solid var(--line-soft);border-radius:9px;background:#FCFCFD;padding:12px 14px;margin-bottom:12px}
+.snippet-title{font-size:11.5px;color:var(--mute);margin-bottom:8px}
+.srow{display:flex;align-items:center;gap:12px;padding:9px 0;border-bottom:1px dashed var(--line-soft);font-size:13px}
+.srow:last-child{border-bottom:0;padding-bottom:0}
+.srow .lb{flex:none;color:#3A4150;width:96px}
+.srow .val{margin-left:auto;display:flex;align-items:center;gap:6px;color:var(--sub);font-size:13px}
+.srow .val.lockval{color:var(--text);font-weight:600}
+.phone{max-width:342px;margin:0 auto;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#fff;box-shadow:0 8px 22px -16px rgba(16,24,40,.5)}
+.phone-top{height:36px;display:grid;place-items:center;border-bottom:1px solid var(--line-soft);font-size:12.5px;font-weight:600;position:relative;background:#fff}
+.phone-top .back{position:absolute;left:10px;color:#3A4150;font-size:15px}
+.prow{display:flex;align-items:center;gap:8px;padding:11px 14px;border-bottom:1px solid var(--line-soft);font-size:13px}
+.prow:last-child{border-bottom:0}
+.prow .lb{flex:none;color:#2C3240}
+.prow .q{width:13px;height:13px;border-radius:50%;border:1px solid #C2C8D2;color:#A3AAB6;font-size:9px;line-height:11px;text-align:center;flex:none}
+.prow .val{margin-left:auto;color:var(--sub);display:flex;align-items:center;gap:5px;font-size:13px}
+.prow .val.lockval{color:var(--text);font-weight:600}
+.prow .chev{color:#C2C8D2;font-size:15px;line-height:1}
+.prow-tip{padding:0 14px 11px;font-size:11.5px;color:#B4530A;line-height:1.6;background:var(--brand-soft);border-bottom:1px solid var(--line-soft)}
+.steps{display:flex;align-items:center;justify-content:space-around;padding:12px 10px;border-bottom:1px solid var(--line-soft);background:#fff}
+.step{font-size:11px;color:var(--mute);display:flex;flex-direction:column;align-items:center;gap:4px}
+.step .d{width:8px;height:8px;border-radius:50%;background:#E0E4EA}
+.step.on{color:var(--brand-dark);font-weight:600}
+.step.on .d{background:var(--brand)}
+.end-result{font-size:12px;line-height:1.6;min-height:40px;border-radius:7px;padding:8px 10px;margin-top:11px;background:#F7F8FA;color:var(--mute)}
+.end-result.ok{background:var(--success-soft);color:#047857;border:1px solid var(--success-line)}
+.end-result.bad{background:var(--danger-soft);color:#B42318;border:1px solid var(--danger-line)}
+.exit-note{font-size:11.5px;color:var(--mute);margin-top:9px;line-height:1.6}
+
+/* ---------- P3 APP 端 ---------- */
+.devices{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start}
+@media (max-width:1100px){.devices{grid-template-columns:1fr}}
+.dev{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px 16px 14px;display:flex;flex-direction:column;box-shadow:var(--shadow)}
+.dev-head{display:flex;align-items:flex-start;gap:10px;justify-content:space-between}
+.frame{margin:14px auto 0;width:348px;max-width:100%;background:#22262E;border-radius:36px;padding:9px;box-shadow:0 18px 36px -24px rgba(16,24,40,.55)}
+.screen{background:#F4F6F9;border-radius:27px;overflow:hidden;display:flex;flex-direction:column;height:562px}
+.stbar{height:26px;background:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 18px;font-size:10.5px;color:#6B7280}
+.stbar .sig{font-size:9.5px;letter-spacing:.5px;color:#6B7280}
+.nav{height:44px;background:#fff;display:grid;place-items:center;font-size:14.5px;font-weight:600;position:relative;border-bottom:1px solid var(--line-soft)}
+.nav .back{position:absolute;left:13px;top:50%;transform:translateY(-50%);font-size:20px;line-height:1;color:#3A4150;font-weight:400}
+.scr-body{flex:1;overflow-y:auto}
+.grp{background:#fff;margin-top:8px}
+.grp:first-child{margin-top:0}
+.row{display:flex;align-items:center;gap:8px;padding:12px 14px;font-size:13.5px;color:var(--text);border-bottom:1px solid var(--line-soft)}
+.row:last-child{border-bottom:0}
+.row .lb{flex:none;color:#2C3240}
+.row .q{width:13px;height:13px;border-radius:50%;border:1px solid #C2C8D2;color:#A3AAB6;font-size:9px;line-height:11px;text-align:center;flex:none}
+.row .val{margin-left:auto;display:flex;align-items:center;gap:6px;color:var(--sub);font-size:13px;text-align:right}
+.row .val.strong{color:var(--text);font-weight:600}
+.row .chev{color:#C7CCD6;font-size:15px;line-height:1}
+.row.tap{cursor:pointer}
+.row.tap:active{background:#FAFBFC}
+.app-tip{padding:0 14px 11px;font-size:11.5px;color:#B4530A;line-height:1.65;background:#FFFBF7;border-bottom:1px solid var(--line-soft)}
+.scr-foot{background:#fff;padding:10px 14px 18px;border-top:1px solid var(--line-soft)}
+.scr-foot .btn{width:100%}
+.screen .steps{padding:10px 4px}
+.dev-res{margin-top:12px;font-size:12px;line-height:1.6;min-height:38px;border-radius:7px;padding:8px 10px;background:#F7F8FA;color:var(--mute)}
+.dev-res.ok{background:var(--success-soft);color:#047857;border:1px solid var(--success-line)}
+.dev-res.bad{background:var(--danger-soft);color:#B42318;border:1px solid var(--danger-line)}
+.dl-btn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:#fff;color:var(--text);border-radius:8px;padding:7px 12px;font-size:12.5px;cursor:pointer;transition:.16s;font-weight:500}
+.dl-btn:hover{border-color:var(--brand-line);color:var(--brand-dark);background:var(--brand-soft)}
+.dl-btn:active{transform:translateY(1px)}
+.dev-note{font-size:11.5px;color:var(--mute);margin-top:9px;line-height:1.6}
+
+/* ---------- modal & toast ---------- */
+.overlay{position:fixed;inset:0;background:rgba(17,24,39,.45);display:none;place-items:center;z-index:60;padding:20px}
+.overlay.show{display:grid}
+.modal{background:#fff;border-radius:14px;width:min(520px,100%);box-shadow:0 24px 64px -16px rgba(16,24,40,.35);overflow:hidden;animation:pop .2s ease}
+@keyframes pop{from{opacity:0;transform:scale(.97) translateY(6px)}to{opacity:1;transform:none}}
+.modal-head{padding:16px 20px;border-bottom:1px solid var(--line-soft);font-size:15px;font-weight:600}
+.modal-body{padding:18px 20px;font-size:13px;color:#3A4150;line-height:1.75}
+.modal-foot{padding:13px 20px;border-top:1px solid var(--line-soft);display:flex;justify-content:flex-end;gap:10px;background:#FCFCFD}
+.diff{display:flex;align-items:center;gap:10px;background:#FCFCFD;border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin:12px 0}
+.diff .from{color:var(--mute);text-decoration:line-through}
+.diff .to{color:var(--brand-dark);font-weight:600}
+.diff .arrow{color:var(--mute)}
+.note{font-size:12px;color:var(--sub);background:#F7F8FA;border-radius:7px;padding:8px 10px;line-height:1.7}
+
+.toast-wrap{position:fixed;top:18px;left:50%;transform:translateX(-50%);z-index:90;display:flex;flex-direction:column;gap:8px;align-items:center;pointer-events:none}
+.toast{background:#1C2230;color:#fff;font-size:12.5px;padding:9px 15px;border-radius:9px;box-shadow:0 12px 32px -10px rgba(0,0,0,.45);max-width:82vw;text-align:center;animation:tin .2s ease}
+.toast.warn{background:#B4530A}
+.toast.err{background:#B42318}
+.toast.ok{background:#067647}
+@keyframes tin{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
+
+.log{list-style:none;margin:0;padding:0;font-size:12.5px}
+.log li{padding:8px 0;border-bottom:1px dashed var(--line-soft);display:flex;gap:10px;color:#414A59}
+.log li:last-child{border-bottom:0}
+.log time{color:var(--mute);flex:none;font-family:ui-monospace,Menlo,monospace;font-size:11.5px}
+.foot-note{margin-top:20px;font-size:12px;color:var(--mute);text-align:center;line-height:1.8}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-in">
+    <div class="brand">
+      <div class="logo">镇</div>
+      <div class="brand-txt">
+        <b>小镇外卖 · 门店商品计费规则联动</b>
+        <small>商品计费规则 × 品牌标签 联动约束 · 交互原型 v1.1（按四端真实界面对齐）</small>
+      </div>
+    </div>
+    <nav class="tabs">
+      <button class="tab active" data-panel="p1">① 总后台门店编辑</button>
+      <button class="tab" data-panel="p2">② 连锁店后台品牌审核</button>
+      <button class="tab" data-panel="p3">③ 运营商 / 商家 APP</button>
+    </nav>
+    <button class="dl-btn" id="btnMd" title="下载 PRD 需求文档（Markdown 源文件）">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M7 11l5 5 5-5"/><path d="M4 20h16"/></svg>
+      <span>下载 MD 文档</span>
+    </button>
+  </div>
+</header>
+
+<main>
+
+<!-- ==================== P1 ==================== -->
+<section class="panel active" id="p1">
+  <div class="page-head">
+    <div class="crumb">门店管理 <span>› 门店管理 › 编辑</span></div>
+    <h1>总后台 · 门店编辑（唯一可维护品牌标签的端）</h1>
+    <p>表单里「商品计费规则」在「品牌标签」之前，所以主路径是：先选了小镇规则，再往下选品牌 → 必须当场强制改写并提示。点击左侧任意一行可切换编辑对象。</p>
+  </div>
+
+  <div class="app-window">
+    <div class="aw-list">
+      <div class="aw-tabs"><span class="aw-tab on">门店管理</span><span class="aw-tab">保险管理</span></div>
+      <div class="aw-toolbar">
+        <select class="select" style="width:150px"><option>小镇名称</option></select>
+        <input class="input" style="width:190px" placeholder="请输入门店名称/门店ID">
+        <select class="select" style="width:110px"><option>品牌标签</option><option>无</option><option>品牌</option><option>连锁</option></select>
+        <button class="btn primary sm">+ 添加新门店</button>
+        <button class="btn sm">门店同步配送区域</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>ID</th><th>门店名称</th><th>所属小镇</th><th>业务类型</th><th>品牌标签</th><th>资质认证</th></tr>
+          </thead>
+          <tbody id="storeBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="aw-drawer">
+      <div class="drawer-head">
+        <h3>编辑</h3>
+        <span class="badge" id="drawerBadge">蜜雪冰城（淅川镇）</span>
+      </div>
+      <div class="drawer-body">
+        <div class="alert danger" id="p1Alert">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="flex:none;margin-top:2px"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.5v.01"/></svg>
+          <span id="p1AlertTxt">当前门店为品牌类门店，商品计费规则统一为行业规则</span>
+        </div>
+
+        <div class="field">
+          <label class="label">门店分类<i class="req">*</i></label>
+          <select class="select"><option>快餐小吃</option><option>汉堡炸鸡</option><option>饮品甜点</option><option>鲜花蛋糕</option></select>
+        </div>
+
+        <div class="field">
+          <label class="label">门店业务类型<i class="req">*</i></label>
+          <div class="radios sm">
+            <button type="button" class="radio-item is-on"><span class="dot"></span>外卖业务</button>
+            <button type="button" class="radio-item"><span class="dot"></span>内购业务</button>
+            <button type="button" class="radio-item"><span class="dot"></span>代购业务</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <label class="label">门店类型<i class="req">*</i></label>
+          <div class="radios sm">
+            <button type="button" class="radio-item is-on"><span class="dot"></span>餐饮</button>
+            <button type="button" class="radio-item"><span class="dot"></span>超市</button>
+          </div>
+          <span class="hint">若商品数量超过 300 个，请选择超市，便于用户端查看下单</span>
+        </div>
+
+        <div class="field is-locked" id="billingField">
+          <label class="label">
+            商品计费规则<i class="req">*</i>
+            <span class="chip-lock">已锁定</span>
+          </label>
+          <div class="radios sm locked" id="billingGroup">
+            <button type="button" class="radio-item is-on" data-val="industry"><span class="dot"></span>行业规则</button>
+            <button type="button" class="radio-item" data-val="town"><span class="dot"></span>小镇规则</button>
+          </div>
+          <span class="hint red">计费规则变更之后，用户端选择属性商品时，价格也会同步变化，请谨慎操作</span>
+          <p class="lock-hint" id="lockHint">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 018 0v3"/></svg>
+            <span>当前门店为品牌类门店，商品计费规则统一为行业规则</span>
+          </p>
+          <p class="fix-hint" id="fixHint" hidden>
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" style="flex:none;margin-top:1px"><path d="M12 3l9 16H3z"/><path d="M12 9v4M12 16.5v.01"/></svg>
+            <span id="fixHintTxt">该门店原计费规则为小镇规则，已按品牌类门店规则纠正为行业规则</span>
+          </p>
+        </div>
+
+        <div class="field">
+          <label class="label">门店标签</label>
+          <select class="select"><option>请选择门店标签</option><option>测试</option></select>
+        </div>
+
+        <div class="field">
+          <label class="label">门店 logo<i class="req">*</i></label>
+          <div class="logo-box">门店图<span class="del">×</span></div>
+          <span class="hint">建议尺寸 300px*225px</span>
+        </div>
+
+        <div class="field">
+          <label class="label">品牌标签<i class="req">*</i></label>
+          <div class="radios sm" id="brandGroup">
+            <button type="button" class="radio-item" data-val="none"><span class="dot"></span>无</button>
+            <button type="button" class="radio-item is-on" data-val="brand"><span class="dot"></span>品牌</button>
+            <button type="button" class="radio-item" data-val="chain"><span class="dot"></span>连锁</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <label class="label">选择品牌<i class="req">*</i></label>
+          <select class="select" id="brandSelect"><option>蜜雪冰城</option><option>古茗</option><option>享哆味</option></select>
+        </div>
+
+        <div class="field">
+          <label class="label">门店 LOGO 标签</label>
+          <select class="select"><option>请选择</option><option>品牌直营</option><option>品牌加盟</option></select>
+        </div>
+
+        <div class="field">
+          <label class="label">登录账户名<i class="req">*</i></label>
+          <input class="input" value="15541867242">
+        </div>
+
+        <div class="field">
+          <label class="label">分账比例<i class="req">*</i></label>
+          <input class="input" value="16">
+          <span class="hint">请填写不大于 30 的整数</span>
+        </div>
+      </div>
+      <div class="drawer-foot">
+        <button class="btn" id="p1Reset">取消</button>
+        <button class="btn primary" id="p1Save">确定</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid3">
+    <div class="card">
+      <div class="card-head"><h2>实时字段状态</h2><span class="sp tag gray" id="stateBadge">锁定</span></div>
+      <div class="card-body">
+        <dl class="kv">
+          <dt>品牌标签</dt><dd id="kvBrand">品牌</dd>
+          <dt>计费规则</dt><dd id="kvBilling">行业规则</dd>
+          <dt>字段状态</dt><dd id="kvLock">锁定（不可点选）</dd>
+          <dt>提交值</dt><dd class="mono" id="kvPayload">billingRule: INDUSTRY<br>brandTag: BRAND</dd>
+          <dt>服务端校验</dt><dd id="kvCheck"><span class="tag ok">通过</span></dd>
+        </dl>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head"><h2>本页覆盖规则</h2></div>
+      <div class="card-body">
+        <ul class="rule-list">
+          <li><span class="k">R1</span><span>选「品牌」自动选中行业规则</span></li>
+          <li><span class="k">R2</span><span>品牌类门店锁定，小镇规则不可点</span></li>
+          <li><span class="k">R3</span><span>改回「无 / 连锁」解锁，值不回退</span></li>
+          <li><span class="k">R4</span><span><b>主路径</b>：先选小镇规则再选品牌，当场强制改写</span></li>
+          <li><span class="k">R5</span><span>保存时非行业规则则拦截</span></li>
+          <li><span class="k">R7</span><span>服务端复校，绕过前端同样拦截</span></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head"><h2>演示：异常数据注入</h2></div>
+      <div class="card-body">
+        <label class="switch-row" id="injectRow">
+          <span class="switch" id="injectSwitch"></span>
+          <span>模拟存量违规值（品牌 + 小镇规则）</span>
+        </label>
+        <p class="hint" style="margin-top:10px">用于演示 R5 / R7：即使前端被绕过、数据已违规，点「确定」仍会被服务端拦截并提示统一文案。</p>
+      </div>
+    </div>
+  </div>
+  <p class="foot-note">提示：右侧抽屉可滚动；点「蜜雪冰城（东屯镇）」这一行，可看到存量违规门店进入编辑时的纠正提示。</p>
+</section>
+
+<!-- ==================== P2 ==================== -->
+<section class="panel" id="p2">
+  <div class="page-head">
+    <div class="crumb">商品管理 <span>› 品牌审核</span></div>
+    <h1>连锁店后台 · 品牌审核</h1>
+    <p>执行「审核通过」时，系统自动将该门店商品计费规则更新为行业规则；品牌标签与资质认证状态不变。</p>
+  </div>
+
+  <div class="card">
+    <div class="card-body" style="padding:14px 18px;border-bottom:1px solid var(--line-soft)">
+      <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+        <input class="input" style="width:170px" placeholder="请输入门店ID">
+        <input class="input" style="width:200px" placeholder="请输入门店名称">
+        <select class="select" style="width:150px"><option>审核状态</option><option>待审核</option><option>已通过</option><option>已驳回</option></select>
+        <button class="btn primary">查询</button>
+        <button class="btn">重置</button>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>门店ID</th><th>连锁店门店编号</th><th>门店名称</th><th>品牌授权图</th><th>授权到期时间</th><th>审核状态</th><th>申请时间</th><th style="text-align:right">操作</th></tr>
+        </thead>
+        <tbody id="auditBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-head"><h2>操作日志</h2><span class="sp badge">审核通过自动写入记录</span></div>
+    <div class="card-body" style="padding:6px 18px 12px">
+      <ul class="log" id="auditLog">
+        <li><time>2026-12-02 16:40</time><span>系统 · 门店 293924 品牌审核通过，商品计费规则 小镇规则 → 行业规则</span></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== P3 ==================== -->
+<section class="panel" id="p3">
+  <div class="page-head">
+    <div class="crumb">APP 端 <span>› 运营商 / 商家</span></div>
+    <h1>APP 端操作：运营商 APP · 商家 APP</h1>
+    <p>前端以接口返回的「是否品牌类门店」为准：命中则商品计费规则默认即为行业规则，选项锁定并常驻提示；两端都没有品牌标签入口。</p>
+  </div>
+
+  <div class="devices" id="appsWrap"></div>
+
+  <p class="foot-note">品牌类门店：商品计费规则 = 行业规则，字段不可切换到小镇规则；判断依据只取接口返回的品牌类标识，不读前端缓存。</p>
+</section>
+
+</main>
+
+<div class="overlay" id="overlay">
+  <div class="modal">
+    <div class="modal-head">审核通过确认</div>
+    <div class="modal-body">
+      <div>门店名称：<b id="mName">蜜雪冰城（淅川镇）</b></div>
+      <div class="diff">
+        <span style="color:var(--sub)">商品计费规则</span>
+        <span class="from" id="mFrom">小镇规则</span>
+        <span class="arrow">→</span>
+        <span class="to">行业规则</span>
+      </div>
+      <div class="note">审核通过后，系统自动将门店商品计费规则更新为行业规则。本次<b>不修改</b>品牌标签与资质认证状态。</div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn" id="mCancel">取消</button>
+      <button class="btn primary" id="mOk">确认通过</button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="appModal">
+  <div class="modal" style="width:min(468px,100%)">
+    <div class="modal-head" style="text-align:center;font-size:16px;padding:18px 20px">商品计费规则</div>
+    <div class="modal-body" style="padding:20px 22px">
+      <div class="radios vertical locked" id="appModalOpts"></div>
+      <p class="lock-hint" id="appLockHint" style="margin-top:14px">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 018 0v3"/></svg>
+        <span>当前门店为品牌类门店，商品计费规则统一为行业规则</span>
+      </p>
+    </div>
+    <div class="modal-foot center">
+      <button class="btn wide" id="appCancel">取消</button>
+      <button class="btn primary wide" id="appSave">保存</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast-wrap" id="toastWrap"></div>
+
+<script type="text/markdown" id="prdSrc">
+# 门店「商品计费规则」与「品牌标签」联动约束
+
+| 项目 | 内容 |
+| --- | --- |
+| 需求类型 | 业务规则约束 / 多端字段联动 |
+| 涉及端 | 总后台、连锁店后台、小镇 PC 后台、运营商 APP、商家 APP |
+| 版本 | v1.1 |
+| 日期 | 2026-12-04 |
+
+## 1. 背景与目标
+
+现状：总后台门店新增 / 编辑表单中，「品牌标签」（无 / 品牌 / 连锁）与「商品计费规则」（行业规则 / 小镇规则）是两个独立字段，可任意组合。品牌授权门店、审核通过后的品牌门店仍可被改成「小镇规则」。
+
+问题：品牌类门店的计费规则被改动后，其属性商品价格与品牌总部口径不一致，用户端展示价格、门店结算金额均出现偏差，且各端（总后台、小镇 PC 后台、运营商 APP、商家 APP）校验口径不统一，前端置灰也挡不住接口直调。
+
+目标：建立「品牌标签 = 品牌 ⇒ 商品计费规则 = 行业规则」的单向强制约束，四端展示、字段权限、保存校验与落库结果完全一致；商家 APP 品牌认证经连锁店后台审核通过后，计费规则自动落为行业规则。
+
+## 2. 范围
+
+### 2.1 本次改动
+
+| 端 | 页面 | 改动 |
+| --- | --- | --- |
+| 总后台 | 门店管理 → 新增门店 | 新增时联动默认值 + 锁定 + 保存校验 |
+| 总后台 | 门店管理 → 编辑门店 | 回显锁定态 + 切换联动 + 保存校验 |
+| 连锁店后台 | 商品管理 → 品牌审核 → 审核通过 | 通过时写入行业规则 + 结果提示 |
+| 小镇 PC 后台 | 门店管理 → 新增门店 | 新增时联动默认值 + 锁定 + 保存校验 |
+| 小镇 PC 后台 | 门店管理 → 编辑门店 | 回显锁定态 + 切换联动 + 保存校验 |
+| 运营商 APP | 门店新增 / 编辑 | 锁定 + 提交校验 |
+| 商家 APP | 门店信息 / 商品计算规则编辑 | 锁定 + 提交校验 |
+
+## 3. 字段与术语口径
+
+| 术语 | 定义 |
+| --- | --- |
+| 品牌标签 | 门店属性，取值为 无 / 品牌 / 连锁。仅「品牌」触发本文的锁定与校验；「无」「连锁」不受约束。 |
+| 商品计费规则 | 门店计费口径，取值为 行业规则 / 小镇规则。品牌标签为「品牌」时，不可选择「小镇规则」，默认选中「行业规则」。 |
+| 锁定 | 该字段值恒为「行业规则」，选项不可点选，视觉置灰，随表单一并提交；服务端对写入值二次校验。 |
+| 品牌类门店 | 接口返回的门店品牌标识为「品牌」即为品牌类门店。前端据此把「商品计费规则」默认选中并锁定为「行业规则」，不依赖本端字段或前端缓存。 |
+
+字段标识以各端现有实现为准，本文只约定字段中文名、取值与行为。
+
+## 4. 业务规则
+
+| 编号 | 规则 |
+| --- | --- |
+| R1 | 新增门店时，品牌标签选择「品牌」，商品计费规则立即自动选中「行业规则」。 |
+| R2 | 品牌标签 = 品牌 时，商品计费规则进入锁定态：「行业规则」选中且置灰，「小镇规则」不可点选，字段下方常驻提示 T1。 |
+| R3 | 品牌标签由「品牌」改为「无」或「连锁」时，商品计费规则解除锁定，恢复可点选；当前值保持「行业规则」不自动回退，由操作人自行修改，并提示 T6。 |
+| R4 | 已选「小镇规则」的情况下将品牌标签改为「品牌」，商品计费规则立即被强制改写为「行业规则」并锁定，提示 T2。改写发生在切换动作当下，不等保存。 |
+| R5 | 任一端保存 / 提交时，若品牌标签 = 品牌 且 商品计费规则 ≠ 行业规则，阻止保存，提示 T4，并将焦点定位到商品计费规则字段；不写入任何数据。 |
+| R6 | 连锁店后台对品牌审核申请执行「审核通过」时，将该门店商品计费规则写为「行业规则」。仅写该一个字段：品牌标签、资质认证状态均不变。 |
+| R7 | 服务端对全部门店写入接口按 R5 复校，不依赖前端置灰。绕过前端直接调用接口的请求同样拦截并返回 T4 对应错误。 |
+| R8 | 四端字段名统一为「商品计费规则」，选项文案统一为「行业规则」「小镇规则」且顺序一致；品牌标签统一为「无」「品牌」「连锁」。 |
+| R9 | 审核通过为一次性流转：已通过 / 已驳回的申请不再展示「审核通过」操作，避免重复写入。驳回不修改商品计费规则。 |
+
+## 5. 各端页面与场景
+
+### 5.1 总后台 · 新增门店
+
+| 项 | 要求 |
+| --- | --- |
+| 触发 | 门店管理 → 添加新门店 → 品牌标签 选择「品牌」 |
+| 展示 | 「行业规则」自动选中并置灰，「小镇规则」置灰不可点；字段下常驻 T1 |
+| 交互 | 点击「小镇规则」不响应选中，提示 T3；将品牌标签改回「无」或「连锁」后立即解除锁定（R3） |
+| 提交 | 校验通过 → 保存成功；品牌标签 = 品牌 且 规则 ≠ 行业规则 → 拦截，提示 T4 |
+| 落库 | 商品计费规则 = 行业规则，品牌标签 = 品牌，其余字段按表单值写入 |
+
+### 5.2 总后台 · 编辑门店
+
+| 项 | 要求 |
+| --- | --- |
+| 触发 | 列表 → 编辑，打开已有门店 |
+| 展示 | 若库存值品牌标签 = 品牌：进入即锁定态，商品计费规则展示为「行业规则」选中置灰。若库存规则为「小镇规则」（存量异常），字段直接按锁定态展示为「行业规则」，并在字段下给出 T1，不允许在锁定态下保存旧值 |
+| 交互 | 品牌标签 品牌 → 无 / 连锁：解锁，规则保持行业规则，提示 T6；无 → 品牌：强制改写为行业规则并锁定，提示 T2 |
+| 提交 | 同 R5 |
+| 落库 | 保存成功后商品计费规则与品牌标签按当前表单值一致写入；不得出现品牌标签 = 品牌 而规则 = 小镇规则的组合 |
+
+### 5.3 连锁店后台 · 品牌审核通过
+
+| 项 | 要求 |
+| --- | --- |
+| 触发 | 商品管理 → 品牌审核 → 待审核记录 → 操作「审核通过」 |
+| 展示 | 二次确认弹层，列出「门店名称」「商品计费规则：小镇规则 → 行业规则」，并说明本次仅变更计费规则，不改变品牌标签与资质认证状态 |
+| 交互 | 确认 → 审核状态置为已通过，提示 T5；取消 → 关闭弹层，不产生任何变更 |
+| 落库 | 审核状态 = 已通过；商品计费规则 = 行业规则；品牌标签与资质认证字段保持不变；同步写一条操作日志（操作人 = 当前审核账号，动作 = 品牌审核通过，变更明细 = 商品计费规则 A → B） |
+| 异常 | 写入失败时审核状态不流转，提示「审核通过失败，请重试」，避免出现已通过但规则未更新的数据 |
+
+### 5.4 小镇 PC 后台
+
+| 项 | 要求 |
+| --- | --- |
+| 展示 | 与总后台一致的锁定态与 T1 常驻提示；抽屉内为内联单选，「行业规则」选中置灰 |
+| 交互 | 锁定态下不可改选，点击「小镇规则」提示 T3；本端无品牌标签入口，锁定态完全依据服务端下发的品牌标签判定，不存在「在本端改回非品牌即解锁」的路径 |
+| 提交 | 按 R5 校验；不通过时字段级错误提示 + T4 |
+| 解锁 | 只能回总后台修改品牌标签，本端不提供任何绕过入口 |
+
+### 5.5 运营商 APP
+
+| 项 | 要求 |
+| --- | --- |
+| 展示 | 商品计费规则以禁用态展示当前值「行业规则」，附 T1；不隐藏字段，避免运营人员误以为字段缺失。是否品牌类以接口返回为准，命中即默认选中「行业规则」 |
+| 交互 | 点击禁用项弹出 T3 轻提示；本端无品牌标签入口，锁定态依据服务端下发的品牌标签判定 |
+| 提交 | 按 R5 校验，拦截时 toast / 弹窗提示 T4，停留当前页不跳转、不清空已填内容 |
+| 解锁 | 只能回总后台修改品牌标签 |
+
+### 5.6 商家 APP
+
+| 项 | 要求 |
+| --- | --- |
+| 展示 | 门店信息页「商品计费规则」为二级入口行（标签 + 当前值 + 右箭头）。品牌类门店时该行当前值即为「行业规则」，附 T1；是否品牌类以接口返回为准 |
+| 弹窗内容 | 点击行弹出「商品计费规则」弹窗：两个选项各带一段计费公式说明（行业规则 / 小镇规则），底部为「取消」「保存」。两段公式说明文案保持现状不变，本次不调整 |
+| 交互（非品牌门店） | 弹窗内可单选 → 点「保存」弹二次确认 → 确认后才写入；点「取消」不做任何变更 |
+| 交互（品牌类门店） | 弹窗仍可打开（不隐藏入口，避免看起来像功能异常），但「行业规则」选中置灰、「小镇规则」不可点选，点击「小镇规则」提示 T3，弹窗内常驻 T1；因不存在可选变更，不产生二次确认弹窗，点「保存」按当前值提交 |
+| 提交 | 品牌认证 / 门店资料提交时按 R5 校验；不通过提示 T4，不提交至审核队列 |
+| 解锁 | 只能回总后台修改品牌标签，本端不提供任何绕过入口 |
+
+## 6. 提示文案
+
+| 编号 | 场景 | 文案 | 形态 |
+| --- | --- | --- | --- |
+| T1 | 品牌类门店，商品计费规则字段下常驻 | 当前门店为品牌类门店，商品计费规则统一为行业规则 | 字段下方说明文字 |
+| T2 | 已选小镇规则后将品牌标签改为「品牌」 | 已切换为品牌类门店，商品计费规则已更新为行业规则 | 轻提示，2 秒自动消失 |
+| T3 | 点击锁定态下的「小镇规则」 | 当前门店为品牌类门店，商品计费规则统一为行业规则 | 轻提示 / 悬浮提示 |
+| T4 | 保存 / 提交校验不通过 | 当前门店为品牌类门店，商品计费规则统一为行业规则 | 表单错误条或弹窗 + 字段定位 |
+| T5 | 品牌审核通过成功 | 审核已通过，门店商品计费规则已更新为行业规则 | 轻提示 |
+| T6 | 品牌标签改回「无」或「连锁」 | 商品计费规则已解除锁定，请按门店实际情况选择 | 轻提示 |
+
+T1、T3、T4 必须为完全一致的同一句文案，不得在各端改写措辞。
+
+## 7. 存量数据暂不处理
+
+本次不做存量数据变更，已存在的「品牌标签 = 品牌 且 商品计费规则 = 小镇规则」门店保持原值，不导出清单、不批量订正。
+
+- 该批门店若被任意端编辑并保存，按 R5 强制纠正为行业规则；在总后台打开即按 5.2 展示为锁定态。
+- 本需求不包含存量核查清单的生成与交付，上线后无需人工逐店确认。
+
+## 8. 一致性要求
+
+- 同一门店在五处界面看到的品牌标签与商品计费规则必须来自同一份数据源。
+- 锁定态判断只依据品牌标签当前值，与门店是否已认证、是否连锁店无关。
+- 四端的拦截判定结果必须一致：不存在某端能保存、另一端被拦截的情况。
+- 审核通过写入与总后台保存写入使用同一套校验，保证「品牌标签 = 品牌 且 计费规则 = 小镇规则」的组合在任何写入路径上都无法产生。
+
+</script>
+
+<script>
+(function(){
+  "use strict";
+
+  var T1 = "当前门店为品牌类门店，商品计费规则统一为行业规则";
+  var T4 = "当前门店为品牌类门店，商品计费规则统一为行业规则";
+  var T3 = "当前门店为品牌类门店，商品计费规则统一为行业规则";
+  var T2 = "已切换为品牌类门店，商品计费规则已更新为行业规则";
+  var T6 = "商品计费规则已解除锁定，请按门店实际情况选择";
+  var T5 = "审核已通过，门店商品计费规则已更新为行业规则";
+
+  var BILLING_TXT = { industry: "行业规则", town: "小镇规则" };
+  var BRAND_TXT = { none: "无", brand: "品牌", chain: "连锁" };
+
+  function toast(msg, kind){
+    var wrap = document.getElementById("toastWrap");
+    var el = document.createElement("div");
+    el.className = "toast " + (kind || "");
+    el.textContent = msg;
+    wrap.appendChild(el);
+    setTimeout(function(){
+      el.style.transition = "opacity .2s,transform .2s";
+      el.style.opacity = "0";
+      el.style.transform = "translateY(-6px)";
+      setTimeout(function(){ el.remove(); }, 220);
+    }, 2200);
+  }
+
+  var tabs = document.querySelectorAll(".tab");
+  Array.prototype.forEach.call(tabs, function(t){
+    t.addEventListener("click", function(){
+      Array.prototype.forEach.call(tabs, function(x){ x.classList.remove("active"); });
+      Array.prototype.forEach.call(document.querySelectorAll(".panel"), function(p){ p.classList.remove("active"); });
+      t.classList.add("active");
+      document.getElementById(t.dataset.panel).classList.add("active");
+      window.scrollTo({ top: 0 });
+    });
+  });
+
+  /* ================= P1 ================= */
+  var stores = [
+    { id:"294201", name:"淮南牛肉汤", town:"毛坦厂小镇外卖", brand:"none", billing:"town", cert:"未认证" },
+    { id:"294200", name:"武大郎烧饼", town:"西埕头小镇外卖", brand:"none", billing:"town", cert:"待平台审核" },
+    { id:"294152", name:"蜜雪冰城（淅川镇）", town:"淅川小镇外卖", brand:"brand", billing:"industry", cert:"已认证" },
+    { id:"293924", name:"蜜雪冰城（代购）", town:"烈面小镇外卖", brand:"none", billing:"town", cert:"已认证" },
+    { id:"293861", name:"蜜雪冰城（东屯镇）", town:"东屯小镇外卖", brand:"brand", billing:"town", cert:"已认证" },
+    { id:"293667", name:"蜜雪冰城（泸溪店）", town:"泸溪小镇外卖", brand:"brand", billing:"industry", cert:"已认证" },
+    { id:"294197", name:"夜江湖烧烤富加店", town:"富加镇小镇外卖", brand:"none", billing:"town", cert:"待平台审核" },
+    { id:"294196", name:"夜江湖烧烤富加店", town:"富加镇小镇外卖", brand:"none", billing:"town", cert:"未认证" },
+    { id:"294195", name:"啵一口特色瘦肉丸", town:"富加镇小镇外卖", brand:"none", billing:"town", cert:"待平台审核" },
+    { id:"294194", name:"清禾市集", town:"万安小镇外卖", brand:"none", billing:"town", cert:"待平台审核" }
+  ];
+
+  var curIdx = 2;
+  var s1 = { brand: "brand", billing: "industry" };
+  var injected = false;
+
+  var billingField = document.getElementById("billingField");
+  var billingGroup = document.getElementById("billingGroup");
+  var lockHint = document.getElementById("lockHint");
+  var fixHint = document.getElementById("fixHint");
+  var fixHintTxt = document.getElementById("fixHintTxt");
+  var brandSelect = document.getElementById("brandSelect");
+  var p1Alert = document.getElementById("p1Alert");
+
+  function paintBrand(){
+    Array.prototype.forEach.call(document.getElementById("brandGroup").children, function(x){
+      x.classList.toggle("is-on", x.dataset.val === s1.brand);
+    });
+  }
+  function paintBilling(){
+    Array.prototype.forEach.call(billingGroup.children, function(x){
+      x.classList.toggle("is-on", x.dataset.val === s1.billing);
+    });
+  }
+
+  function renderP1(){
+    var locked = s1.brand === "brand";
+    if (locked && !injected) s1.billing = "industry";
+
+    paintBrand(); paintBilling();
+    billingGroup.classList.toggle("locked", locked);
+    billingField.classList.toggle("is-locked", locked);
+    lockHint.hidden = !locked;
+    brandSelect.disabled = s1.brand !== "brand";
+
+    document.getElementById("kvBrand").textContent = BRAND_TXT[s1.brand];
+    document.getElementById("kvBilling").textContent = BILLING_TXT[s1.billing];
+    document.getElementById("kvLock").textContent = locked ? "锁定（不可点选）" : "可编辑";
+    document.getElementById("kvPayload").innerHTML =
+      "billingRule: " + (s1.billing === "industry" ? "INDUSTRY" : "TOWN") +
+      "<br>brandTag: " + s1.brand.toUpperCase();
+
+    var bad = locked && s1.billing !== "industry";
+    document.getElementById("kvCheck").innerHTML = bad
+      ? '<span class="tag bad">不通过 · 拒绝写入</span>'
+      : '<span class="tag ok">通过</span>';
+
+    var sb = document.getElementById("stateBadge");
+    sb.textContent = bad ? "违规" : (locked ? "锁定" : "可编辑");
+    sb.className = "sp tag " + (bad ? "bad" : (locked ? "gray" : "brand"));
+  }
+
+  function renderStoreList(){
+    var body = document.getElementById("storeBody");
+    body.innerHTML = "";
+    stores.forEach(function(s, i){
+      var tr = document.createElement("tr");
+      tr.className = "clickable" + (i === curIdx ? " active" : "");
+      var brandTag = s.brand === "brand"
+        ? '<span class="tag brand">品牌</span>'
+        : (s.brand === "chain" ? '<span class="tag gray">连锁</span>' : '<span class="tag gray">无</span>');
+      tr.innerHTML =
+        '<td class="mono">' + s.id + '</td>' +
+        '<td class="name">' + s.name + '</td>' +
+        '<td>' + s.town + '</td>' +
+        '<td>外卖</td>' +
+        '<td>' + brandTag + '</td>' +
+        '<td><span class="tag ' + (s.cert === "已认证" ? "ok" : "gray") + '">' + s.cert + '</span></td>';
+      tr.addEventListener("click", function(){ loadStore(i); });
+      body.appendChild(tr);
+    });
+  }
+
+  function loadStore(i){
+    curIdx = i;
+    var s = stores[i];
+    var anomaly = (s.brand === "brand" && s.billing === "town");
+    s1 = { brand: s.brand, billing: s.billing };
+    injected = false;
+    document.getElementById("injectSwitch").classList.remove("on");
+    document.getElementById("drawerBadge").textContent = s.name;
+    p1Alert.classList.remove("show");
+    fixHint.hidden = !anomaly;
+    renderStoreList();
+    renderP1();
+    if (anomaly) toast("检测到存量违规值，已按品牌类门店规则纠正为行业规则", "warn");
+  }
+
+  Array.prototype.forEach.call(billingGroup.children, function(btn){
+    btn.addEventListener("click", function(){
+      if (s1.brand === "brand") { toast(T3, "warn"); return; }
+      s1.billing = btn.dataset.val;
+      p1Alert.classList.remove("show");
+      renderP1();
+    });
+  });
+
+  Array.prototype.forEach.call(document.getElementById("brandGroup").children, function(btn){
+    btn.addEventListener("click", function(){
+      var next = btn.dataset.val;
+      var prev = s1.brand;
+      if (next === prev) return;
+      s1.brand = next;
+      p1Alert.classList.remove("show");
+
+      if (prev !== "brand" && next === "brand") {
+        var changed = s1.billing !== "industry";
+        s1.billing = "industry";
+        fixHint.hidden = true;
+        renderP1();
+        toast(changed ? T2 : "已切换为品牌类门店，商品计费规则已锁定为行业规则", "warn");
+        return;
+      }
+      if (prev === "brand" && next !== "brand") {
+        renderP1();
+        toast(T6, "ok");
+        return;
+      }
+      renderP1();
+    });
+  });
+
+  document.getElementById("p1Save").addEventListener("click", function(){
+    if (s1.brand === "brand" && s1.billing !== "industry") {
+      document.getElementById("p1AlertTxt").textContent = T4;
+      p1Alert.classList.add("show");
+      p1Alert.scrollIntoView({ block: "center" });
+      toast(T4, "err");
+      return;
+    }
+    p1Alert.classList.remove("show");
+    stores[curIdx].brand = s1.brand;
+    stores[curIdx].billing = s1.billing;
+    renderStoreList();
+    toast("保存成功 · 商品计费规则=" + BILLING_TXT[s1.billing] + "，品牌标签=" + BRAND_TXT[s1.brand], "ok");
+  });
+
+  document.getElementById("p1Reset").addEventListener("click", function(){
+    loadStore(curIdx);
+  });
+
+  document.getElementById("injectRow").addEventListener("click", function(){
+    injected = !injected;
+    document.getElementById("injectSwitch").classList.toggle("on", injected);
+    if (injected) {
+      s1.brand = "brand"; s1.billing = "town";
+      fixHint.hidden = true;
+      renderP1();
+      toast("已注入违规值：品牌 + 小镇规则，点「确定」验证拦截", "warn");
+    } else {
+      s1.billing = "industry";
+      renderP1();
+      toast("已恢复合规数据", "ok");
+    }
+  });
+
+  renderStoreList();
+  loadStore(2);
+
+  /* ================= P2 ================= */
+  var rows = [
+    { id:"294152", no:"LS20260301001", name:"蜜雪冰城（淅川镇）", expire:"2027-03-01", status:"pending", time:"2026-12-02 10:12", billing:"town" },
+    { id:"293924", no:"LS20260228007", name:"蜜雪冰城（代购）", expire:"2027-02-28", status:"ok", time:"2026-11-28 09:35", billing:"industry" },
+    { id:"293906", no:"LS20260226003", name:"蜜雪冰城（驿乡小镇）", expire:"2027-02-26", status:"pending", time:"2026-12-03 11:02", billing:"town" }
+  ];
+  var STATUS = { pending:["待审核","pending"], ok:["已通过","ok"], reject:["已驳回","reject"] };
+
+  function renderAudit(){
+    var body = document.getElementById("auditBody");
+    body.innerHTML = "";
+    rows.forEach(function(r){
+      var tr = document.createElement("tr");
+      tr.innerHTML =
+        '<td class="mono">' + r.id + '</td><td class="mono">' + r.no + '</td>' +
+        '<td class="name">' + r.name + '</td><td><div class="thumb">授权书</div></td>' +
+        '<td>' + r.expire + '</td>' +
+        '<td><span class="pill ' + STATUS[r.status][1] + '">' + STATUS[r.status][0] + '</span></td>' +
+        '<td>' + r.time + '</td><td style="text-align:right"></td>';
+      var td = tr.lastElementChild;
+      if (r.status === "pending") {
+        var b1 = document.createElement("button");
+        b1.className = "btn sm primary"; b1.textContent = "审核通过";
+        b1.addEventListener("click", function(){ openModal(r); });
+        var b2 = document.createElement("button");
+        b2.className = "btn sm"; b2.style.marginLeft = "6px"; b2.textContent = "驳回";
+        b2.addEventListener("click", function(){
+          r.status = "reject"; renderAudit();
+          toast("已驳回，商品计费规则保持不变", "ok");
+          addLog("驳回 " + r.id + " 品牌审核，商品计费规则未变更");
+        });
+        td.appendChild(b1); td.appendChild(b2);
+      } else {
+        td.innerHTML = '<span style="color:var(--mute);font-size:12px">—</span>';
+      }
+      body.appendChild(tr);
+    });
+  }
+
+  var current = null;
+  var overlay = document.getElementById("overlay");
+  function openModal(r){
+    current = r;
+    document.getElementById("mName").textContent = r.name;
+    document.getElementById("mFrom").textContent = BILLING_TXT[r.billing];
+    overlay.classList.add("show");
+  }
+  document.getElementById("mCancel").addEventListener("click", function(){
+    overlay.classList.remove("show"); toast("已取消，未产生任何变更");
+  });
+  overlay.addEventListener("click", function(e){ if (e.target === overlay) overlay.classList.remove("show"); });
+  document.getElementById("mOk").addEventListener("click", function(){
+    if (!current) return;
+    var from = BILLING_TXT[current.billing];
+    current.status = "ok"; current.billing = "industry";
+    overlay.classList.remove("show");
+    renderAudit();
+    toast(T5, "ok");
+    addLog("系统 · 门店 " + current.id + " 品牌审核通过，商品计费规则 " + from + " → 行业规则");
+    current = null;
+  });
+  function addLog(text){
+    var ul = document.getElementById("auditLog");
+    var li = document.createElement("li");
+    li.innerHTML = '<time>2026-12-04 09:50</time><span>' + text + '</span>';
+    ul.insertBefore(li, ul.firstChild);
+  }
+  renderAudit();
+
+  /* ================= P3 ================= */
+  var appsWrap = document.getElementById("appsWrap");
+  var appModal = document.getElementById("appModal");
+  var appOpts = document.getElementById("appModalOpts");
+  var APP_OPTS = [
+    { v: "industry", t: "行业规则", d: "属性商品的价格=商品价格+选择的所有属性价格相加之和；如果设置了商品折扣，商品价格=（商品价格+选择的所有属性价格相加之和）*折扣" },
+    { v: "town", t: "小镇规则", d: "属性商品的价格=选择的所有属性价格相加之和；若属性无价格，属性商品的价格等于商品价格；如果设置了商品折扣，商品价格等于计算出来的属性商品价格*折扣" }
+  ];
+  var appBilling = "industry";
+
+  function renderAppModal(){
+    appBilling = "industry";
+    appOpts.innerHTML = "";
+    APP_OPTS.forEach(function(o){
+      var wrap = document.createElement("div");
+      wrap.className = "opt";
+      wrap.innerHTML =
+        '<button type="button" class="radio-item ' + (o.v === appBilling ? "is-on" : "") + '">' +
+          '<span class="dot"></span><span class="opt-title">' + o.t + '</span>' +
+        '</button>' +
+        '<div class="opt-desc">' + o.d + '</div>';
+      wrap.querySelector(".radio-item").addEventListener("click", function(){ toast(T3, "warn"); });
+      appOpts.appendChild(wrap);
+    });
+  }
+
+  document.getElementById("appCancel").addEventListener("click", function(){ appModal.classList.remove("show"); });
+  appModal.addEventListener("click", function(e){ if (e.target === appModal) appModal.classList.remove("show"); });
+
+  document.getElementById("appSave").addEventListener("click", function(){
+    appModal.classList.remove("show");
+    var val = document.querySelector("[data-app-billing] .val");
+    if (val) val.innerHTML = '行业规则 <span class="chev">›</span>';
+    toast("保存成功 · 商品计费规则=行业规则", "ok");
+  });
+
+  function radiosHTML(onVal){
+    return '<span class="radios locked sm">' +
+      '<button type="button" class="radio-item ' + (onVal === "industry" ? "is-on" : "") + '"><span class="dot"></span>行业规则</button>' +
+      '<button type="button" class="radio-item ' + (onVal === "town" ? "is-on" : "") + '"><span class="dot"></span>小镇规则</button>' +
+    '</span>';
+  }
+
+  function curVal(){ return "industry"; }
+
+  var APPS = [
+    {
+      key: "operator",
+      name: "运营商 APP", page: "编辑门店 › 基本信息", nav: "编辑门店", act: "下一步",
+      note: "锁定态：字段保留不隐藏，两项均不可点选；点击「小镇规则」提示 T3。本端无品牌标签入口，解锁需回总后台。",
+      body: function(){
+        return '<div class="steps"><span class="step on"><span class="d"></span>基本信息</span><span class="step"><span class="d"></span>安全手机</span><span class="step"><span class="d"></span>资质填写</span></div>' +
+          '<div class="scr-body">' +
+            '<div class="grp">' +
+              '<div class="row"><span class="lb">门店名称</span><span class="val strong">蜜雪冰城（淅川镇）</span></div>' +
+              '<div class="row"><span class="lb">商品计费规则</span><span class="q">?</span><span class="val">' + radiosHTML(curVal()) + '</span></div>' +
+              '<div class="app-tip">' + T1 + '</div>' +
+              '<div class="row"><span class="lb">支持堂食</span><span class="val">开启 <span class="chev">›</span></span></div>' +
+              '<div class="row"><span class="lb">经营品类</span><span class="val">快餐小吃 <span class="chev">›</span></span></div>' +
+            '</div>' +
+            '<div class="grp">' +
+              '<div class="row"><span class="lb">门店地址</span><span class="val">淅川县人民路 88 号</span></div>' +
+              '<div class="row"><span class="lb">营业时间</span><span class="val">09:00 - 22:00</span></div>' +
+            '</div>' +
+          '</div>';
+      }
+    },
+    {
+      key: "merchant",
+      name: "商家 APP", page: "门店管理 › 门店信息", nav: "门店管理", act: "提交",
+      note: "计费规则是二级入口行：点开弹窗内两项均锁定、常驻 T1，点「保存」不产生二次确认；提交资料时按 R5 校验。",
+      body: function(){
+        return '<div class="scr-body">' +
+            '<div class="grp">' +
+              '<div class="row tap" data-app-billing="1"><span class="lb">商品计费规则</span><span class="q">?</span><span class="val strong">' + BILLING_TXT[curVal()] + ' <span class="chev">›</span></span></div>' +
+              '<div class="app-tip">' + T1 + '</div>' +
+              '<div class="row"><span class="lb">门店出餐时间</span><span class="q">?</span><span class="val">5 分钟 <span class="chev">›</span></span></div>' +
+              '<div class="row"><span class="lb">修改门店分类</span><span class="q">?</span><span class="val">鲜花蛋糕 <span class="chev">›</span></span></div>' +
+            '</div>' +
+            '<div class="grp">' +
+              '<div class="row"><span class="lb">门店电话</span><span class="val">138****6621</span></div>' +
+              '<div class="row"><span class="lb">品牌授权图</span><span class="val">已上传 <span class="chev">›</span></span></div>' +
+              '<div class="row"><span class="lb">资质认证</span><span class="val"><span class="tag ok" style="font-size:11px">已认证</span></span></div>' +
+            '</div>' +
+          '</div>';
+      }
+    }
+  ];
+
+  function renderApps(){
+    appsWrap.innerHTML = "";
+    APPS.forEach(function(a){
+      var card = document.createElement("div");
+      card.className = "dev";
+      card.innerHTML =
+        '<div class="dev-head">' +
+          '<div><div class="end-name">' + a.name + '</div><div class="end-page">' + a.page + '</div></div>' +
+          '<span class="sp tag gray">无品牌标签字段</span>' +
+        '</div>' +
+        '<div class="frame"><div class="screen">' +
+          '<div class="stbar"><span>9:41</span><span class="sig">●●● ▮▮▮ 100%</span></div>' +
+          '<div class="nav"><span class="back">‹</span>' + a.nav + '</div>' +
+          a.body() +
+          '<div class="scr-foot"><button type="button" class="btn primary" data-act="submit">' + a.act + '</button></div>' +
+        '</div></div>' +
+        '<div class="dev-res" data-role="res">待' + a.act + '</div>' +
+        '<div class="dev-note">' + a.note + '</div>';
+
+      Array.prototype.forEach.call(card.querySelectorAll(".radio-item"), function(b){
+        b.addEventListener("click", function(){ toast(T3, "warn"); });
+      });
+
+      card.querySelector('[data-act="submit"]').addEventListener("click", function(){
+        var res = card.querySelector('[data-role="res"]');
+        res.className = "dev-res ok";
+        res.textContent = "提交成功 · 落库 billingRule=INDUSTRY";
+        toast(a.name + " 提交成功", "ok");
+      });
+
+      var rowEl = card.querySelector("[data-app-billing]");
+      if (rowEl) {
+        rowEl.addEventListener("click", function(){
+          renderAppModal();
+          appModal.classList.add("show");
+        });
+      }
+      appsWrap.appendChild(card);
+    });
+  }
+
+  renderApps();
+
+  document.getElementById("btnMd").addEventListener("click", function(){
+    var raw = document.getElementById("prdSrc").textContent.replace(/^\n+/, "").replace(/\s+$/, "") + "\n";
+    var blob = new Blob([raw], { type: "text/markdown;charset=utf-8" });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url;
+    a.download = "PRD-门店商品计费规则与品牌标签联动.md";
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function(){ URL.revokeObjectURL(url); }, 3000);
+    toast("已开始下载 PRD 文档（.md）", "ok");
+  });
+
+})();
+</script>
+</body>
+</html>

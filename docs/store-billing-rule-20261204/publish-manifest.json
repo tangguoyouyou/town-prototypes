@@ -1,0 +1,18 @@
+{
+  "name": "门店商品计费规则与品牌标签联动",
+  "source_identity": "门店计费规则联动_2026-12-04",
+  "version": "V1.1",
+  "mode": "read-only",
+  "slug": "store-billing-rule-20261204",
+  "published_at": "2026-12-04",
+  "files_sha256": {
+    "index.html": "4533b493e30933e61f2f6ae2975b20a37c5b08117efbdf93200ba0cc53f17789",
+    "prototype.html": "16504f3d3c2618b1de5d23608e43b432c95f655939b47f20a6e1303d3e2a1927",
+    "门店商品计费规则与品牌标签联动_PRD_V1.1.md": "7f1c4febb38370d65c385f940657ccc61bb6fdc4495201e771766a9b3cb22c83"
+  },
+  "source_files_sha256": {
+    "PRD-门店商品计费规则与品牌标签联动.md": "7f1c4febb38370d65c385f940657ccc61bb6fdc4495201e771766a9b3cb22c83",
+    "prototype-计费规则联动.html": "16504f3d3c2618b1de5d23608e43b432c95f655939b47f20a6e1303d3e2a1927"
+  },
+  "notes": "index.html 为联动评审壳（顶部工具栏 + iframe 加载 prototype.html）；PRD 为同源 Markdown 下载件。"
+}
