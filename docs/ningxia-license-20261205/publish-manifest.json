@@ -1,0 +1,18 @@
+{
+  "name": "宁夏资质授权与门店手动上报",
+  "source_identity": "宁夏资质授权与门店手动上报_2026-12-03",
+  "version": "V2.2",
+  "mode": "read-only",
+  "slug": "ningxia-license-20261205",
+  "published_at": "2026-12-05",
+  "files_sha256": {
+    "index.html": "0da3b643e60ebdc362992026e61b75e4560ea14fc8f2c2acef5c277224e709c3",
+    "宁夏资质授权与门店手动上报_PRD_V2.2.md": "3f43ccb5bc890e7bdf2971dbe0329418acf51e8a15d6f23262fbc0f1221599b8",
+    "README.md": "7106fd2fa1f862955dc3071da44e9457e53f1f71b39e042c6842e2ab372ec201"
+  },
+  "source_files_sha256": {
+    "宁夏资质授权与门店手动上报_原型.html": "0da3b643e60ebdc362992026e61b75e4560ea14fc8f2c2acef5c277224e709c3",
+    "宁夏资质授权与门店手动上报_PRD_V2.2.md": "3f43ccb5bc890e7bdf2971dbe0329418acf51e8a15d6f23262fbc0f1221599b8"
+  },
+  "notes": "index.html 为单文件交互原型（内嵌需求文档，可下载同源 PRD V2.2）；PRD 为同源 Markdown 下载件。"
+}
