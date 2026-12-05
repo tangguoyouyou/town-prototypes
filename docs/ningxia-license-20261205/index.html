@@ -1,0 +1,1051 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>门店资质监管数据对接（宁夏湖南） · 交互原型 V2.1</title>
+<style>
+*{box-sizing:border-box}
+:root{--org:#ff6b35;--org-d:#ef5a22;--bg:#f0f2f5;--line:#e6e9ef;--txt:#2f333b;--sub:#8a929e}
+body{margin:0;font:13px/1.5 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;color:var(--txt);background:#e9ecf1}
+button{font-family:inherit}
+/* 顶部 */
+.hdbar{height:54px;display:flex;align-items:center;gap:18px;padding:0 18px;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:200}
+.brand{font-size:14px;font-weight:700;display:flex;align-items:center;gap:8px}
+.brand i{width:6px;height:18px;background:var(--org);border-radius:3px;display:inline-block}
+.brand span{font-size:11px;font-weight:500;color:var(--sub);background:#f2f4f7;padding:2px 7px;border-radius:4px}
+.tabs{display:flex;gap:4px;background:#f2f4f7;padding:3px;border-radius:8px}
+.tabs button{border:0;background:none;padding:6px 14px;border-radius:6px;font-size:12.5px;color:#6b7380;cursor:pointer}
+.tabs button.on{background:#fff;color:var(--org);font-weight:700;box-shadow:0 1px 3px rgba(20,24,35,.1)}
+.dl{margin-left:auto}
+.dl button{height:30px;padding:0 13px;border:1px solid #dfe2e9;background:#fff;border-radius:6px;font-size:12px;color:#5c6472;cursor:pointer}
+.dl button:hover{border-color:var(--org);color:var(--org)}
+.stage{display:none}
+.stage.on{display:block}
+/* 总后台 */
+.shell{display:flex;min-height:calc(100vh - 54px);align-items:stretch}
+.side{width:186px;flex:none;background:#2b303c;color:#a8aeba;padding:12px 0;font-size:12px}
+.side-logo{color:#fff;font-weight:700;font-size:13px;padding:2px 16px 12px;border-bottom:1px solid rgba(255,255,255,.09);margin-bottom:8px}
+.nav{display:flex;align-items:center;gap:8px;padding:8px 16px;color:#a8aeba;white-space:nowrap}
+.nav.top{color:#fff;font-weight:700;margin-top:8px;padding-top:10px;border-top:1px solid rgba(255,255,255,.1)}
+.nav.child{padding-left:34px;font-size:11.5px}
+.nav.child.on{background:var(--org);color:#fff;font-weight:700;position:relative}
+.nav.child.on::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:#fff;opacity:.85}
+.main{flex:1;min-width:0;padding:16px 18px 26px;background:var(--bg)}
+.head h1{margin:0;font-size:16px;font-weight:700}
+.head .sub{color:var(--sub);font-size:11px;margin-top:4px}
+.qh{display:inline-flex;align-items:center;justify-content:center;width:15px;height:15px;border-radius:50%;border:1px solid #c8ced8;color:#98a0ac;font-size:10px;font-weight:700;margin-left:7px;cursor:pointer;position:relative;vertical-align:3px;line-height:1;flex:none}
+.qh:hover,.qh:focus{border-color:var(--org);color:var(--org);outline:none}
+.qh .tip{position:absolute;left:-6px;top:23px;z-index:90;width:420px;max-width:72vw;background:#2f333b;color:#fff;font-size:11.5px;font-weight:400;line-height:1.7;padding:8px 11px;border-radius:6px;box-shadow:0 8px 22px rgba(20,24,35,.2);opacity:0;visibility:hidden;transform:translateY(-3px);transition:opacity .15s,transform .15s;white-space:normal;text-align:left;pointer-events:none}
+.qh .tip::before{content:'';position:absolute;top:-4px;left:12px;width:8px;height:8px;background:#2f333b;transform:rotate(45deg)}
+.qh:hover .tip,.qh:focus .tip{opacity:1;visibility:visible;transform:none}
+.card{background:#fff;border-radius:8px;margin-top:12px;overflow:hidden}
+.filters{display:flex;align-items:center;gap:22px;padding:14px 16px;border-bottom:1px solid #f0f1f4;flex-wrap:wrap}
+.fitem{display:flex;align-items:center;gap:9px;min-width:0}
+.flabel{font-size:12px;color:#3a404a;white-space:nowrap;flex:none}
+.selwrap{position:relative;display:flex}
+.selwrap::after{content:'';position:absolute;right:9px;top:50%;width:7px;height:7px;margin-top:-5px;border-right:1px solid #a0a7b3;border-bottom:1px solid #a0a7b3;transform:rotate(45deg);pointer-events:none}
+select{height:32px;min-width:128px;max-width:172px;border:1px solid #dfe2e9;border-radius:4px;padding:0 26px 0 10px;font-size:12px;color:#5c6472;background:#fff;appearance:none;-webkit-appearance:none;outline:none;cursor:pointer;font-family:inherit}
+select:focus{border-color:var(--org)}
+select:disabled{background:#f7f8fa;color:#b9bfc9;cursor:not-allowed}
+.combo{position:relative;width:230px}
+.combo input{width:100%;height:32px;border:1px solid #dfe2e9;border-radius:4px;padding:0 28px 0 10px;font-size:12px;outline:none;color:var(--txt);background:#fff;font-family:inherit}
+.combo input:focus{border-color:var(--org)}
+.combo .caret{position:absolute;right:9px;top:50%;width:7px;height:7px;margin-top:-5px;border-right:1px solid #a0a7b3;border-bottom:1px solid #a0a7b3;transform:rotate(45deg);cursor:pointer}
+.panel{display:none;position:absolute;z-index:60;top:36px;left:0;right:0;background:#fff;border:1px solid #e3e6ec;border-radius:6px;box-shadow:0 8px 24px rgba(20,24,35,.12);max-height:248px;overflow:auto;padding:4px 0}
+.opt{padding:8px 12px;font-size:12px;color:#3a404a;cursor:pointer;display:flex;align-items:center;gap:8px}
+.opt em{font-style:normal;margin-left:auto;font-size:11px;color:#a1a8b3}
+.opt:hover{background:#fff7f2}
+.opt.on{color:var(--org);font-weight:600}
+.opt.on::before{content:'✓';font-size:11px}
+.panel .empty{padding:12px;text-align:center;color:#a1a8b3;font-size:12px}
+.fbtns{display:flex;gap:8px;margin-left:auto}
+.fbtns button{height:32px;padding:0 16px;border-radius:5px;border:1px solid #dfe2e9;background:#fff;color:#5c6472;font-size:12px;cursor:pointer}
+.fbtns button.pri{background:var(--org);border-color:var(--org);color:#fff;font-weight:600}
+.fbtns button.pri:hover{background:var(--org-d)}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th{background:#f7f8fa;color:#606872;font-weight:600;padding:10px 14px;text-align:left;border-bottom:1px solid #e8eaf0;white-space:nowrap}
+td{padding:11px 14px;border-bottom:1px solid #eef0f3;white-space:nowrap}
+tbody tr:last-child td{border-bottom:0}
+tbody tr:hover{background:#fcfcfd}
+.ih{color:#c3c9d2;font-size:11px;margin-left:3px;cursor:help}
+th.hint{white-space:nowrap}
+th.hint .ht{display:inline-flex;align-items:center;font-weight:600;color:#606872}
+.qh2{display:inline-flex;align-items:center;justify-content:center;width:13px;height:13px;border-radius:50%;border:1px solid #c8ced8;background:#fff;color:#9aa2ad;font-size:9px;font-weight:700;font-style:normal;margin-left:5px;cursor:pointer;line-height:1;flex:none}
+.qh2:hover,.qh2:focus{border-color:var(--org);color:var(--org);outline:none}
+.tipbox{position:fixed;left:0;top:0;z-index:900;max-width:300px;background:#2f333b;color:#fff;font-size:11.5px;line-height:1.7;padding:7px 10px;border-radius:6px;box-shadow:0 8px 22px rgba(20,24,35,.22);visibility:hidden;opacity:0;pointer-events:none;text-align:left;white-space:normal}
+.tipbox.on{visibility:visible;opacity:1}
+.tipbox::before{content:'';position:absolute;top:-4px;left:var(--ax,16px);margin-left:-4px;width:8px;height:8px;background:#2f333b;transform:rotate(45deg)}
+.tipbox.up::before{top:auto;bottom:-4px}
+#townTable{overflow-x:auto}
+#townTable table{min-width:840px}
+#townTable::-webkit-scrollbar{height:8px}
+#townTable::-webkit-scrollbar-track{background:#f7f8fa;border-radius:4px}
+#townTable::-webkit-scrollbar-thumb{background:#d5dae2;border-radius:4px}
+#townTable::-webkit-scrollbar-thumb:hover{background:#c2c9d4}
+.rate{display:flex;align-items:center;gap:9px}
+.track{width:96px;height:7px;background:#eef0f4;border-radius:4px;overflow:hidden}
+.track i{display:block;height:100%;border-radius:4px;background:var(--org)}
+.track i.low{background:#f0453a}
+.track i.mid{background:#f79009}
+.rate b{width:42px;text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+.lnk{border:0;background:none;color:var(--org);font-size:12px;font-weight:600;cursor:pointer;padding:0 6px 0 0}
+.lnk:hover{text-decoration:underline}
+.lnk.plain{color:#5c6472;font-weight:500}
+.lnk:disabled{color:#bcc2cc;cursor:not-allowed;text-decoration:none}
+.note{margin-top:10px;font-size:11px;color:#8a929e;line-height:1.7}
+.note b{color:#606872}
+.demo-bar{margin-top:12px;background:#fff8ed;border:1px solid #ffe2b8;color:#a05a00;font-size:11px;padding:7px 12px;border-radius:6px;line-height:1.7}
+.demo-bar b{color:#8a4a00}
+/* 标签 */
+.tag{display:inline-block;font-size:11px;padding:2px 8px;border-radius:4px;font-weight:500;line-height:1.6}
+.t-green{background:#e7f8ef;color:#12b76a}
+.t-red{background:#fdeceb;color:#f0453a}
+.t-grey{background:#f0f1f4;color:#98a0ab}
+.t-orange{background:#fff2ec;color:var(--org)}
+.t-blue{background:#eaf2ff;color:#2e7cf6}
+.t-purple{background:#f2eeff;color:#7a5af8}
+/* 抽屉 */
+.mask{position:fixed;inset:0;background:rgba(15,18,25,.42);z-index:300}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:940px;max-width:96vw;background:#fff;z-index:301;display:flex;flex-direction:column;box-shadow:-14px 0 40px rgba(0,0,0,.18)}
+.dh{padding:14px 18px;border-bottom:1px solid #eef0f3;display:flex;align-items:center;justify-content:space-between;flex:none}
+.dh b{font-size:14px}
+.x{border:0;background:none;font-size:16px;color:#9aa2ad;cursor:pointer;line-height:1}
+.db{padding:16px 18px;overflow:auto;flex:1}
+.stat{display:flex;gap:28px;align-items:baseline;margin-bottom:14px;font-size:12px;color:#8a94a3}
+.stat b{font-size:19px;color:var(--txt);font-weight:700;margin:0 3px}
+.stat b.hl{color:#f08519}
+/* 弹窗 */
+.mwrap{position:fixed;inset:0;background:rgba(18,22,30,.45);display:flex;align-items:center;justify-content:center;padding:20px;z-index:400}
+.modal{background:#fff;border-radius:10px;width:520px;max-width:100%;max-height:86vh;display:flex;flex-direction:column;box-shadow:0 18px 60px rgba(0,0,0,.25)}
+.modal.wide{width:620px}
+.mh{padding:14px 18px;border-bottom:1px solid #e8eaf0;display:flex;align-items:center;justify-content:space-between}
+.mh b{font-size:14px}
+.mb{padding:16px 18px;overflow:auto;flex:1;font-size:12.5px;line-height:1.75}
+.mf{padding:11px 18px;border-top:1px solid #e8eaf0;text-align:right;display:flex;gap:8px;justify-content:flex-end}
+.mf button{height:31px;padding:0 16px;border-radius:5px;border:1px solid #dfe2e9;background:#fff;color:#5c6472;font-size:12px;cursor:pointer}
+.mf button.pri{background:var(--org);border-color:var(--org);color:#fff;font-weight:600}
+.kv{display:grid;grid-template-columns:112px 1fr;gap:8px 10px;font-size:12.5px}
+.kv span{color:#8a929e}
+.err{background:#fdeceb;border:1px solid #fbd5d2;color:#d92d20;border-radius:6px;padding:9px 12px;margin-top:10px;font-size:12px;line-height:1.7}
+.hint{background:#f7f8fa;border-radius:6px;padding:9px 12px;margin-top:10px;color:#6b7380;font-size:11.5px;line-height:1.7}
+.blockmsg{display:flex;gap:12px;align-items:flex-start}
+.blockmsg .ico{width:34px;height:34px;border-radius:50%;background:#fdeceb;color:#f0453a;display:flex;align-items:center;justify-content:center;font-size:17px;flex:none;font-weight:700}
+.steps{display:flex;flex-direction:column;gap:12px;margin-top:4px}
+.stp{display:flex;align-items:center;gap:10px;font-size:12.5px}
+.stp .dot{width:18px;height:18px;border-radius:50%;border:1px solid #dfe2e9;color:#98a0ab;display:flex;align-items:center;justify-content:center;font-size:10px;flex:none}
+.stp.doing .dot{border-color:var(--org);color:var(--org)}
+.stp.done .dot{background:#12b76a;border-color:#12b76a;color:#fff}
+.stp .st{margin-left:auto;font-size:11.5px;color:#98a0ab}
+.stp.doing .st{color:var(--org)}
+.stp.done .st{color:#12b76a}
+.spin{display:inline-block;width:11px;height:11px;border:2px solid #ffd9c8;border-top-color:var(--org);border-radius:50%;animation:sp .7s linear infinite;vertical-align:-1px}
+@keyframes sp{to{transform:rotate(360deg)}}
+.tl{display:flex;flex-direction:column;gap:16px}
+.tli .r1{display:flex;align-items:center;gap:8px}
+.tli .dot{width:6px;height:6px;border-radius:50%;background:#98a2b3;flex:none}
+.tli .dot.ok{background:#12b76a}
+.tli .dot.fail{background:#f0453a}
+.tli .dot.na{background:#c7ccd4}
+.tli .t{font-weight:600;font-size:13px}
+.tli .tm{margin-left:auto;color:#8a94a3;font-size:11.5px}
+.tli .s{margin:4px 0 0 14px;font-size:11.5px;color:#6b7380}
+.tli .s.fail{color:#f08519}
+/* 商家APP */
+.appwrap{padding:26px 18px 40px;display:flex;flex-direction:column;align-items:center;gap:14px}
+.demobar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:#fff;border:1px solid var(--line);border-radius:8px;padding:9px 12px;font-size:11.5px;color:#6b7380}
+.demobar .seg{display:flex;background:#f2f4f7;border-radius:6px;padding:2px}
+.demobar .seg button{border:0;background:none;font-size:11.5px;padding:5px 11px;border-radius:5px;color:#6b7380;cursor:pointer}
+.demobar .seg button.on{background:#fff;color:var(--org);font-weight:700;box-shadow:0 1px 3px rgba(20,24,35,.1)}
+.demobar em{font-style:normal;color:#a1a8b3}
+.phone{width:390px;max-width:100%;height:764px;background:#f6f7f9;border-radius:26px;box-shadow:0 20px 50px rgba(20,24,35,.18);overflow:hidden;display:flex;flex-direction:column;position:relative;border:1px solid #e3e6ec}
+.ph{flex:1;display:flex;flex-direction:column;min-height:0}
+.ph-head{background:linear-gradient(150deg,#ff9350,#ff5a1f 70%);color:#fff;padding:24px 18px 64px;position:relative;overflow:hidden;flex:none}
+.ph-head::after{content:'';position:absolute;right:-30px;top:-40px;width:150px;height:150px;border-radius:50%;background:rgba(255,255,255,.12)}
+.ph-head::before{content:'';position:absolute;right:26px;top:6px;width:78px;height:78px;border-radius:50%;background:rgba(255,255,255,.14)}
+.ph-head h2{margin:0;font-size:16px;font-weight:600;text-align:center;position:relative;z-index:1}
+.ph-body{flex:1;overflow:auto;margin-top:-46px;padding:0 12px 14px;position:relative;z-index:2}
+.pcard{background:#fff;border-radius:12px;padding:14px;display:flex;align-items:center;gap:11px;box-shadow:0 6px 18px rgba(20,24,35,.07)}
+.avatar{width:46px;height:46px;border-radius:50%;background:linear-gradient(140deg,#9fb0c8,#5b6a80);color:#fff;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:700;flex:none}
+.pcard .nm{font-size:14.5px;font-weight:600}
+.pcard .st2{font-size:11.5px;color:#12b76a;margin-top:2px;display:flex;align-items:center;gap:4px}
+.pcard .st2::before{content:'';width:5px;height:5px;border-radius:50%;background:#12b76a}
+.pcard .ch{margin-left:auto;color:#c4cad4;width:14px;height:14px}
+.pgroup{background:#fff;border-radius:12px;margin-top:10px;overflow:hidden;box-shadow:0 2px 10px rgba(20,24,35,.05)}
+.pitem{display:flex;align-items:center;gap:9px;padding:13px 14px;border-bottom:1px solid #f3f4f7;font-size:13.5px;color:#2f333b}
+.pitem:last-child{border-bottom:0}
+.pitem .ic{width:16px;height:16px;color:#8b93a0;flex:none}
+.pitem .rt{margin-left:auto;display:flex;align-items:center;gap:3px;font-size:11.5px;color:#98a0ac;max-width:190px;text-align:right;line-height:1.4}
+.pitem .rt.red{color:#f0453a}
+.pitem .rt.green{color:#12b76a}
+.pitem .ch{width:12px;height:12px;color:#c4cad4;flex:none}
+.pitem.hot{background:#fffdfb}
+.newtag{font-size:9.5px;color:#fff;background:var(--org);border-radius:3px;padding:1px 4px;margin-left:5px;vertical-align:1px;font-weight:600}
+.ph-tab{flex:none;height:54px;background:#fff;border-top:1px solid #eef0f3;display:flex}
+.ph-tab div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:10.5px;color:#9aa2ad;position:relative}
+.ph-tab div.on{color:var(--org)}
+.ph-tab .ic{width:18px;height:18px}
+.ph-tab .bdg{position:absolute;top:4px;right:calc(50% - 21px);background:#f0453a;color:#fff;font-size:9px;border-radius:8px;padding:0 4px;line-height:14px}
+/* 授权页 */
+.ap{position:absolute;inset:0;background:#f6f7f9;display:flex;flex-direction:column;z-index:10;animation:sl .22s ease}
+@keyframes sl{from{transform:translateX(26px)}to{transform:none}}
+.ap-head{height:48px;display:flex;align-items:center;padding:0 12px;background:#fff;border-bottom:1px solid #f0f1f4;flex:none;position:relative}
+.ap-head b{position:absolute;left:0;right:0;text-align:center;font-size:15px;font-weight:600}
+.ap-back{width:30px;height:30px;border:0;background:none;display:flex;align-items:center;justify-content:center;cursor:pointer;z-index:1;color:#2f333b}
+.ap-body{flex:1;overflow:auto;padding:12px 12px 20px}
+.apcard{background:#fff;border-radius:12px;padding:14px 16px;margin-bottom:10px}
+.apcard h3{margin:0 0 10px;font-size:14px;font-weight:600;display:flex;align-items:center;gap:7px}
+.apcard h3 .ic{width:17px;height:17px;color:var(--org)}
+.apcard p{margin:0;font-size:12.5px;color:#5c6472;line-height:1.85}
+.sub-h{font-size:12px;font-weight:600;color:#2f333b;margin:10px 0 8px;padding-top:10px;border-top:1px dashed #eef0f3}
+.step{display:flex;gap:9px;margin-bottom:10px}
+.step:last-child{margin-bottom:0}
+.step .no{width:18px;height:18px;border-radius:50%;background:#fff2ec;color:var(--org);font-size:10.5px;font-weight:700;display:flex;align-items:center;justify-content:center;flex:none;margin-top:2px}
+.step .tx{font-size:12.5px;color:#3a404a;line-height:1.8}
+.step .tx b{font-weight:600}
+.st-banner{display:flex;align-items:center;gap:8px;border-radius:10px;padding:11px 13px;font-size:12.5px;margin-bottom:10px}
+.st-banner.no{background:#fdeceb;color:#d92d20}
+.st-banner.yes{background:#e7f8ef;color:#0f9a59}
+.st-banner .ic{width:16px;height:16px;flex:none}
+/* 授权二维码 */
+.qrwrap{background:#fff;border-radius:12px;padding:12px 16px 12px;margin-bottom:10px;text-align:center}
+.qrname{font-size:12.5px;font-weight:600;color:#2f333b;margin-bottom:9px}
+.qrbox{width:138px;height:138px;margin:0 auto 8px;padding:5px;border:1px solid #eceff3;border-radius:8px;background:#fff;box-sizing:content-box}
+.qrbox svg{display:block;width:100%;height:100%}
+.qrtip{font-size:11px;color:#8a929e;line-height:1.7}
+.qrok{text-align:center;padding:20px 16px}
+.qrok .okline{display:flex;align-items:center;justify-content:center;gap:7px;font-size:13.5px;font-weight:600;color:#0f9a59}
+.qrok .okline .ic{width:18px;height:18px}
+.qrok p{margin:8px 0 0;font-size:11.5px;color:#8a929e;line-height:1.7}
+.reportfail{background:#fff;border-radius:12px;padding:28px 16px;margin-bottom:10px;text-align:center;box-shadow:0 2px 10px rgba(20,24,35,.05)}
+.reportfail .rf-title{font-size:15px;font-weight:600;color:#d92d20}
+.reportfail .rf-tip{margin-top:8px;font-size:12px;color:#8a929e;line-height:1.8}
+.reportfail .rf-reason{margin-top:10px;padding:9px 11px;background:#fdf4ed;border-radius:8px;font-size:11.5px;color:#b45309;line-height:1.7;text-align:left}
+.ap-foot .ap-btn.ghost:active{background:#fff5f0}
+.ap-foot{flex:none;padding:10px 14px 14px;background:#fff;border-top:1px solid #f0f1f4}
+.ap-btn{width:100%;height:42px;border-radius:21px;border:0;background:var(--org);color:#fff;font-size:15px;font-weight:600;cursor:pointer}
+.ap-btn:active{background:var(--org-d)}
+.ap-foot .ap-btn.ghost{background:#fff;color:var(--org);border:1px solid #ffd2be;margin-top:7px;font-size:14px}
+/* 授权通知弹窗 */
+.npop{position:absolute;inset:0;background:rgba(20,24,35,.45);display:flex;align-items:center;justify-content:center;padding:26px;z-index:30}
+.ncard{background:#fff;border-radius:14px;width:100%;overflow:hidden;box-shadow:0 18px 50px rgba(0,0,0,.25);animation:sl .2s ease}
+.ncard .nh{padding:18px 16px 0;font-size:15px;font-weight:600;text-align:center;color:#2f333b}
+.ncard .nb{padding:10px 20px 20px;font-size:12.5px;color:#5c6472;line-height:1.9;text-align:center}
+.ncard .nf{padding:0 16px 16px}
+.ncard .nf button{width:100%;height:40px;border:0;border-radius:20px;background:var(--org);color:#fff;font-size:14px;font-weight:600;cursor:pointer}
+/* 更新通知页 */
+.navdot{margin-left:6px;font-size:9px;background:var(--org);color:#fff;border-radius:3px;padding:0 3px;vertical-align:1px}
+.nbar{margin-top:12px;background:#f7f8fa;border:1px solid #e8eaf0;border-radius:6px;padding:9px 12px;font-size:11.5px;color:#606872;line-height:1.7}
+.cardhd{padding:12px 16px;border-bottom:1px solid #f0f1f4;font-size:13px;font-weight:600}
+.cardhd em{font-style:normal;font-weight:400;font-size:11px;color:#a1a8b3;margin-left:6px}
+.nform{padding:2px 16px}
+.nrow{display:flex;gap:14px;padding:13px 0;border-bottom:1px solid #f3f4f7;font-size:12.5px}
+.nrow:last-child{border-bottom:0}
+.nl{width:112px;flex:none;color:#8a929e;font-size:12px;padding-top:6px}
+.nv{flex:1;min-width:0;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.nin{width:100%;max-width:520px;height:32px;border:1px solid #e8eaf0;border-radius:5px;background:#fafbfc;color:#2f333b;font-size:12.5px;padding:0 10px;font-family:inherit;outline:none}
+textarea.nin{height:auto;padding:7px 10px;line-height:1.7;resize:none}
+.ck,.rd{display:inline-flex;align-items:center;gap:5px;font-size:12.5px;color:#9aa2ad}
+.ck.on,.rd.on{color:#2f333b;font-weight:600}
+.nfix{font-style:normal;font-size:11px;color:#a1a8b3}
+.nval{font-size:12.5px;color:#3a404a;line-height:1.7}
+.nfoot{padding:12px 16px;border-top:1px solid #f0f1f4;display:flex;justify-content:flex-end}
+.nfoot button{height:32px;padding:0 16px;border-radius:5px;border:1px solid #dfe2e9;background:#fff;color:#5c6472;font-size:12px;cursor:pointer}
+.nfoot button:hover{border-color:var(--org);color:var(--org)}
+.demobar .dbtn,.demo-bar .dbtn{border:1px solid #e0e4ea;background:#fff;color:#5c6472;font-size:11px;padding:5px 10px;border-radius:5px;cursor:pointer}
+.demobar .dbtn:hover,.demo-bar .dbtn:hover{border-color:var(--org);color:var(--org)}
+/* 资质变更上报 */
+.addr{font-size:11px;color:#a1a8b3;margin-top:2px;max-width:250px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.blockmsg .ico.ok{background:#e7f8ef;color:#0f9a59}
+/* 上报确认 */
+.ctext{font-size:13.5px;color:#2f333b;line-height:1.85;padding:6px 2px 2px}
+/* 提示 */
+.toast{position:fixed;left:50%;bottom:44px;transform:translate(-50%,14px);background:rgba(28,32,40,.92);color:#fff;font-size:12.5px;padding:9px 16px;border-radius:8px;opacity:0;pointer-events:none;transition:.22s;z-index:600;max-width:80vw}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+svg.ic{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+@media(max-width:1080px){.side{width:150px}.drawer{width:100%}}
+@media(max-width:760px){.hdbar{flex-wrap:wrap;height:auto;padding:8px 12px;gap:8px}.shell{display:block}.side{width:100%;display:flex;flex-wrap:wrap;padding:6px 0}.side-logo{width:100%}.nav{padding:6px 10px}.main{padding:12px}.filters input{width:100%}.fbtns{margin-left:0}.phone{height:auto;min-height:640px}}
+</style>
+</head>
+<body>
+
+<header class="hdbar">
+  <div class="brand"><i></i>门店资质监管数据对接（宁夏湖南）<span>原型 V2.0</span></div>
+  <nav class="tabs">
+    <button class="on" data-stage="admin">总后台 · 门店上报</button>
+    <button data-stage="app">商家APP · 我的</button>
+  </nav>
+  <div class="dl"><button id="btnDl">下载需求文档（PRD V2.2）</button></div>
+</header>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-bell" viewBox="0 0 24 24"><path d="M12 4a5 5 0 0 0-5 5v3.2L5.5 15.5h13L17 12.2V9a5 5 0 0 0-5-5Z"/><path d="M10 18.5a2 2 0 0 0 4 0"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3.2 19 6v5.4c0 4.4-2.9 7.6-7 9.4-4.1-1.8-7-5-7-9.4V6l7-2.8Z"/><path d="M9.2 12.2l2 2 3.6-3.8"/></symbol>
+  <symbol id="i-card" viewBox="0 0 24 24"><rect x="3" y="5.5" width="18" height="13" rx="2.4"/><path d="M3 10h18"/></symbol>
+  <symbol id="i-doc" viewBox="0 0 24 24"><path d="M6.5 3.5h7l4.5 4.5v12.5H6.5z"/><path d="M13.5 3.5V8H18"/></symbol>
+  <symbol id="i-edit" viewBox="0 0 24 24"><path d="M4.5 19.5h3.2L18.6 8.6l-3.2-3.2L4.5 16.3v3.2Z"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="9.5" rx="2.2"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/></symbol>
+  <symbol id="i-chat" viewBox="0 0 24 24"><path d="M4.5 5.2h15v10.4H9.8L4.5 19V5.2Z"/></symbol>
+  <symbol id="i-phone" viewBox="0 0 24 24"><path d="M8 4.5h2.6l1.2 3.2-2 1.3a10.6 10.6 0 0 0 5.2 5.2l1.3-2 3.2 1.2V16a2 2 0 0 1-2.2 2A13.6 13.6 0 0 1 6 6.7 2 2 0 0 1 8 4.5Z"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.2M12 8.1v.1"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.6V12l3 1.8"/></symbol>
+  <symbol id="i-ch" viewBox="0 0 24 24"><path d="M9.5 6l6 6-6 6"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M14.5 6l-6 6 6 6"/></symbol>
+  <symbol id="i-order" viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="16" rx="2"/><path d="M8.5 9h7M8.5 13h7M8.5 17h4"/></symbol>
+  <symbol id="i-cart" viewBox="0 0 24 24"><path d="M4 5h2.2l2.2 9.5h9.2L20 8H7"/><circle cx="9.5" cy="18" r="1.4"/><circle cx="17" cy="18" r="1.4"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8.4" r="3.6"/><path d="M5.5 20c.6-3.6 3.2-5.6 6.5-5.6s5.9 2 6.5 5.6"/></symbol>
+  <symbol id="i-warn" viewBox="0 0 24 24"><path d="M12 4.5 21 19.5H3L12 4.5Z"/><path d="M12 10v4M12 16.6v.1"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M8.4 12.2l2.6 2.4 4.6-4.8"/></symbol>
+</svg>
+
+<!-- ============ 总后台 ============ -->
+<section id="stage-admin" class="stage on">
+  <div class="shell">
+    <aside class="side">
+      <div class="side-logo">小镇外卖 · 总后台</div>
+      <div class="nav">首页</div>
+      <div class="nav">待办事项</div>
+      <div class="nav">订单管理</div>
+      <div class="nav">运营管理</div>
+      <div class="nav" id="navNotice" onclick="openNoticePage()">更新通知<span class="navdot">新</span></div>
+      <div class="nav">数据中心</div>
+      <div class="nav">基础管理</div>
+      <div class="nav top">门店管理</div>
+      <div class="nav child">门店管理</div>
+      <div class="nav child on" id="navReport" onclick="openReportPage()">门店上报</div>
+      <div class="nav child">资质审核</div>
+      <div class="nav child" style="opacity:.5;cursor:not-allowed" title="本期交互原型未覆盖，规则见 PRD 第六章（湖南资质处理）与第八章（湖南定时任务）">湖南资质核验记录</div>
+    </aside>
+    <div class="main">
+      <div id="pageReport">
+      <div class="card">
+        <div class="filters">
+          <div class="fitem">
+            <span class="flabel">地域筛选</span>
+            <div class="selwrap"><select id="selProv"></select></div>
+            <div class="selwrap"><select id="selCity"></select></div>
+            <div class="selwrap"><select id="selDist"></select></div>
+          </div>
+          <div class="fitem">
+            <span class="flabel">小镇名称</span>
+            <div class="combo" id="combo">
+              <input id="q" placeholder="请输入小镇名称/小镇ID" autocomplete="off">
+              <i class="caret" id="caret"></i>
+              <div class="panel" id="panel"></div>
+            </div>
+          </div>
+          <div class="fbtns">
+            <button id="btnReset">重置</button>
+            <button class="pri" id="btnQuery">查询</button>
+          </div>
+        </div>
+        <div id="townTable"></div>
+      </div>
+      </div>
+      <div id="pageNotice" style="display:none">
+        <div class="head">
+          <h1>更新通知<span class="qh" tabindex="0" aria-label="页面说明">?<span class="tip">总后台 / 运营管理 / 更新通知 · 资质变更上报通知复用本栏目配置，标题、内容与投放方式固定，运营不可修改</span></span></h1>
+        </div>
+        <div class="nbar">门店资质变更并完成【资质变更上报】后，系统按本栏目配置向商家推送更新通知，不新增通知类型、不新增独立发送入口；以下字段为固定配置。</div>
+        <div class="card">
+          <div class="cardhd">通知配置<em>资质授权通知 · 系统固定</em></div>
+          <div class="nform">
+            <div class="nrow"><span class="nl">通知标题</span><div class="nv"><input class="nin" value="资质授权通知" disabled></div></div>
+            <div class="nrow"><span class="nl">详细内容</span><div class="nv"><textarea class="nin" rows="2" disabled>为了合规合法，请前去[我的--资质授权]栏目进行授权。</textarea></div></div>
+            <div class="nrow"><span class="nl">发布平台</span><div class="nv">
+              <label class="ck on"><input type="checkbox" checked disabled>商家APP</label>
+              <label class="ck"><input type="checkbox" disabled>用户端</label>
+              <label class="ck"><input type="checkbox" disabled>小镇端</label>
+              <em class="nfix">默认且仅投放商家APP</em></div></div>
+            <div class="nrow"><span class="nl">是否弹窗</span><div class="nv">
+              <label class="rd on"><input type="radio" checked disabled>是</label>
+              <label class="rd"><input type="radio" disabled>否</label>
+              <em class="nfix">默认「是」，以弹窗形式展示</em></div></div>
+            <div class="nrow"><span class="nl">是否开启赞的功能</span><div class="nv">
+              <label class="rd"><input type="radio" disabled>开启</label>
+              <label class="rd on"><input type="radio" checked disabled>关闭</label>
+              <em class="nfix">默认「关闭」</em></div></div>
+            <div class="nrow"><span class="nl">触发方式</span><div class="nv"><span class="nval">系统自动发送：门店资质变更并完成【资质变更上报】后触发，同一门店同一变更事项仅发送一次，不支持运营手动新建或重复发送</span></div></div>
+          </div>
+          <div class="nfoot"><button onclick="previewNotice()">预览商家APP弹窗</button></div>
+        </div>
+        <div class="card">
+          <div class="cardhd">发送记录</div>
+          <table>
+            <thead><tr><th>通知标题</th><th>发布平台</th><th>是否弹窗</th><th>赞的功能</th><th>触发门店</th><th>发送时间</th><th>发送状态</th></tr></thead>
+            <tbody>
+              <tr><td>资质授权通知</td><td>商家APP</td><td>是</td><td>关闭</td><td>老潼关肉夹馍（APP01）</td><td>2026-12-04 09:12:33</td><td><span class="tag t-green">已发送</span></td></tr>
+              <tr><td>资质授权通知</td><td>商家APP</td><td>是</td><td>关闭</td><td>大河家烧烤（44001）</td><td>2026-12-03 09:05:11</td><td><span class="tag t-green">已发送</span></td></tr>
+            </tbody>
+          </table>
+          <div class="note" style="padding:0 16px 14px">通知发送失败不改变变更上报结果，记录失败原因，下一轮定时任务重新判断是否需要再次发送。</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 商家APP ============ -->
+<section id="stage-app" class="stage">
+  <div class="appwrap">
+    <div class="demobar">
+      <span>演示场景</span>
+      <div class="seg" id="segProv">
+        <button class="on" data-v="nx">宁夏门店</button>
+        <button data-v="hn">其他省份</button>
+      </div>
+      <div class="seg" id="segAuth">
+        <button class="on" data-v="none">未授权</button>
+        <button data-v="ok">已授权</button>
+      </div>
+      <div class="seg" id="segReport">
+        <button class="on" data-v="ok">上报成功</button>
+        <button data-v="fail">上报失败</button>
+      </div>
+      <button class="dbtn" onclick="mockChange()">模拟资质变更</button>
+      <button class="dbtn" onclick="resetApp()">重新演示</button>
+      <em>仅宁夏省份显示【资质授权】；进入页面即上报，成功保持现有逻辑界面，失败展示「上报失败,重新上报」及失败原因，下方展示【重新上报】按钮</em>
+    </div>
+    <div class="phone" id="phone"></div>
+  </div>
+</section>
+
+<div id="layer"></div>
+<div class="toast" id="toast"></div>
+
+<script id="prdData" type="text/plain">IyDpl6jlupfotYTotKjnm5HnrqHmlbDmja7lr7nmjqXvvIjlroHlpI8gwrcg5rmW5Y2X77yJCgrniYjmnKzvvJpWMi4yIMK3IDIwMjYtMTItMDUKCumAgueUqOerr++8muWVhuWutkFQUO+8iOWugeWkj++8ieOAgeWwj+mVh+err+OAgeaAu+WQjuWPsCDCtyDpl6jlupfkuIrmiqXjgIHmnI3liqHnq6/lrprml7bku7vliqEKCiMjIOS4gOOAgemcgOaxguiDjOaZrwoKMeOAgeWugeWkj+ecgeS7ve+8muagueaNruWugeWkj+W4guWcuuebkeeuoeeUteWtkOivgeeFp+aguOmqjOWvueaOpeimgeaxgu+8jOW9kuWxnuWugeWkj+ecgeS7veeahOWwj+mVh+WPiuWFtumXqOW6l++8jOmcgOimgeWwhuW8gOW6l+OAgeWFs+W6l+OAgei1hOi0qOWPmOabtOetiee7k+aenOS4iuaKpeiHs+ebkeeuoeacjeWKoeerr+OAguebruWJjeW5s+WPsOe8uuWwkeWumuaXtuiHquWKqOS4iuaKpeiDveWKm+WPiui/kOiQpeafpeeci+WFpeWPo++8jOacrOasoeaWsOWinuavj+aXpeWumuaXtuS4iuaKpeS7u+WKoe+8jOW5tuWcqOaAu+WQjuWPsOWinuWKoOmXqOW6l+S4iuaKpeeuoeeQhumhtemdou+8jOaWueS+v+i/kOiQpeafpeeci+WQhOWwj+mVh+S4iuaKpeaDheWGteWPiuWNleW6l+S4iuaKpeiusOW9leOAggoKMuOAgea5luWNl+ecgeS7ve+8muS+neaNruOAiua5luWNl+ecgee9kee7nOmkkOmlruacjeWKoeWPiue9kee7nOmjn+WTgemUgOWUrue7j+iQpeiAhei1hOi0qOaguOmqjOaVsOaNruWvueaOpeaKgOacr+inhOiMg++8iFYxLjLvvInjgIvvvIzlubPlj7DpnIDlnKjmlrDllYbmiLflhaXpqbvlrqHmoLjml7blrp7ml7bosIPnlKjnnIHlsYDmjqXlj6Pov5vooYzotYTotKjmoLjpqozvvIzlkIzml7bmr4/mnIjlr7nlrZjph4/llYbmiLflvIDlsZXmibnph4/otYTotKjmoLjpqozjgILnm67liY3mgLvlkI7lj7DotYTotKjlrqHmoLjkuLvopoHkvp3otZbkurrlt6XlrqHmoLjvvIznvLrlsJHkuI7nnIHlsYDmjqXlj6PnmoToh6rliqjmr5Tlr7nog73lipvjgILmnKzmrKHlop7liqDmuZbljZfnnIHpl6jlupfotYTotKjoh6rliqjmoLjpqozmtYHnqIvlj4rmoLjpqozorrDlvZXmn6Xor6Llip/og73jgIIKCjPjgIHpgILnlKjojIPlm7TvvJrlroHlpI/vvJrku4XlpITnkIblvZLlsZ7lroHlpI/nnIHku73lsI/plYfkuIvnmoTpl6jlupfjgILmuZbljZfvvJrku4XlpITnkIblvZLlsZ7muZbljZfnnIHlsI/plYfkuIvnmoTpl6jlupfjgILlhbbku5bnnIHku73lj4rpnZ7lsI/plYflvZLlsZ7pl6jlupfvvIzmsr/nlKjnjrDmnInkuJrliqHmtYHnqIvjgILlroHlpI/kuI7muZbljZfliIbliKvmiafooYzlkIToh6rnmoTmlbDmja7kuIrmiqXlj4rotYTotKjmoLjpqozop4TliJnjgIIKCiMjIOS6jOOAgeS4muWKoeebruaghwoKIyMjIDIuMSDlroHlpI/nnIHku70KCjHjgIHmr4/ml6Xlh4zmmajoh6rliqjlrozmiJDlroHlpI/ojIPlm7TlhoXnmoTlrozmiJDkuIrmiqXku7vliqHjgIHlhbPlupfkuIrmiqXjgIHlj5jmm7TkuIrmiqXvvJvmlrDllYbmiLflhaXpqbvkuIrmiqXnlLHllYblrrbov5vlhaXllYblrrZBUFDjgIzmiJHnmoQtLei1hOi0qOaOiOadg+OAjemhtemdouaXtuiwg+eUqOS4iuaKpeaOpeWPo+inpuWPke+8jOaOiOadg+aIkOWKn+Wbnuiwg+inpuWPkeacjeWKoeerr+aJp+ihjOaWsOWVhuaIt+WFpempu+WujOaIkOS4iuaKpeOAguWVhuWutkFQUOOAjOaIkeeahOOAjeS4jeWxleekuuS4iuaKpei/m+W6puOAguaOiOadg+eKtuaAgeeUseaOiOadg+Wbnuiwg+WGmeWFpemXqOW6l+agh+iusO+8jOS4jeWGjeiuvue9ruaOiOadg+afpeivouWumuaXtuS7u+WKoeOAggoKMuOAgei/kOiQpeWPr+aMieWwj+mVh+afpeeci+S4iuaKpeimhueblueOh++8jOW5tuafpeeci+WNleW6l+eKtuaAgeS4jumAkOasoeS4iuaKpeiusOW9leOAggoKM+OAgeaAu+WQjuWPsOS7heaPkOS+m+S4iuaKpeaDheWGteafpeeci++8jOS4jeaPkOS+m+WNlemXqOW6l+aJi+WKqOS4iuaKpeWFpeWPo++8iOWQq+WujOaIkOS4iuaKpeOAgeWPmOabtOS4iuaKpe+8ie+8m+S4iuaKpeS7heeUseWVhuWutkFQUOi/m+WFpemhteS4iuaKpeOAgeaOiOadg+aIkOWKn+Wbnuiwg+S4juavj+aXpeWumuaXtuS7u+WKoeinpuWPkeOAggoKNOOAgeWVhuWutkFQUOWinuWKoOi1hOi0qOaOiOadg+WFpeWPo+OAggoKCgojIyMgMi4yIOa5luWNl+ecgeS7vQoKMeOAgeaWsOWFpempu+WVhuWutuWuoeaguOaPkOS6pOaXtuWunuaXtuiwg+eUqOecgeWxgOaOpeWPo++8jOavlOWvueaIkOWKn+iHquWKqOmAmui/h++8jOavlOWvueWksei0peiHquWKqOaLkue7neW5tuWGmeWFpeaLkue7neWOn+WboOOAgi0tLeaWsOWinumAu+i+kQoKMuOAgeavj+aciDHlj7cwMO+8mjAx5omn6KGM5LiA5qyh5a2Y6YeP6Zeo5bqX55qE5LiK5oql44CC5a6M5oiQ5rmW5Y2X6IyD5Zu05YaF5a2Y6YeP6Zeo5bqX55qE5paw5aKeL+abtOaWsOS4iuaKpeOAggoKM+OAgemdnua5luWNl+ecgeWSjOWugeWkj+ecgeS7veeahOWwj+mVh+mXqOW6l+ayv+eUqOeOsOacieS6uuW3peWuoeaguOa1geeoi+OAggoKIyMg5LiJ44CB6YCa55So6KeE5YiZCgojIyMgMy4xIOi1hOi0qOaWsOWinuS4juWPmOabtOagh+iusAoKfOWcuuaZr3zmoIforrDnu5Pmnpx8CnwtfC18CnzmgLvlkI7lj7AtLei1hOi0qOWuoeaguO+8j+W+heWKnuS6i+mhuei1hOi0qOWuoeaguO+8jOeCueWHu+OAkOS/neWtmOmAmui/h+OAkXzns7vnu5/moLnmja7otYTotKjljp/nirbmgIHlj4rlrqHmoLjlkI7nmoTnirbmgIHvvIzoh6rliqjliKTmlq3mmK/lkKblsZ7kuo7otYTotKjlj5jmm7R8CnzmgLvlkI7lj7AtLeS4tOacn+i1hOi0qOWuoeaguO+8j+W+heWKnuS6i+mhueS4tOacn+i1hOi0qOWuoeaguO+8jOeCueWHu+OAkOWuoeaguOmAmui/h+OAkXzop4bkuLrotYTotKjlj5jmm7R8CnzpppbmrKHotYTotKjlrqHmoLjvvIjpl6jlupfljp/mnKzmsqHmnInotYTotKjvvIzmnKzmrKHlrqHmoLjpgJrov4fvvIl86KeG5Li66LWE6LSo5paw5aKe77yM5LiN5bGe5LqO6LWE6LSo5Y+Y5pu0fAp85a6h5qC45pyq6YCa6L+H44CB5a6h5qC45ouS57ud5oiW5LuF5L+u5pS56LWE6LSo5L+h5oGv5L2G5pyq5a6h5qC46YCa6L+HfOS4jeabtOaWsOi1hOi0qOaWsOWinuaIluWPmOabtOagh+iusHwKCui1hOi0qOaWsOWinuWSjOWPmOabtOagh+iusOS+m+WugeWkj+OAgea5luWNl+ecgeWxgOaOpeWPo+S4iuaKpeS7u+WKoeS9v+eUqOOAggoKIyMjIDMuMiDotYTotKjlrZfmrrXor7TmmI4KCjHjgIHns7vnu5/nmoTotYTotKjooajpnIDopoHlop7liqDjgJDkvY/miYDjgIHnu4/okKXlnLrmiYDjgIHlj5Hor4HmnLrlhbPjgIHkuLvkvZPkuJrmgIHjgIHnu4/okKXogIXlkI3np7DjgIHms5Xlrprku6PooajkurrjgJHlha3kuKrlrZfmrrXjgILmuZbljZfnnIHku73nmoTpl6jlupfotYTotKjvvIzpnIDopoHpgJrov4fmjqXlj6PmoLjpqozvvIznhLblkI7lsIblha3kuKrlrZfmrrXlm57loavliLDotYTotKjooajlhoXvvIzmmoLlj6rlrZjlnKjmlbDmja7lupPvvIzkuI3lnKjpobXpnaLlsZXnpLrjgILlhbbku5bnnIHku73nmoTpl6jlupfotYTotKjmmoLml7bkuI3pnIDopoHpgJrov4fmjqXlj6Plm57loavov5nlha3kuKrlrZfmrrXvvJvlroHlpI/nmoTlnKjotYTotKjlj5jmm7TkuIrmiqXpnIDopoHjgJDkvY/miYDjgJHlrZfmrrXvvIzlhbbkuK3jgJDkvY/miYDjgJHlnKjllYblrrbph43mlrDmjojmnYPmiJDlip/lkI7lm57loavliLDpl6jlupfvvIjop4HnrKzljYHkuoznq6DvvInjgIIKCjLjgIHmuZbljZfnnIHku73nmoTpl6jlupfotYTotKjjgJDnu4/okKXpobnnm67jgJHlrZfmrrXml6fmlbDmja7lrZjlnKjnvLrlpLHvvJrnvLrlpLHml7bpnIDlhYjpgJrov4fmn6Xor6LmjqXlj6Plm57loavvvIzlho3ov5vooYzkuIrmiqXmj5DkuqTvvJvns7vnu5/lhoXlt7LmnInor6XmlbDmja7ml7bkuI3lm57loavjgIIKCjPjgIHlpoLmnpzmmK/lsI/ppJDppa7or4HkuabvvIzmsqHmnInkvY/miYDlkozkuLvkvZPkuJrmgIHvvIzmraTml7bkvY/miYDlj5bjgJDnu4/okKXlnLrmiYDjgJHvvIzkuLvkvZPkuJrmgIHkvKDjgIwt44CN44CCCgo044CB5pel5bi455uR552j566h55CG5py65p6E44CB5pel5bi455uR552j566h55CG5Lq65ZGY5Lik5Liq5a2X5q6155qE5pWw5o2u55u05o6l5Lyg44CMLeOAjeOAggoKNeOAgeaYr+WQpuW8gOWQr+aYjuWOqOS6rueBtu+8muWVhuWutumFjee9ruS6huiuvuWkh+aIluiAhemXqOW6l+W8gOWQr+S6huaYjuWOqOS6rueBtueahOW8gOWFs+OAggoKNuOAgemXqOW6l+eKtuaAgeWPo+W+hO+8muOAjOaaguWBnOiQpeS4muOAjeS4uumXqOW6l+S4jeWcqOiQpeS4muaXtumXtOOAgemXqOW6l+eKtuaAgeW8gOWFs+WFs+mXre+8m+OAjOmXqOW6l+W3suS4i+e6v+OAjeS4uumXqOW6l+emgeeUqOOAgeWIoOmZpOOAgeW8uuWItuWFs+W6l+OAggoKN+OAgeWugeWkj+ecgeS7ve+8muWFpempu+WuoeaguOS6uum7mOiupOS4iuS8oO+8mua4oOmVv+WonO+8m+WFpempu+WujOaIkOaXtumXtO+8muS9v+eUqOWujOaIkOS4iuaKpeaXtumXtOOAggoKIyMg5Zub44CB5oC75ZCO5Y+wIMK3IOmXqOW6l+S4iuaKpQoKIyMjIDQuMSDmqKHlnZflhaXlj6MKCuaAu+WQjuWPsC0t6Zeo5bqX566h55CGLS3pl6jlupfnrqHnkIbkuIvmlrnmlrDlop7jgJDpl6jlupfkuIrmiqXjgJHjgIIKCiMjIyA0LjIg5p+l6K+i5LiO562b6YCJCgox44CB5Zyw5Z+f562b6YCJ77ya562b6YCJ6KGM6aaW5L2N5o+Q5L6b55yB44CB5biC44CB5Yy65Y6/5LiJ5Liq5LiL5ouJ77yM5LiJ57qn6IGU5Yqo77yb55yB5Lu95b2T5YmN5LuF5pSv5oyB5a6B5aSP5Zue5peP6Ieq5rK75Yy644CB5rmW5Y2X55yB77yI55yB5Lu95Y+W5YWs5YWx6YWN572u44CQY3JlZGVudGlhbFxfcHJvdmluY2XjgJHvvInjgILpgInmi6nnnIHku73lkI7luILnuqfpgInpobnmm7TmlrDkuLror6XnnIHkuIvnmoTluILvvIzpgInmi6nluILlkI7ljLrljr/pgInpobnmm7TmlrDkuLror6XluILkuIvnmoTljLrljr/vvJvmnKrpgInmi6nluILml7bljLrljr/lsZXnpLror6XnnIHlhajpg6jljLrljr/vvJvkuInnuqflnYflj6/pgInmi6njgIzlhajpg6jjgI3jgIIKCjLjgIHlsI/plYflkI3np7DvvJrlt6bkvqfmmL7npLrjgIzlsI/plYflkI3np7DjgI3moIfnrb7vvIzlj7PkvqfmmL7npLrkuIvmi4nmoYbvvIzlkIzkuIDooYzlsZXnpLrvvJvkuIvmi4nlpI3nlKjns7vnu5/lhoXlt7LmnInnmoTlsI/plYfmj5Lku7bvvIzmlK/mjIEgSUQg57K+5YeG5pCc57Si5LiO5ZCN56ew5qih57OK5pCc57Si77yb5YCZ6YCJ6IyD5Zu06ZqP5Zyw5Z+f562b6YCJ5Y+Y5YyW77yM5LuF5bGV56S65omA6YCJ5Zyw5Yy65LiL55qE5bCP6ZWH77yM56aB55SoL+WBnOi/kOmZpOWkluOAggoKM+OAgeeCueWHu+OAkOafpeivouOAkeWQjuWIl+ihqOS4jue7n+iuoeWQjOatpeWIt+aWsO+8m+eCueWHu+OAkOmHjee9ruOAke+8jOWcsOWMuuaBouWkjeS4uuWFqOmDqO+8jOWwj+mVh+WQjeensOi+k+WFpeahhuWGheWuuea4hemZpOOAggoKCgojIyMgNC4zIOWwj+mVh+WIl+ihqOWtl+autQoK5a2X5q615L6d5qyh5Li677yaSUTjgIHlsI/plYflkI3np7DjgIHmiYDlsZ7nnIHluILljLrjgIHpl6jlupfmgLvmlbDjgIHlt7LkuIrmiqXpl6jlupfmlbDjgIHkuIrmiqXnjofjgIHmk43kvZzvvJvmjInlsI/plYdJROWAkuW6j+aOkuWIl+OAggoKIyMjIDQuNCDooajlpLTlj6PlvoTor7TmmI4KCumXqOW6l+aAu+aVsOOAgeW3suS4iuaKpemXqOW6l+aVsOOAgeS4iuaKpeeOh+S4ieWIl++8jOagh+mimOWQjeensOWQjuWQhOaYvuekuuS4gOS4quWwj+mXruWPt+Wbvuagh++8mwoKfOWtl+autXzor7TmmI58CnwtfC18Cnzpl6jlupfmgLvmlbB85pyq5Yig6Zmk55qE5b2T5YmN5bCP6ZWH55qE5YWo6YOo6Zeo5bqXfAp85bey5LiK5oql6Zeo5bqX5pWwfOa5luWNl++8muiQpeS4muS4reeahOmXqOW6l++8jOmAmui/h+aWsOWinu+8j+abtOaWsOaOpeWPo+aOqOmAgeaIkOWKn+eahO+8m+WugeWkj++8muiQpeS4muS4reeahOmXqOW6l++8jOmAmui/h+WujOaIkOS4iuaKpeaOpeWPo+aOqOmAgeaIkOWKn+eahO+8m+emgeeUqO+8j+WIoOmZpO+8j+W8uuWItuWFs+W6l+eahOmXqOW6l+Wdh+S4jee7n+iuoXwKfOS4iuaKpeeOh3zlt7LkuIrmiqXpl6jlupfmlbAgw7cg6Zeo5bqX5oC75pWwIMOXIDEwMCXvvIzku6Xov5vluqbmnaEgKyDnmb7liIbmr5TlsZXnpLp8CgojIyMgNC41IOaTjeS9nCDCtyDmn6XnnIvor6bmg4UKCjHjgIHngrnlh7vjgJDmn6XnnIvor6bmg4XjgJHlnKjpobXpnaLlj7PkvqfmiZPlvIDvvIzkuI3ot7PovazmlrDnlYzpnaLvvJvmoIfpopjkuLoge+Wwj+mVh+WQjeensH0gwrcg6Zeo5bqX5YiX6KGo77yb54K55Ye76YGu572p5oiW5Y+z5LiK6KeSIOKclSDlhbPpl63jgIIKCjLjgIHpl6jlupfliJfooajlrZfmrrXvvJrpl6jlupdJROOAgemXqOW6l+WQjeensOOAgeaJgOWxnuWwj+mVh+OAgeW9k+WJjemXqOW6l+eKtuaAgeOAgeS4iuaKpeeKtuaAgeOAgeaTjeS9nOOAggoKM+OAgeW9k+WJjemXqOW6l+eKtuaAgeWPluWAvO+8mui/kOiQpeS4re+8j+W8uuWItuWFs+W6l++8j+WIoOmZpO+8j+emgeeUqO+8m+WQjOaXtuWRveS4reWkmuS4quagh+iusOaXtuaMie+8muW8uuWItuWFs+W6l++8nuWIoOmZpO+8nuemgeeUqCDlsZXnpLrjgIIKCjTjgIHkuIrmiqXnirbmgIHvvJrorrDlvZXpl6jlupfmnIDlkI7kuIDmrKHkuIrmiqXnu5PmnpzvvIzmlbDmja7lj6PlvoTkuI7nu5/orqHpgLvovpHkuI3lj5jvvIzlsZXnpLrmlofmoYjmjInnnIHku73ljLrliIbvvJoK77yIMe+8ieWugeWkj++8muW+heS4iuaKpe+8j+W+heaOiOadg++8j+W3suS4iuaKpe+8j+W+heWPmOabtO+8j+W3suWFs+W6l+OAguW+heS4iuaKpe+8neacquS4iuaKpeaIluWFpempu+S4iuaKpeWksei0pe+8iOWksei0peS4jeiusOW9leeKtuaAge+8ie+8m+W+heaOiOadg++8neWFpempu+S4iuaKpeaIkOWKn+OAgeWVhuWutuWwmuacquWujOaIkOaOiOadg++8m+W3suS4iuaKpe+8neWujOaIkOS4iuaKpeaIkOWKn++8m+W+heWPmOabtO+8nei1hOi0qOWPmOabtOW3suS4iuaKpeOAgeW+heWVhuWutumHjeaWsOaOiOadg+S4juS9j+aJgOWbnuWhq++8m+W3suWFs+W6l++8neWFs+W6l+W3suS4iuaKpeOAggrvvIgy77yJ5rmW5Y2X5Y+K5YW25LuW55yB5Lu977ya5pyq5LiK5oql77yP5bey5LiK5oql44CCCuWugeWkj+mXqOW6l+iwg+eUqOOAkOaWsOWVhuaIt+WFpempu+S4iuaKpeOAkeaOpeWPo+Wksei0peaXtuS4jeiusOW9leWksei0peeKtuaAge+8jOS4jeWxleekuuOAjOS4iuaKpeWksei0peOAje+8jOWboOivgeS5puWOn+WboOWvvOiHtOeahOWksei0peWOn+WboOS7heWcqOWVhuWutkFQUOWxleekuuOAggoKNeOAgeS4iuaKpea1geeoi+eKtuaAge+8iOS7heWGhemDqOWIpOaWre+8jOS4jeWcqOmXqOW6l+WIl+ihqOWxleekuu+8ieWPluWAvO+8muacquS4iuaKpe+8j+acquaOiOadg++8j+W+heWujOaIkOS4iuaKpe+8j+W3suS4iuaKpe+8jOS9nOS4uuWVhuWutkFQUOS4iuaKpea1geeoi+S4jiA3LjIg5a6a5pe25Lu75Yqh5a6M5oiQ5LiK5oql55qE5Yik5pat5L6d5o2u77yaCgrvvIgx77yJ5pyq5LiK5oql77ya6K+l6Zeo5bqX5pyq5oiQ5Yqf5a6M5oiQ44CQ5paw5ZWG5oi35YWl6am75LiK5oql44CR77ybCgrvvIgy77yJ5pyq5o6I5p2D77ya6Zeo5bqX5LiK5oql5oiQ5Yqf5LmL5ZCO77yM5ZWG5a625pyq6L+b6KGM55S15a2Q6JCl5Lia5omn54Wn55qE5o6I5p2D77ybCgrvvIgz77yJ5b6F5a6M5oiQ5LiK5oql77ya44CQ5ZWG5a625o6I5p2D44CR5oiQ5Yqf77yM44CQ5paw5ZWG5oi35YWl6am75a6M5oiQ5LiK5oql44CR5pyq5oiQ5Yqf77yI5ZCr5pyq5omn6KGM44CB5omn6KGM5aSx6LSl77yJ77ybCgrvvIg077yJ5bey5LiK5oql77ya44CQ5paw5ZWG5oi35YWl6am75a6M5oiQ5LiK5oql44CR5bey5oiQ5Yqf77yM6K+l6Zeo5bqX5LiK5oql5rWB56iL57uT5p2f44CCCgoKCiMjIyA0LjYg6Zeo5bqX5YiX6KGo5pON5L2cIMK3IOS4iuaKpeiusOW9lQoKMeOAgeaTjeS9nOaWh+ahiOS4uuOAkOS4iuaKpeiusOW9leOAke+8jOeCueWHu+W8ueeql+Wxleekuu+8m+S7heWugeWkj+mXqOW6l+aPkOS+m++8jOa5luWNl+WPiuWFtuS7luecgeS7vemXqOW6l+S4jeWxleekuuivpeWFpeWPo++8iOaTjeS9nOWIl+aYvuekuiAt77yJ44CCCgoy44CB5by556qX5qCH6aKY5Li677ya5LiK5oql6K6w5b2V77yI6Zeo5bqX5ZCN56ew77yJ44CCCgoz44CB5YaF5a655Lul5pe26Ze06L205bGV56S677ya5Lu75Yqh5ZCN56ew77yI5paw5ZWG5oi35YWl6am75LiK5oql77yP5paw5ZWG5oi35YWl6am75a6M5oiQ5LiK5oql77yP5Y+Y5pu05LiK5oql77yP5YWz5bqX5LiK5oqlIC/vvInjgIHmiafooYzml7bpl7TvvIjlubTmnIjml6Ur5pe25YiG56eS77yJ44CB5omn6KGM54q25oCB77yI5oiQ5Yqf77yP5aSx6LSl77yP5pyq5omn6KGM77yJ44CB5aSx6LSl5Y6f5Zug77yI5peg5Y6f5Zug5pi+56S6IOKAlO+8ieOAggoKNOOAgeWIl+ihqOaMieW8gOWni+S4iuaKpeaXtumXtOWAkuW6j+Wxleekuu+8jOS4jeWIhumhteOAgeS4jeaKmOWPoO+8m+S7heaPkOS+m+OAkOWFs+mXreOAkemAgOWHuu+8jOS4jeaPkOS+m+e8lui+keaIlumHjeaWsOS4iuaKpeOAggoKCgojIyMgNC43IOWugeWkj+mXqOW6l+WNleW6l+S4iuaKpQoKMeOAgeS4iuaKpeS7heeUseS7peS4i+mTvui3r+inpuWPke+8jOS4jiA0LjjjgIE3LjIg5LiA6Ie077yaCu+8iDHvvInllYblrrbov5vlhaXjgIzmiJHnmoQtLei1hOi0qOaOiOadg+OAjeaXtuiwg+eUqOOAkOaWsOWVhuaIt+WFpempu+S4iuaKpeOAke+8mwrvvIgy77yJ5ZWG5a625o6I5p2D5oiQ5Yqf5Zue6LCD6Kem5Y+R44CQ5paw5ZWG5oi35YWl6am75a6M5oiQ5LiK5oql44CR77ybCu+8iDPvvInmnKrmiafooYzmiJbmiafooYzlpLHotKXnmoTlrozmiJDkuIrmiqXvvIznlLHmr4/ml6UgMDDvvJowMeOAjOWumuaXtuS7u+WKoeWujOaIkOS4iuaKpeOAjeWFnOW6leOAggoKMuOAgeS4iuaKpee7k+aenOS7jeaMiSA0LjYg55Sf5oiQ6K6w5b2V5bm25Zyo44CQ5LiK5oql6K6w5b2V44CR5Lit5bGV56S677yb5a6B5aSP6Zeo5bqX5YWl6am75LiK5oql5aSx6LSl5LiN6K6w5b2V5aSx6LSl54q25oCB77yM5oC75ZCO5Y+w5LiN5bGV56S644CM5LiK5oql5aSx6LSl44CN77yI6KeBIDQuOCDnrKwgMiDmnaHvvInjgIIKCiMjIyA0Ljgg5a6B5aSP5LiK5oql5rWB56iL5LiO54q25oCB5rWB6L2sCgrlroHlpI/pl6jlupfnmoTlrozmlbTkuIrmiqXmtYHnqIvkuLrvvJrov5vlhaXjgIzmiJHnmoQtLei1hOi0qOaOiOadg+OAjeiwg+eUqOaWsOWVhuaIt+WFpempu+S4iuaKpSDihpIg5ZWG5a626LWE6LSo5o6I5p2DIOKGkiDmlrDllYbmiLflhaXpqbvlrozmiJDkuIrmiqUg4oaSIOW3suS4iuaKpe+8jOa1geeoi+e7k+adn+WQjuS4jeWGjemHjeWkjeaJp+ihjOOAguWVhuWutkFQUOOAjOaIkeeahOOAjeS4jeWxleekuuS4iuaKpei/m+W6pu+8jOS7heS/neeVmeOAkOi1hOi0qOaOiOadg+OAkeWFpeWPo++8m+i/m+WFpeaOiOadg+mhteWQjueahOS4iuaKpeaIkOWKn+OAgeWksei0peWPiumHjeivleaMiTUuMuWxleekuuOAggoKfOmYtuautXzop6blj5Hmlrl86Kem5Y+R5pe25py6fOaIkOWKn+WQjueKtuaAgXwKfC18LXwtfC18CnzmlrDllYbmiLflhaXpqbvkuIrmiqV85ZWG5a62QVBQ77yP5pyN5Yqh56uvfOWVhuWutui/m+WFpeOAjOaIkeeahC0t6LWE6LSo5o6I5p2D44CN6aG16Z2i5pe26LCD55So44CQ5paw5ZWG5oi35YWl6am75LiK5oql5o6l5Y+j44CR77yb5aSx6LSl5ZCO54K55Ye744CQ6YeN5paw5LiK5oql44CR5YaN5qyh6LCD55SofOW+heWujOaIkOS4iuaKpXwKfOeUteWtkOiQpeS4muaJp+eFp+aOiOadg3zllYblrrZ85LiK5oql5oiQ5Yqf5ZCO77yM5oyJ546w5pyJ6aG16Z2i5L+d5a2Y5LqM57u056CB5bm255So5b6u5L+h6K+G5Yir5a6M5oiQ5o6I5p2DfOS4jeWPmO+8iOaOiOadg+eKtuaAgee9ruOAjOW3suaOiOadg+OAje+8iXwKfOaWsOWVhuaIt+WFpempu+WujOaIkOS4iuaKpXzmnI3liqHnq6985o6I5p2D5oiQ5Yqf5Zue6LCD6Kem5Y+R77yb5pyq5omn6KGM5oiW5omn6KGM5aSx6LSl55qE77yM55Sx5q+P5pelIDAw77yaMDHjgIzlrprml7bku7vliqHlrozmiJDkuIrmiqXjgI3lhZzlupV85bey5LiK5oqlfAoKMeOAgeeKtuaAgeWPquiDveWNleWQkeaOqOi/m++8muacquS4iuaKpSAg4oaSIOWVhuWutuacquaOiOadgyDihpIg5b6F5a6M5oiQ5LiK5oqlIOKGkiDlt7LkuIrmiqXvvJvkuI3lm57pgIDvvIzlt7LmiJDlip/nmoTnjq/oioLkuI3ph43lpI3miafooYzjgIIKCjLjgIHku7vkuIDnjq/oioLlpLHotKXvvJrkuI3ov5vlhaXkuIvkuIDnjq/oioLjgILlroHlpI/osIPnlKjjgJDmlrDllYbmiLflhaXpqbvkuIrmiqXjgJHmjqXlj6PlpLHotKXlvZPliY3kuI3orrDlvZXlpLHotKXnirbmgIHvvIzpl6jlupfkuIrmiqXmtYHnqIvnirbmgIHkv53mjIHjgIzmnKrkuIrmiqXjgI3vvJvlm6Dor4Hku7bpl67popjlr7zoh7TlpLHotKXml7bvvIzlpLHotKXljp/lm6Dku4XlnKjllYblrrZBUFDjgIzotYTotKjmjojmnYPjgI3pobXlsZXnpLrkvpvllYblrrbmn6XnnIvvvIzmgLvlkI7lj7DkuI3lsZXnpLrjgIzkuIrmiqXlpLHotKXjgI3nirbmgIHjgILlhaXpqbvkuIrmiqXlpLHotKXnlLHllYblrrbngrnlh7vjgJDph43mlrDkuIrmiqXjgJHph43mlrDop6blj5HvvJvlrozmiJDkuIrmiqXlpLHotKXnlLHkuIvkuIDova7jgIzlrprml7bku7vliqHlrozmiJDkuIrmiqXjgI3ph43mlrDliKTmlq3vvIzmnKzova7kuI3ph43or5XjgIIKCjPjgIHlhaXpqbvkuIrmiqXkuI7lrozmiJDkuIrmiqXlhbHnlKjlkIzkuIDlpZfkuIrmiqXorrDlvZXkuI7nirbmgIHlj6PlvoTvvIjop4EgNC4277yJ77yM5LiN5YGa5Yy65YiG5bGV56S644CCCgo044CB6LWE6LSo5Y+Y5pu055SxIDcuM+OAjOi1hOi0qOWPmOabtOS4iuaKpeS7u+WKoeOAjeWumuaXtuaJp+ihjO+8jOaAu+WQjuWPsOS4jeaPkOS+m+aJi+WKqOWPmOabtOWFpeWPo++8iOingSA0LjnvvInvvJvlj5jmm7TkuIrmiqXmiJDlip/lkI7op6blj5HotYTotKjph43mlrDmjojmnYPjgILllYblrrbmr4/mrKHmjojmnYPmiJDlip/pg73kvJror7vlj5bnlLXlrZDokKXkuJrmiafnhafkvY/miYDlubblm57loavpl6jlupfkuI7otYTotKjvvIjop4HnrKzljYHkuoznq6DvvInvvIzkuI7mmK/lkKblj5HnlJ/lj5jmm7Tml6DlhbPjgIIKCiMjIyA0Ljkg5a6B5aSP6Zeo5bqX6LWE6LSo5Y+Y5pu05LiK5oqlCgox44CB6LWE6LSo5Y+Y5pu05LiK5oql57uf5LiA55SxIDcuM+OAjOi1hOi0qOWPmOabtOS4iuaKpeS7u+WKoeOAjeWumuaXtuaJp+ihjO+8muespuWQiOadoeS7tu+8iOWwj+mVh+ato+W4uOi/kOiQpeOAgeaWsOi1hOi0qOWuoeaguOmAmui/h+S4lOacqui/h+acn+OAgemXqOW6l+i/kOiQpeS4reOAgeacquWIoOmZpO+8j+W8uuWItuWFs+W6l++8j+emgeeUqOOAgeaXoOacquWujOaIkOeahOWPmOabtO+8ieeahOmXqOW6l+eUseS7u+WKoeiHquWKqOS4iuaKpe+8jOaIkOWKn+WQjuaOqOmAgeOAjOi1hOi0qOaOiOadg+mAmuefpeOAje+8m+WVhuWutumHjeaWsOaOiOadg+aIkOWKn+WQju+8jOeUseacjeWKoeerr+ivu+WPlueUteWtkOiQpeS4muaJp+eFp+S9j+aJgOWbnuWhq+i1hOi0qOihqOS4jumXqOW6l++8iOingeesrOWNgeS6jOeroO+8ieOAggoKIyMg5LqU44CB5ZWG5a62QVBQIMK3IOi1hOi0qOaOiOadg+OAkOS7heWugeWkj+OAkQoKIyMjIDUuMSDkuKrkurrkuK3lv4PlhaXlj6MKCnzpobl86KeE5YiZfAp8LXwtfAp85pi+56S66IyD5Zu0fOS7hemXqOW6l+aJgOWxnuWwj+mVh+W9kuWxnuWugeWkj+ecgeS7veaXtu+8jOS4quS6uuS4reW/g+aYvuekuuOAkOi1hOi0qOaOiOadg+OAkeagj+ebru+8m+WFtuS7luecgeS7veS4jeaYvuekuuivpeagj+ebru+8jOS4quS6uuS4reW/g+WFtuS9meWGheWuueS4jeWPmHwKfOeKtuaAgeWumuS5iXzmjojmnYPnirbmgIHku4XkuKTnp43vvJrlt7LmjojmnYPjgIHmnKrmjojmnYPvvIzkuozogIXkupLmlqXvvJvjgILov5vlhaXpobXkuIrmiqXlpLHotKXmj5DnpLrlj4rjgJDph43mlrDkuIrmiqXjgJHmjInpkq7mjIk1LjLlsZXnpLrvvIzkuI3lsZ7kuo7mjojmnYPnirbmgIF8CnznirbmgIHojrflj5Z86L+b5YWl5Liq5Lq65Lit5b+D5pe26K+75Y+W6Zeo5bqX5o6I5p2D5qCH6K6w77yI55Sx5o6I5p2D5oiQ5Yqf77yP5aSx6LSl5Zue6LCD5YaZ5YWl77yJ5bGV56S654q25oCB77yb5LiN6LCD55So5o6I5p2D5p+l6K+i5o6l5Y+j44CB5LiN6L2u6K+i44CB5LiN6K6+5o6I5p2D5p+l6K+i5a6a5pe25Lu75YqhfAp85bey5o6I5p2DfOagj+ebruWPs+S+p+aYvuekuuOAjOW3suaOiOadg+OAjXwKfOacquaOiOadg3zmoI/nm67lj7PkvqfmmL7npLrnuqLoibLmj5DnpLrjgIzmnKrlkIjop4TlkIjms5XvvIzor7fliqHlv4XlrozmiJDmjojmnYPjgI18CnzmjqXlj6PlvILluLh85o6I5p2D5qCH6K6w57y65aSx5oiW5byC5bi45pe25oyJ44CM5pyq5o6I5p2D44CN5aSE55CG77yM5LiN5bGV56S66ZSZ6K+v5o+Q56S644CB5LiN5o+Q5L6b6YeN6K+V5YWl5Y+j77yb5ZWG5oi35LuN5Y+v5q2j5bi46L+b5YWl5o6I5p2D6aG15a6M5oiQ5o6I5p2DfAp854K55Ye7fOS7u+S9leaDheWGteS4i+eCueWHu+aVtOihjOWdh+i/m+WFpei1hOi0qOaOiOadg+mhtemdou+8jOi/lOWbnuWQjuWbnuWIsOS4quS6uuS4reW/g3wKCiMjIyA1LjIg6LWE6LSo5o6I5p2D6aG177yI5LqM57u056CB5o6I5p2D77yJCgox44CB6aG16Z2i55Sx6aG26YOo5qCH6aKY44CQ6LWE6LSo5o6I5p2D44CR5LiO6L+U5Zue44CB54q25oCB5o+Q56S644CB5LiK5oql57uT5p6c5Yy65Z+f44CB5o6I5p2D5LqM57u056CB44CB6K+05piO5LiO5pON5L2c5oyH5byV44CB5bqV6YOo5oyJ6ZKu57uE5oiQ77yb5LiN5YaN5o+Q5L6b6Lez6L2s5bCP56iL5bqP55qE5o6I5p2D5YWl5Y+j44CCCgoy44CB6L+b5YWl6aG16Z2i5Y2z6LCD55So44CQ5paw5ZWG5oi35YWl6am75LiK5oql5o6l5Y+j44CR44CC5LiK5oql5oiQ5Yqf5ZCO5oyJ5o6I5p2D54q25oCB5bGV56S6546w5pyJ6aG16Z2i77ya5pyq5o6I5p2D5bGV56S65LqM57u056CB44CB6K+05piO44CB5pON5L2c5oyH5byV5Y+K44CQ5L+d5a2Y5LqM57u056CB5Yiw55u45YaM44CR44CQ5oiR5bey5o6I5p2D77yM5Yi35paw54q25oCB44CR77yb5bey5o6I5p2D5bGV56S65o6I5p2D5a6M5oiQ6K+05piO5Y+K44CQ6L+U5Zue44CR44CCCgoz44CB5LiK5oql5aSx6LSl5pe26ZqQ6JeP5o6I5p2D5LqM57u056CB44CB6K+05piO44CB5pON5L2c5oyH5byV5Y+K5Y6f5bqV6YOo5oyJ6ZKu77yM6aG16Z2i5bGV56S644CM5LiK5oql5aSx6LSlLOmHjeaWsOS4iuaKpeOAjeWPiuWksei0peWOn+WboO+8iOWboOivgeS7tumXrumimOWvvOiHtOeahOWksei0peWOn+WboO+8jOWmguiuuOWPr+ivgee8luWPt+mHjeWkjeOAgee7j+iQpeiAheivgeS7tuWPt+eggeagoemqjOS4jemAmui/h+etie+8ie+8jOS4i+aWueWxleekuuOAkOmHjeaWsOS4iuaKpeOAkeaMiemSru+8m+eCueWHu+WQjumHjeaWsOiwg+eUqOOAkOaWsOWVhuaIt+WFpempu+S4iuaKpeaOpeWPo+OAke+8jOaIkOWKn+aBouWkjeacrOadoeesrDLmrL7nmoTnjrDmnInpobXpnaLvvIzlpLHotKXku43lsZXnpLrmnKzmrL7lhoXlrrnjgILor6Xmj5DnpLrkuI3mlLnlj5jpl6jlupfmjojmnYPnirbmgIHjgIIKCjTjgIHnirbmgIHmj5DnpLrvvJrmnKrmjojmnYPmmL7npLrnuqLoibLmj5DnpLrjgIzlvZPliY3pl6jlupflsJrmnKrlrozmiJDnlLXlrZDokKXkuJrmiafnhafmjojmnYPjgI3vvJvlt7LmjojmnYPmmL7npLrnu7/oibLmj5DnpLrjgIzlvZPliY3pl6jlupflt7LlrozmiJDnlLXlrZDokKXkuJrmiafnhafmjojmnYPjgI3jgIIKCjXjgIHor7TmmI7mlofmoYjvvJrkuLrkv53pmpzllYbmiLflkIjop4TlkIjms5Xnu4/okKXvvIzllYbmiLfpnIDlrozmiJDnlLXlrZDokKXkuJrmiafnhafmjojmnYPjgILlrozmiJDmjojmnYPlkI7vvIzpl6jlupfkv6Hmga/mlrnlj6/kuIrmiqXoh7PluILlnLrnm5HnrqHmnI3liqHnq6/jgIIKCjbjgIHmjojmnYPkuoznu7TnoIHvvJrkuIrmiqXmiJDlip/kuJTpl6jlupfmnKrmjojmnYPml7blsZXnpLrlvZPliY3pl6jlupfnmoTnlLXlrZDokKXkuJrmiafnhafmjojmnYPkuoznu7TnoIHvvIzkuoznu7TnoIHkuIrmlrnmoIfms6jpl6jlupflkI3np7DvvJvkuoznu7TnoIHkuLrpobXpnaLlhoXlm77niYfvvIzkuI3kvp3otZblpJbpg6jpk77mjqXvvIzpobXpnaLkuI3lsZXnpLrmnInmlYjmnJ/nm7jlhbPmj5DnpLrjgIIKCjfjgIHkv53lrZjkuoznu7TnoIHvvJrngrnlh7vjgJDkv53lrZjkuoznu7TnoIHliLDnm7jlhozjgJHlsIbkuoznu7TnoIHlm77niYfkv53lrZjoh7PmiYvmnLrnm7jlhozvvIzkv53lrZjmiJDlip/mj5DnpLrjgIzkuoznu7TnoIHlt7Lkv53lrZjliLDnm7jlhozvvIzor7fmiZPlvIDlvq7kv6HjgIzmiavkuIDmiavjgI3vvIzku47nm7jlhozpgInmi6nor6Xkuoznu7TnoIHjgI3vvJvml6Dnm7jlhozmnYPpmZDml7bmj5DnpLrliY3lvoDns7vnu5/orr7nva7lvIDlkK/lkI7ph43or5XjgIIKCjjjgIHmk43kvZzmjIflvJXvvJoKCnzmraXpqqR85YaF5a65fAp8LXwtfAp856ys5LiA5q2lfOeCueWHu+OAkOS/neWtmOS6jOe7tOeggeWIsOebuOWGjOOAke+8jOWwhuaOiOadg+S6jOe7tOeggeS/neWtmOWIsOaJi+acuuebuOWGjHwKfOesrOS6jOatpXzmiZPlvIDlvq7kv6HjgIzmiavkuIDmiavjgI3vvIzngrnlj7PkuIrop5Lnm7jlhozvvIzpgInmi6nliJrkv53lrZjnmoTkuoznu7TnoIF8CnznrKzkuInmraV85Zyo5b6u5L+h5YaF5oyJ6aG16Z2i5o+Q56S65a6M5oiQ55S15a2Q6JCl5Lia5omn54Wn5o6I5p2DfAp856ys5Zub5q2lfOaOiOadg+WujOaIkOWQjui/lOWbnuWVhuWutkFQUO+8jOmhtemdoueKtuaAgeWIt+aWsOS4uuOAjOW3suaOiOadg+OAje+8m+acquWPiuaXtuWIt+aWsOWPr+eCueWHu+OAkOaIkeW3suaOiOadg++8jOWIt+aWsOeKtuaAgeOAkXwKCjnjgIHmjojmnYPlrozmiJDkuI7liLfmlrDvvJrlrozmiJDmjojmnYPov5Tlm57llYblrrZBUFDlkI7vvIzor7vlj5bpl6jlupfmjojmnYPmoIforrDvvIzpobXpnaLnirbmgIHliLfmlrDkuLrjgIzlt7LmjojmnYPjgI3vvIzkuoznu7TnoIHkuI7mk43kvZzmjIflvJXpmpDol4/vvIzmlLnkuLrlsZXnpLrjgIznlLXlrZDokKXkuJrmiafnhafmjojmnYPlt7LlrozmiJDjgI3or7TmmI7vvIzlupXpg6jmjInpkq7lj5jkuLrjgJDov5Tlm57jgJHvvJvliLfmlrDov4fnqIvkuI3lh7rnjrDjgIzliqDovb3kuK3jgI3nrYnkuK3pl7TmgIHmlofmoYjjgIIKCjEw44CB5bey5o6I5p2D6Zeo5bqX6L+b5YWl6K+l6aG16Z2i77ya5LuN5YWI5omn6KGM6L+b5YWl6aG15LiK5oql77yb5LiK5oql5oiQ5Yqf5ZCO5bGV56S65bey5o6I5p2D5o+Q56S65LiO44CM55S15a2Q6JCl5Lia5omn54Wn5o6I5p2D5bey5a6M5oiQ44CN6K+05piO77yI5ZCr44CM5aaC57uP6JCl6ICF5oiW6JCl5Lia5omn54Wn5L+h5oGv5Y+Y5pu077yM6K+36IGU57O75bmz5Y+w6YeN5paw5Y+R6LW35o6I5p2D44CN77yJ77yM5LiN5bGV56S65LqM57u056CB5LiO5pON5L2c5oyH5byV77yb5LiK5oql5aSx6LSl5oyJ5pys5p2h56ysM+asvuWxleekuuOAggoKMTHjgIHmjojmnYPmiJDlip/lm57osIPvvJrllYblrrblnKjlvq7kv6HlhoXlrozmiJDmjojmnYPlkI7vvIzmnI3liqHnq6/mjqXmlLbmjojmnYPmiJDlip/lm57osIPvvIzlsIbpl6jlupfmjojmnYPnirbmgIHmoIforrDnva7kuLrjgIzlt7LmjojmnYPjgI3vvIzlm57loavnlLXlrZDokKXkuJrmiafnhadcW+S9j+aJgF3vvIzlubbmjIkgNC44IOiwg+eUqOOAkOaWsOWVhuaIt+WFpempu+WujOaIkOS4iuaKpeaOpeWPo+OAke+8m+S4iuaKpei/h+eoi+S4jeWcqOWVhuWutkFQUOWxleekuu+8jOaOiOadg+mhteS4jeWHuueOsOS4iuaKpei/m+W6puOAgeS4iuaKpee7k+aenOetieaWh+ahiOOAggoKMTLjgIHotYTotKjlj5jmm7TlkI7ph43mlrDmjojmnYPvvJrotYTotKjlj5jmm7TkuIrmiqXmiJDlip/lkI7vvIzpl6jlupfmjojmnYPnirbmgIHmoIforrDnva7kuLrjgIzmnKrmjojmnYPjgI3vvIzlubblkJHllYblrrbmjqjpgIHjgIzotYTotKjmjojmnYPpgJrnn6XjgI3lvLnnqpfvvIjop4HnrKzljYHkuIDnq6DvvInvvJvllYblrrbph43mlrDov5vlhaXmnKzpobXvvIzkuIrmiqXmiJDlip/lkI7mjInnjrDmnInpobXpnaLkv53lrZjkuoznu7TnoIHlrozmiJDmjojmnYPjgILmjojmnYPmiJDlip/lm57osIPlkI7nlLHmnI3liqHnq6/or7vlj5bnlLXlrZDokKXkuJrmiafnhadcW+S9j+aJgF3vvIzlm57loavotYTotKjooajkuI7pl6jlupfkvY/miYDvvIjop4HnrKzljYHkuoznq6DvvInvvJvpppbmrKHmjojmnYPlkIzmoLfmiafooYzor6Xlm57loavvvIzkuI3ljLrliIbmmK/lkKblj5HnlJ/lj5jmm7TjgIIKCiMjIyA1LjMg5o6I5p2D54q25oCB77yI5Lik5oCB77yJCgox44CB5o6I5p2D54q25oCB5YWx5Lik56eN77yM5LqS5pal5bGV56S677ya5bey5o6I5p2D44CB5pyq5o6I5p2D44CCCgp854q25oCBfOinpuWPkeadoeS7tnzkuKrkurrkuK3lv4PlsZXnpLp85o6I5p2D6aG16aG26YOo5o+Q56S6fAp8LXwtfC18LXwKfOW3suaOiOadg3zor7vlj5bpl6jlupfmjojmnYPmoIforrDkuLrlt7LmjojmnYN85bey5o6I5p2DfOW9k+WJjemXqOW6l+W3suWujOaIkOeUteWtkOiQpeS4muaJp+eFp+aOiOadg3wKfOacquaOiOadg3zor7vlj5bpl6jlupfmjojmnYPmoIforrDkuLrmnKrmjojmnYPvvJvmiJbmoIforrDnvLrlpLHjgIHor7vlj5blvILluLh85pyq5ZCI6KeE5ZCI5rOV77yM6K+35Yqh5b+F5a6M5oiQ5o6I5p2DfOW9k+WJjemXqOW6l+WwmuacquWujOaIkOeUteWtkOiQpeS4muaJp+eFp+aOiOadg3wKCgoKM+OAgeWIt+aWsOaXtuacuu+8mui/m+WFpeS4quS6uuS4reW/g++8iOivu+WPluaOiOadg+agh+iusO+8ieOAgei/m+WFpeaOiOadg+mhte+8iOWQjOaXtuaMiTUuMuiwg+eUqOS4iuaKpeaOpeWPo++8ieOAgeWujOaIkOaOiOadg+i/lOWbnkFQUOOAgeeCueWHu+OAkOaIkeW3suaOiOadg++8jOWIt+aWsOeKtuaAgeOAkeaXtuWIt+aWsO+8m+WIt+aWsOe7k+aenOWPquacieW3suaOiOadg+S4juacquaOiOadg+S4pOenje+8jOS4jeWPkei1t+i9ruivouOAggoKNOOAgeaMiemSruWPr+eUqOaAp++8muS4iuaKpeaIkOWKn+S4lOacquaOiOadg+aXtu+8jOW6lemDqOOAkOS/neWtmOS6jOe7tOeggeWIsOebuOWGjOOAkeOAkOaIkeW3suaOiOadg++8jOWIt+aWsOeKtuaAgeOAkeWni+e7iOWPr+eCueWHu++8jOS4jee9rueBsOOAgeS4jeemgeeUqO+8m+S4iuaKpeaIkOWKn+S4lOW3suaOiOadg+aXtuS7heWxleekuuOAkOi/lOWbnuOAke+8m+S4iuaKpeWksei0peaXtuS7heWxleekuuOAkOmHjeaWsOS4iuaKpeOAkeOAggoKNeOAgeaOiOadg+aWueW8j+e7n+S4gOS4uuOAjOS/neWtmOS6jOe7tOeggeKGkuW+ruS/oeaJq+eggeKGkuWujOaIkOaOiOadg+OAje+8jOS4jeWGjei3s+i9rOWwj+eoi+W6j+OAggoKIyMg5YWt44CB5rmW5Y2X55yB5Lu96Zeo5bqX6LWE6LSo5aSE55CGCgojIyMgNi4xIOWwj+mVh+err+WuoeaguOWunuaXtuaguOmqjAoK5Zyo5bCP6ZWH56uv5a6h5qC45rmW5Y2X55yB5YaF55qE6Zeo5bqX6LWE6LSo5pe277yM5qC55o2u5YWs5YWx6YWN572u6I635Y+W5Yiw6YWN572u55qE55yB5Lu977yM54S25ZCO6YCa6L+H44CQ6aOf5ZOB57uP6JCl6K645Y+v5L+h5oGv6aqM6K+B5o6l5Y+j44CR5p+l6K+i6Zeo5bqX6LWE6LSo5bm26L+b6KGM5q+U5a+577yaCgox44CB6LWE6LSo5q+U5a+55oiQ5Yqf55qE6Zeo5bqX77yM56iL5bqP6Ieq5Yqo5a6h5qC46YCa6L+H44CCCgoy44CB5q+U5a+55aSx6LSl55qE77yM6L+b5YWl5Yiw5b6F5bmz5Y+w5a6h5qC444CCCgoz44CB5Zyo546w5pyJ5YWs5YWx6YWN572u44CQY3JlZGVudGlhbFxfcHJvdmluY2XjgJHph4zpnaLlop7liqDmuZbljZfnnIHku73vvIzlj6rmnInor6XphY3nva7nmoTnnIHku73miY3pnIDopoHpgJrov4fmjqXlj6Pmr5Tlr7nvvIznhLblkI7nqIvluo/oh6rliqjlrqHmoLjjgIIKCjTjgIHns7vnu5/nmoTotYTotKjooajpnIDopoHlop7liqDjgJDkvY/miYDjgIHnu4/okKXlnLrmiYDjgIHlj5Hor4HmnLrlhbPjgIHkuLvkvZPkuJrmgIHjgIHnu4/okKXogIXlkI3np7DjgIHms5Xlrprku6PooajkurrjgJHlha3kuKrlrZfmrrXjgILmuZbljZfnnIHku73nmoTpl6jlupfotYTotKjvvIzpnIDopoHpgJrov4fmjqXlj6PmoLjpqozvvIznhLblkI7lsIblha3kuKrlrZfmrrXlm57loavliLDotYTotKjooajlhoXvvIzmmoLlj6rlrZjlnKjmlbDmja7lupPvvIzkuI3lnKjpobXpnaLlsZXnpLrjgIIKCjXjgIHjgJDnu4/okKXpobnnm67jgJHml6fmlbDmja7nvLrlpLHml7bvvIzlhYjpgJrov4fmn6Xor6LmjqXlj6Plm57loavlho3kuIrmiqXmj5DkuqTvvJvns7vnu5/lhoXlt7LlrZjlnKjliJnkuI3lm57loavjgIIKCjbjgIHlpoLmnpzosIPlj5bmjqXlj6Povr7liLDkuIrpmZDvvIjlrp7ml7bmlbDmja7moLjpqozmr4/lpKnmnIDlpJoxMDAw5qyh77yJ77yM6Ieq5Yqo5a6h5qC45rWB56iL5Y+W5raI77yM6L+b5YWl5b6F5bmz5Y+w5a6h5qC45rWB56iL44CCCgo344CB5Li05pyf6LWE6LSo5a6h5qC45Lmf6ZyA6KaB6YCa6L+H5o6l5Y+j5q+U5a+577yM5Zyo5bCP6ZWH56uv5a6h5qC455qE5pe25YCZ77yM6ZyA6KaB6LCD5Y+W44CQ6aOf5ZOB57uP6JCl6K645Y+v5L+h5oGv6aqM6K+B5o6l5Y+j44CR77yM5q+U5a+55pWw5o2u77yM5pWw5o2u5q+U5a+55oiQ5Yqf55u05o6l5a6h5qC46YCa6L+H77yM5LiN5YaN6L+b5YWl5b6F5bmz5Y+w5a6h5qC477yM5aaC5p6c5aSx6LSl57un57ut6LWw5b6F5bmz5Y+w55qE5Lq65bel5a6h5qC45rWB56iL44CCCgojIyDkuIPjgIHlroHlpI/lrprml7bku7vliqEKCuavj+WkqeWHjOaZqDAw77yaMDHmiafooYzlhbPlupfkuIrmiqXku7vliqHjgIHlrozmiJDkuIrmiqXku7vliqHjgIHotYTotKjmm7TmlrDkuIrmiqXku7vliqHvvJvkuI3lho3miafooYzllYblrrbmjojmnYPmn6Xor6Lku7vliqHvvIjop4EgMTIuOe+8ieOAggoKIyMjIDcuMSDlhbPlupfkuIrmiqXku7vliqEKCuaJp+ihjOadoeS7tu+8muWwj+mVh+WBnOi/kOaIluemgeeUqOaXtu+8jOWFtuS4i+WFqOmDqOmXqOW6l+i/m+WFpeWFs+W6l+S4iuaKpeOAguWwj+mVh+ato+W4uOi/kOiQpeaXtu+8jOS7peS4i+mXqOW6l+i/m+WFpeWFs+W6l+S4iuaKpe+8mumXqOW6l+W3suWIoOmZpO+8m+mXqOW6l+W3suW8uuWItuWFs+W6l++8m+mXqOW6l+W3suemgeeUqO+8m+mXqOW6l+i1hOi0qOW3sui/h+acn+OAggoK5aSE55CG6KeE5YiZ77yaCgox44CB56ym5ZCI5YWz5bqX5p2h5Lu255qE6Zeo5bqX77yM5LyY5YWI5omn6KGM5YWz5bqX5LiK5oql44CCCgoy44CB5bey5pyJ5oiQ5Yqf5YWz5bqX5LiK5oql6K6w5b2V55qE77yM5LiN6YeN5aSN5LiK5oql44CCCgoz44CB5YWz5bqX5LiK5oql5aSx6LSl77yM6K6w5b2V5aSx6LSl5Y6f5Zug77yM5pys6L2u5LiN5Y2z5pe26YeN6K+V77yM5LiL5LiA6L2u5a6a5pe25Lu75Yqh6YeN5paw5Yik5pat44CCCgojIyMgNy4yIOWujOaIkOS4iuaKpeS7u+WKoQoK5q+P5pel5YeM5pmoIDAw77yaMDEg5omn6KGM44CCCgrmiafooYzmnaHku7bvvJrku4XlpITnkIbkuIrmiqXmtYHnqIvnirbmgIHkuLrjgIzlvoXlrozmiJDkuIrmiqXjgI3nmoTpl6jlupfvvIjop4EgNC4477yJ77yM5LiU5ZCM5pe25ruh6Laz5Lul5LiL5YWo6YOo5p2h5Lu277yM5Lu75LiA5LiN5ruh6Laz5pys6L2u6Lez6L+H44CB5LiN6K6w5b2V5aSx6LSl77yaCgp85bqP5Y+3fOadoeS7tnwKfC18LXwKfDF85bCP6ZWH5q2j5bi46L+Q6JCl77yI5pyq5YGc6L+Q44CB5pyq56aB55So77yJfAp8Mnzpl6jlupfotYTotKjlrqHmoLjpgJrov4fkuJTmnKrov4fmnJ/vvIzllYblrrbmjojmnYPmiJDlip/nmoR8CnwzfOmXqOW6l+ato+W4uOi/kOiQpXwKfDR86Zeo5bqX5pyq5Yig6ZmkfAp8NXzpl6jlupfmnKrlvLrliLblhbPlupd8Cnw2fOmXqOW6l+acquemgeeUqHwKCuWkhOeQhuinhOWIme+8mgoKMeOAgemAkOW6l+iwg+eUqOOAkOaWsOWVhuaIt+WFpempu+WujOaIkOS4iuaKpeaOpeWPo+OAke+8jOacrOS7u+WKoeWPquaJp+ihjOWujOaIkOS4iuaKpe+8jOS4jeWGjemHjeWkjeaJp+ihjOOAkOaWsOWVhuaIt+WFpempu+S4iuaKpeOAke+8m+WFpempu+S4iuaKpeeUseWVhuWutui/m+WFpeOAjOaIkeeahC0t6LWE6LSo5o6I5p2D44CN6aG16Z2i5pe26Kem5Y+R77yM5aSx6LSl5ZCO5oyJNS4y6YeN5paw5LiK5oql44CCCgoy44CB5omn6KGM5YmN6K+75Y+W6Zeo5bqX5o6I5p2D5qCH6K6w77ya5qCH6K6w5Li644CM5pyq5o6I5p2D44CN5oiW57y65aSx55qE6Zeo5bqX5pys6L2u6Lez6L+H77yM5L+d5oyB44CM5b6F5a6M5oiQ5LiK5oql44CN77yM562J5b6F5ZWG5a625a6M5oiQ5o6I5p2D5ZCO55Sx5LiL5LiA6L2u5aSE55CG77yM5LiN6K6w5b2V5aSx6LSl44CB5LiN5Y2z5pe26YeN6K+V44CCCgoz44CB5omn6KGM5oiQ5Yqf5ZCO77yM6Zeo5bqX5LiK5oql5rWB56iL54q25oCB572u5Li644CM5bey5LiK5oql44CN77yM5paw5aKe5LiA5p2h44CM5paw5ZWG5oi35YWl6am75a6M5oiQ5LiK5oqlIMK3IOS4iuaKpeaIkOWKn+OAjeiusOW9le+8iOWQq+aJp+ihjOaXtumXtOS4juaJp+ihjOeKtuaAge+8ie+8jOivpemXqOW6l+S4iuaKpea1geeoi+e7k+adn++8jOWQjue7reS4jeWGjemHjeWkjeaJp+ihjOOAggoKNOOAgeWmguaenOacrOasoeaJp+ihjOWksei0pe+8jOacrOi9ruS4jeWNs+aXtumHjeivle+8jOS4i+S4gOi9ruWumuaXtuS7u+WKoemHjeaWsOWIpOaWre+8m+Wksei0peiusOW9leWksei0peWOn+WboO+8jOaWsOWinuS4gOadoeOAjOaWsOWVhuaIt+WFpempu+WujOaIkOS4iuaKpSDCtyDkuIrmiqXlpLHotKXjgI3orrDlvZXvvIzpl6jlupfkuIrmiqXmtYHnqIvnirbmgIHkv53mjIHjgIzlvoXlrozmiJDkuIrmiqXjgI3vvJvor6XlpLHotKXorrDlvZXku4XnlKjkuo7mjpLmn6XvvIzmgLvlkI7lj7DliJfooajkuI3lsZXnpLrjgIzkuIrmiqXlpLHotKXjgI3nirbmgIHjgIIKCjXjgIHku7vliqHlkI3np7DlnKjku7vliqHphY3nva7jgIHmiafooYzml6Xlv5fjgIHkuIrmiqXorrDlvZXkuK3nu5/kuIDkuLrjgIzlrprml7bku7vliqHlrozmiJDkuIrmiqXjgI3vvIzkuI3lho3lh7rnjrDjgIzkuIrmiqXku7vliqHjgI3jgIzlrprml7bku7vliqHkuIrmiqXjgI3nrYnml6flkI3np7DjgIIKCgoKIyMjIDcuMyDotYTotKjlj5jmm7TkuIrmiqXku7vliqEKCuaJp+ihjOadoeS7tu+8muWQjOaXtua7oei2s+S7peS4i+adoeS7tu+8muWwj+mVh+ato+W4uOi/kOiQpe+8m+aWsOi1hOi0qOW3suWuoeaguOmAmui/h+S4lOacqui/h+acn++8jOi1hOi0qOWtmOWcqOWPmOabtOagh+iusO+8m+mXqOW6l+ato+W4uOi/kOiQpe+8jOacquWIoOmZpOOAgeacquW8uuWItuWFs+W6l+OAgeacquemgeeUqO+8m+W3suaIkOWKn+WujOaIkOOAkOaWsOWVhuaIt+WFpempu+WujOaIkOS4iuaKpeOAkeOAggoK5aSE55CG6KeE5YiZ77yaCgox44CB56ym5ZCI5p2h5Lu255qE6Zeo5bqX6L+b5YWl6LWE6LSo5Y+Y5pu05LiK5oql44CCCgoy44CB5bey5pyJ5oiQ5Yqf55qE5pys5qyh5Y+Y5pu05LiK5oql6K6w5b2V77yM5LiN6YeN5aSN5LiK5oql44CCCgoz44CB5Y+Y5pu05LiK5oql5aSx6LSl77yM6K6w5b2V5aSx6LSl5Y6f5Zug77yM5pys6L2u5LiN5Y2z5pe26YeN6K+V77yM5LiL5LiA6L2u5a6a5pe25Lu75Yqh6YeN5paw5Yik5pat44CCCgo044CB5YWz5bqX5LiK5oql5LyY5YWI5LqO5paw5aKe5LiK5oql77yM5paw5aKe5LiK5oql5LyY5YWI5LqO5Y+Y5pu05LiK5oql44CCCgo144CB5Y+Y5pu05LiK5oql5oiQ5Yqf5ZCO77yM5ZCR5ZWG5a625Y+R6YCB44CM6LWE6LSo5o6I5p2D6YCa55+l44CN77yI6YWN572u6KeB56ys5Y2B5LiA56ug77yJ77yb5Y+R6YCB5ZCO5ZWG5a626ZyA6YeN5paw6L+b5YWl44CM5oiR55qELS3otYTotKjmjojmnYPjgI3lrozmiJDmjojmnYPvvIzph43mlrDmjojmnYPmiJDlip/liY3kuI3lho3miafooYzlkI7nu63lj5jmm7TkuIrmiqXvvIznlLHkuIvkuIDova7lrprml7bku7vliqHph43mlrDliKTmlq3jgIIKCjbjgIHlj5jmm7TkuIrmiqXlpLHotKXkuI3lj5HpgIHpgJrnn6XvvIzorrDlvZXlpLHotKXljp/lm6DvvIzmnKzova7kuI3ljbPml7bph43or5XvvIzkuIvkuIDova7lrprml7bku7vliqHph43mlrDliKTmlq3jgIIKCgoKIyMg5YWr44CB5rmW5Y2X5a6a5pe25Lu75YqhCgojIyMgOC4xIOavj+aZmui1hOi0qOaguOmqjAoK5q+P5aSp5pma5LiKMTDvvJowMOaJp+ihjOOAkOmjn+WTgee7j+iQpeiuuOWPr+S/oeaBr+mqjOivgeaOpeWPo+OAke+8jOafpeivoua5luWNl+ecgeWGheato+W4uOi/kOiQpeeahOmXqOW6l+i1hOi0qOS/oeaBr++8iOi1hOi0qOW3sumAmui/h+eahO+8ie+8m+WmguaenOS/oeaBr+avlOWvueS4jeS4iu+8jOagh+iusOivpei1hOi0qOS4uuW8guW4uO+8jOmcgOimgei/kOiQpeS6uuW3peaguOmqjOOAguiHquWKqOmps+WbnuS4jeiusOW9leaTjeS9nOS6uuWRmOS/oeaBr++8jOWPquaciemps+WbnuaXtumXtOOAggoKMeOAgeezu+e7n+eahOi1hOi0qOihqOmcgOimgeWinuWKoOOAkOS9j+aJgOOAgee7j+iQpeWcuuaJgOOAgeWPkeivgeacuuWFs+OAgeS4u+S9k+S4muaAgeOAgee7j+iQpeiAheWQjeensOOAgeazleWumuS7o+ihqOS6uuOAkeWFreS4quWtl+aute+8jOafpeivouaOpeWPo+aVsOaNruaXtuWbnuWhq+WIsOezu+e7n+i1hOi0qOihqOOAggoKMuOAgeaOpeWPo+avj+WkqeacgOWkp+iwg+eUqOasoeaVsOaYrzEwMDDmrKHvvIzotoXov4fkuYvlkI7lvZPlpKnkuI3lho3lpITnkIbjgIIKCjPjgIHlj6rlpITnkIblsI/plYfnirbmgIHkuLrov5DokKXkuK3jgIHpl6jlupfnirbmgIHkuLrmraPluLjnu4/okKXvvIjmnKrliKDpmaTjgIHmnKrnpoHnlKjjgIHmnKrlvLrliLblhbPlupfvvInnmoTpl6jlupfjgIIKCiMjIyA4LjIg5q+P5pyI5a2Y6YeP5LiK5oqlCgrmr4/mnIgx5Y+35YeM5pmoMDDvvJowMeaJp+ihjOWtmOmHj+WFqOmDqOmXqOW6l++8iOOAkOS9j+aJgOOAgee7j+iQpeWcuuaJgOOAgeWPkeivgeacuuWFs+OAgeS4u+S9k+S4muaAgeOAgee7j+iQpeiAheWQjeensOOAgeazleWumuS7o+ihqOS6uuOAkeacieaVsOaNruS4lOi1hOi0qOagh+iusOS4jeaYr+W8guW4uOeahO+8ie+8jOaJp+ihjOaWsOWinu+8j+abtOaWsOS4iuaKpeS7u+WKoeOAggoK5paw5aKe77yP5Y+Y5pu05Lu75Yqh5omn6KGM5p2h5Lu277ya5ZCM5pe25ruh6Laz5bCP6ZWH5q2j5bi46L+Q6JCl77yb6Zeo5bqX6LWE6LSo5a6h5qC46YCa6L+H5LiU5pyq6L+H5pyf77yb6Zeo5bqX5q2j5bi46L+Q6JCl77yM5pyq5Yig6Zmk44CB5pyq5by65Yi25YWz5bqX44CB5pyq56aB55So44CCCgrlpITnkIbop4TliJnvvJoKCjHjgIHnrKblkIjopoHmsYLnmoTpl6jlupflhajpg6jlpITnkIbjgIIKCjLjgIHlpoLmnpzmnKzmrKHmiafooYzlpLHotKXvvIzmnKzova7kuI3ljbPml7bph43or5XvvIzkuIvkuIDova7lrprml7bku7vliqHph43mlrDliKTmlq3jgIIKCiMjIOS5neOAgea5luWNl+S4iuaKpeihpeWFheinhOWIme+8iOS7hemAgueUqOa5luWNl+ecgeS7veS4iuaKpe+8jOWugeWkj+S4jemAgueUqO+8iQoKIyMjIDkuMSDmibnmrKHlj7fop4TliJkKCjHjgIHmibnmrKHlj7fop4TliJnkuLrjgIzlubPlj7DpppblrZfmr40gKyBZWVlZTU1EROOAjeOAggoKMuOAgeW5s+WPsOmmluWtl+avjeWbuuWumuS4uiAqKlhaV00qKu+8jOS+i+WmgiAyMDI2LTEyLTAzIOeahOaJueasoeWPt+S4uiAqKlhaV00yMDI2MTIwMyoq44CCCgoz44CB5ZCM5LiA5om55qyh5LiK5oql55qE5pWw5o2u5L2/55So5ZCM5LiA5om55qyh5Y+344CCCgojIyMgOS4yIOmAgueUqOiMg+WbtOS4juWugeWkj+W3ruW8ggoKMeOAgTkuMSDmibnmrKHlj7fop4TliJnku4XpgILnlKjkuo7muZbljZfnnIHku73nmoTkuIrmiqXvvIzlroHlpI/kuI3pgILnlKjjgIIKCjLjgIHlroHlpI/nmoTlhbPlupfkuIrmiqXjgIHmlrDllYbmiLflhaXpqbvkuIrmiqXjgIHmlrDllYbmiLflhaXpqbvlrozmiJDkuIrmiqXjgIHotYTotKjlj5jmm7TkuIrmiqXlnYfkuI3nlJ/miJDmibnmrKHlj7fvvIzkuZ/kuI3lgZrot6jmibnmrKHorrjlj6/or4HnvJblj7fljrvph43vvJvpl6jlupfliJfooajkuI3lsZXnpLrmibnmrKHlj7fvvIjljp/jgIzmk43kvZzmibnlj7fjgI3liJflt7Lnp7vpmaTvvInjgIIKCgoKIyMg5Y2B44CB5pu05paw6YCa55+l6YWN572u77yI6LWE6LSo5o6I5p2D6YCa55+l77yJCgrlroHlpI/pl6jlupfotYTotKjlj5jmm7TlubblrozmiJDjgJDotYTotKjlj5jmm7TkuIrmiqXjgJHlkI7vvIzlkJHllYblrrblj5HpgIHmm7TmlrDpgJrnn6XjgILpgJrnn6XlpI3nlKjmgLvlkI7lj7DjgJDmm7TmlrDpgJrnn6XjgJHmoI/nm67phY3nva7vvIzkuI3mlrDlop7pgJrnn6XnsbvlnovjgIHkuI3mlrDlop7ni6znq4vlj5HpgIHlhaXlj6PjgIIKCiMjIyAxMC4xIOmAmuefpemFjee9rgoKfOmFjee9rumhuXzlj5blgLx86K+05piOfAp8LXwtfC18CnzpgJrnn6XmoIfpoph86LWE6LSo5o6I5p2D6YCa55+lfOWbuuWumuWAvO+8jOS4jeWPr+S/ruaUuXwKfOivpue7huWGheWuuXzkuLrkuoblkIjop4TlkIjms5XvvIzor7fliY3ljrtcW+aIkeeahC0t6LWE6LSo5o6I5p2DXeagj+ebrui/m+ihjOaOiOadg+OAgnzlm7rlrprlgLzvvIzkuI3lj6/kv67mlLl8Cnzlj5HluIPlubPlj7B85ZWG5a62QVBQfOm7mOiupOmAieS4reS4lOWbuuWumuS4uuWVhuWutkFQUO+8jOS4jeaKleaUvuWIsOeUqOaIt+err+OAgeWwj+mVh+err3wKfOaYr+WQpuW8ueeql3zmmK986buY6K6k6YCJ5oup44CM5piv44CN77yM5Lul5by556qX5b2i5byP5bGV56S6fAp85piv5ZCm5byA5ZCv6LWe55qE5Yqf6IO9fOWFs+mXrXzpu5jorqTpgInmi6njgIzlhbPpl63jgI18Cnzop6blj5HmlrnlvI9857O757uf6Ieq5Yqo5Y+R6YCBfOmXqOW6l+i1hOi0qOWPmOabtOW5tuWujOaIkOOAkOi1hOi0qOWPmOabtOS4iuaKpeOAkeWQjuiHquWKqOWPkemAge+8jOS4jeaUr+aMgei/kOiQpeaJi+WKqOaWsOW7uuaIlumHjeWkjeWPkemAgXwKCiMjIyAxMC4yIOWxleekuuS4juS6pOS6kgoKMeOAgeS7peW8ueeql+W9ouW8j+WcqOWVhuWutkFQUOWxleekuu+8muW8ueeql+agh+mimOS4uuOAjOi1hOi0qOaOiOadg+mAmuefpeOAje+8jOato+aWh+S4uuWbuuWumuivpue7huWGheWuue+8jOW6lemDqOS7heaPkOS+m+OAkOaIkeefpemBk+S6huOAkeWFs+mXreW8ueeql+OAggoKMuOAgeWVhuWutueCueWHu+OAkOaIkeefpemBk+S6huOAkeWFs+mXreW8ueeql++8jOW8ueeql+S4jemHjeWkjeW8ueWHuu+8m+WFs+mXreWQjuWPr+mAmui/h+OAjOa2iOaBr+OAjeafpeeci+ivpemAmuefpeOAggoKM+OAgeW8ueeql+WxleekuuS4jemYu+WhnkFQUOWFtuS7luWKn+iDve+8jOWFs+mXreWQjuato+W4uOS9v+eUqOOAggoKNOOAgemAmuefpeWPkemAgeWQjumXqOW6l+aOiOadg+eKtuaAgee9ruS4uuOAjOmHjeaWsOaOiOadg+OAje+8jOWVhuWutumcgOmHjeaWsOi/m+WFpeOAjOaIkeeahC0t6LWE6LSo5o6I5p2D44CN77yM6L+b5YWl6aG15LiK5oql5oiQ5Yqf5ZCO5oyJ546w5pyJ6aG16Z2i5L+d5a2Y5LqM57u056CB5bm25a6M5oiQ5o6I5p2D77yb6YeN5paw5o6I5p2D5oiQ5Yqf5bm25a6M5oiQ5L2P5omA5Zue5aGr5ZCO77yM6Zeo5bqX5o6I5p2D54q25oCB5oGi5aSN5Li644CM5bey5o6I5p2D44CN77yM5pys5qyh5Y+Y5pu05a6M5oiQ77yM5aaC5p6c5o6I5p2D5aSx6LSl77yM5Y+Y5pu05LiK5oql5aSx6LSl77yM5ZCO57ut5Y+Y5pu05LiK5oql55Sx5LiL5LiA6L2u5a6a5pe25Lu75Yqh6YeN5paw5Yik5pat44CCCgojIyMgMTAuMyDlj5HpgIHorrDlvZXkuI7lvILluLgKCjHjgIHlj5HpgIHorrDlvZXlrZfmrrXvvJrpgJrnn6XmoIfpopjjgIHlj5HluIPlubPlj7DjgIHmmK/lkKblvLnnqpfjgIHmmK/lkKblvIDlkK/otZ7nmoTlip/og73jgIHop6blj5Hpl6jlupfvvIjpl6jlupflkI3np7DvvIvpl6jlupdJRO+8ieOAgeWPkemAgeaXtumXtOOAgeWPkemAgeeKtuaAgeOAggoKMuOAgeWQjOS4gOmXqOW6l+WQjOS4gOWPmOabtOS6i+mhueWPquWPkemAgeS4gOasoemAmuefpe+8m+WPmOabtOS4iuaKpeWksei0peS4jeWPkemAgeOAggoKM+OAgemAmuefpeWPkemAgeWksei0peS4jeaUueWPmOWPmOabtOS4iuaKpee7k+aenO+8jOiusOW9leWksei0peWOn+WboO+8jOS4i+S4gOi9ruWumuaXtuS7u+WKoemHjeaWsOWIpOaWreaYr+WQpumcgOimgeWGjeasoeWPkemAgeOAggoK</script>
+<script>
+/* ================= 数据 ================= */
+/* 地区字典：当前仅支持宁夏、湖南 */
+const REGIONS={
+  '宁夏回族自治区':{'银川市':['永宁县'],'固原市':['隆德县','西吉县'],'中卫市':['海原县'],'石嘴山市':['平罗县']},
+  '湖南省':{'常德市':['桃源县'],'长沙市':['天心区','芙蓉区']}
+};
+/* 公共配置中的省份（演示值，实际取 credential_province） */
+const CONFIG_PROV='宁夏回族自治区';
+const T=(id,name,prov,p,c,d)=>({id,name,prov,p,c,d,area:p+c+d});
+const TOWNS=[
+  T('NX01','闽宁小镇外卖','nx','宁夏回族自治区','银川市','永宁县'),
+  T('NX02','三营川小镇外卖','nx','宁夏回族自治区','固原市','隆德县'),
+  T('NX03','西吉头小镇外卖','nx','宁夏回族自治区','中卫市','海原县'),
+  T('NX04','大河家小镇外卖','nx','宁夏回族自治区','固原市','西吉县'),
+  T('NX05','鲁桥小镇外卖','nx','宁夏回族自治区','石嘴山市','平罗县'),
+  T('HN01','盘山小镇','hn','湖南省','常德市','桃源县'),
+  T('HN02','天心小镇','hn','湖南省','长沙市','天心区'),
+  T('HN03','芙蓉小镇','hn','湖南省','长沙市','芙蓉区')
+];
+const S=(id,n,t,st,last,bn,auth,extra)=>{
+  const o={id,n,t,st,last,bn,auth:auth===undefined?1:auth,recs:[]};
+  if(Array.isArray(extra))o.recs=extra;else if(extra)Object.assign(o,extra);
+  return o;};
+const STORES=[
+  S('31006','宁夏烘焙坊','NX01','强制关店','关店已上报','-',0,[
+    {task:'关店上报',time:'2026-11-28 00:01:14',st:'上报成功',reason:''}]),
+  S('31005','宁夏川菜馆','NX01','运营中','未上报','-',1),
+  S('31004','宁夏小炒亭','NX01','运营中','未上报','-',0),
+  /* 31003：电子营业执照住所已变更为团结路88号，资质表/门店仍为旧值（演示变更上报用旧数据、授权后回填） */
+  S('31003','宁夏雪糕店','NX01','运营中','上报完成成功','-',1,{
+    recs:[{task:'新商户入驻完成上报',time:'2026-12-01 01:01:09',st:'上报成功',reason:''},
+          {task:'新商户入驻上报',time:'2026-12-01 00:01:12',st:'上报成功',reason:''}],
+    licenseAddr:'宁夏回族自治区银川市永宁县团结路88号'}),
+  /* 31007：商家APP演示门店，未走变更上报，用于演示「首次授权成功也回填住所」 */
+  S('31007','老潼关肉夹馍','NX01','运营中','未上报','-',0,{licenseAddr:'宁夏回族自治区银川市永宁县团结路66号'}),
+  /* 31002：入驻上报因证件问题失败。宁夏不记录失败状态（总后台不展示「上报失败」），失败原因仅在商家APP展示 */
+  S('31002','宁夏手抓羊肉','NX01','运营中','未上报','-',1),
+  S('31001','宁夏农家宴','NX01','运营中','上报成功','-',1,{recs:[
+    {task:'新商户入驻上报',time:'2026-12-04 09:12:31',st:'上报成功',reason:''}],failCompleteOnce:true}),
+
+  S('22001','三营川土豆粉','NX02','运营中','上报完成成功','-',1),
+  S('22002','三营川烩肉馆','NX02','运营中','未上报','-',1),
+  S('22003','三营川小卖部','NX02','运营中','未上报','-',0),
+  S('22004','三营川粮油店','NX02','禁用','关店已上报','-',0),
+
+  S('33001','西吉头牛肉面','NX03','运营中','未上报','-',1),
+  /* 33002：同上，经营者证件号码校验不通过，不记录失败状态，失败原因仅在商家APP展示 */
+  S('33002','西吉头土菜馆','NX03','运营中','未上报','-',1),
+  S('33003','西吉头杂货铺','NX03','运营中','未上报','-',0),
+
+  /* 44001：资质变更已上报、待商家重新授权，演示宁夏「待变更」状态 */
+  S('44001','大河家烧烤','NX04','运营中','变更已上报','-',1,{
+    recs:[{task:'新商户入驻完成上报',time:'2026-12-02 01:01:05',st:'上报成功',reason:''},
+          {task:'新商户入驻上报',time:'2026-12-02 00:01:08',st:'上报成功',reason:''},
+          {task:'资质变更上报',time:'2026-12-03 09:05:11',st:'上报成功',reason:''}],
+    reAuth:true}),
+  S('44002','大河家麻辣烫','NX04','运营中','上报完成成功','-',1),
+  S('44003','大河家面馆','NX04','运营中','上报完成成功','-',1),
+  S('44004','大河家水果店','NX04','运营中','未上报','-',1),
+  S('44005','大河家理发店','NX04','删除','关店已上报','-',0),
+
+  S('55001','鲁桥羊肉馆','NX05','运营中','上报完成成功','-',1),
+  S('55002','鲁桥早点铺','NX05','运营中','上报完成成功','-',1),
+  S('55003','鲁桥小吃城','NX05','运营中','上报完成成功','-',1),
+  S('55004','鲁桥蔬菜店','NX05','运营中','未上报','-',0),
+
+  S('66001','盘山家常菜','HN01','运营中','上报完成成功','XZWM20261201',1),
+  S('66002','盘山米粉店','HN01','运营中','未上报','-',1),
+  S('66003','盘山便利店','HN01','运营中','未上报','-',0),
+
+  S('77001','天心烤鱼','HN02','运营中','上报完成成功','XZWM20261201',1),
+  S('77002','天心茶饮','HN02','运营中','变更已上报','XZWM20261201',1),
+
+  S('88001','芙蓉湘菜馆','HN03','运营中','上报完成成功','XZWM20261201',1),
+  S('88002','芙蓉口味虾','HN03','运营中','上报完成成功','XZWM20261130',1),
+  S('88003','芙蓉面包房','HN03','运营中','上报完成成功','XZWM20261129',1),
+  S('88004','芙蓉粉店','HN03','运营中','未上报','-',1)
+];
+const ST_TAG={'运营中':'t-green','强制关店':'t-orange','删除':'t-grey','禁用':'t-red'};
+/* 上报状态（展示口径）：仍以 s.last 记录门店最后一次上报结果，数据口径与统计逻辑不变，仅按省份归一化展示 */
+const STATUS_TAG={'待上报':'t-grey','待授权':'t-orange','已上报':'t-green','待变更':'t-purple','已关店':'t-blue','未上报':'t-grey'};
+function statusOf(s){
+  if(isNX(s.t)){
+    if(s.last==='关店已上报'||s.last==='关店上报失败')return '已关店';
+    if(s.last==='变更已上报'||s.last==='变更上报失败')return '待变更';
+    if(s.last==='上报完成成功')return '已上报';
+    if(s.last==='上报成功'||s.last==='上报完成失败')return '待授权';
+    return '待上报';
+  }
+  return (s.last==='未上报'||s.last==='上报失败'||s.last==='上报完成失败')?'未上报':'已上报';
+}
+
+const DEF_SEL={p:CONFIG_PROV,c:'',d:''};
+const state={stage:'admin',sel:{...DEF_SEL},townSel:'',
+  applied:{...DEF_SEL,town:'',txt:''},
+  town:null,modal:null,prov:'nx',auth:'none',page:'mine',notice:false,report:'idle',reportDemo:'ok'};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const byId=id=>STORES.find(s=>s.id===id);
+const townById=id=>TOWNS.find(t=>t.id===id);
+const isNX=id=>{const t=townById(id);return t&&t.prov==='nx';};
+const hasOK=(s,task)=>s.recs.some(r=>r.task===task&&r.st==='上报成功');
+/* 已完成上报：入驻上报与完成上报均已成功；兼容仅有状态无明细的历史数据 */
+const isOnboarded=s=>s.onboarded===true||s.last==='上报完成成功'||(hasOK(s,'新商户入驻上报')&&hasOK(s,'新商户入驻完成上报'));
+/* ---- 门店资质（宁夏）：变更上报写入，重新授权成功后回填门店住所 ---- */
+function qualOf(s){
+  if(!s.qual){
+    const t=townById(s.t)||{};
+    const base=(t.area||'')+'迎宾路'+(parseInt(s.id,10)%80+1)+'号';
+    s.qual={name:s.n,license:'NX-YL-'+s.id.slice(-4)+'-0001',addr:base,bizAddr:base,
+      authority:'市场监督管理局',bizType:'餐饮服务',legal:'马建国',ver:1};
+    if(!s.addr){s.addr=base;s.addrVer=1;}
+  }
+  return s.qual;
+}
+const addrOf=s=>s.addr||qualOf(s).addr;
+/* ---- 授权成功统一处理：读取电子营业执照[住所] → 回填资质表与门店（不分是否走变更上报） ----
+   幂等：授权流水号 + 值比较；值一致不写、不记日志；住所为空不覆盖。 */
+function authNo(){const d=new Date();return 'A'+d.getFullYear()+pad(d.getMonth()+1)+pad(d.getDate())+pad(d.getHours())+pad(d.getMinutes())+pad(d.getSeconds());}
+function licenseAddrOf(s){const q=qualOf(s);return (s.licenseAddr||q.addr||'').trim();}
+function syncLicenseAddr(s){
+  if(!s)return {changed:false,no:authNo()};
+  const q=qualOf(s),no=authNo();
+  const addr=licenseAddrOf(s);
+  if(!addr||addr==='-')return {changed:false,no,empty:true};
+  const old=addrOf(s),oldQ=q.addr||'';
+  if(old===addr){q.addr=addr;s.addr=addr;s.auth=1;s.reAuth=false;return {changed:false,no,old,oldQ};}
+  q.addr=addr;
+  s.addr=addr;
+  s.auth=1;s.reAuth=false;
+  s.addrVer=(s.addrVer||1)+1;
+  s.lastAuthNo=no;
+  s.backfill=(s.backfill||[]).concat([{field:'住所',from:old,to:addr,time:now(),no}]);
+  return {changed:true,no,old,oldQ};
+}
+/* 上报进度（仅内部判断，不在门店列表展示）：未上报 → 待完成上报 → 已上报（定时任务完成上报只处理「待完成上报」） */
+const flowOf=s=>isOnboarded(s)?'已上报':(hasOK(s,'新商户入驻上报')?'待完成上报':'未上报');
+const pad=n=>String(n).padStart(2,'0');
+
+/* ============ 上报记录：默认演示记录 ============
+   门店未产生任何真实上报记录时，初始化一组默认记录占位，形态与示例一致：
+   「新商户入驻上报」成功后 1 秒执行「新商户入驻完成上报」，两条均为成功。
+   该组记录只用于展示：不写入 s.recs，不参与 isOnboarded / hasOK 等判定，
+   真实上报产生记录后由 recordsOf 自动切回真实记录，生成、展示、查询口径不变。 */
+const DEMO_AT=new Date();
+function fmtTime(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())+' '+pad(d.getHours())+':'+pad(d.getMinutes())+':'+pad(d.getSeconds());}
+function demoRecs(s){
+  const t=townById(s.t)||{};
+  const t0=new Date(DEMO_AT.getTime()-1000);
+  const at=n=>fmtTime(new Date(t0.getTime()+n*1000));
+  const list=[
+    {task:'新商户入驻上报',time:at(0),st:'上报成功',reason:''},
+    {task:'新商户入驻完成上报',time:at(1),st:'上报成功',reason:''}
+  ];
+  /* 门店上报状态为关店／变更类时补一条对应记录，避免与列表状态自相矛盾 */
+  if(s.last==='关店已上报'||s.last==='关店上报失败')list.push({task:'关店上报',time:at(2),st:s.last==='关店上报失败'?'上报失败':'上报成功',reason:s.last==='关店上报失败'?'接口返回：门店状态与关店信息不一致':''});
+  if(s.last==='变更已上报'||s.last==='变更上报失败')list.push({task:'资质变更上报',time:at(2),st:s.last==='变更上报失败'?'上报失败':'上报成功',reason:s.last==='变更上报失败'?'接口返回：变更字段校验不通过':''});
+  return {
+    list:list.sort((a,b)=>b.time.localeCompare(a.time)),
+    demo:true,
+    subject:{store:s.n,id:s.id,town:t.name||'-',townId:t.id||'-'}
+  };
+}
+/* 记录统一取数出口：有真实记录用真实记录（倒序），否则回落到默认记录组 */
+function recordsOf(s){
+  const real=[...s.recs].sort((a,b)=>b.time.localeCompare(a.time));
+  return real.length?{list:real,demo:false}:demoRecs(s);
+}
+function now(){const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())+' '+pad(d.getHours())+':'+pad(d.getMinutes())+':'+pad(d.getSeconds());}
+function batchNo(){const d=new Date();return 'XZWM'+d.getFullYear()+pad(d.getMonth()+1)+pad(d.getDate());}
+
+/* ================= 总后台 ================= */
+function townStats(){
+  return TOWNS.map(t=>{
+    const list=STORES.filter(s=>s.t===t.id&&s.st!=='删除');
+    const total=list.length;
+    const done=list.filter(s=>s.st==='运营中'&&s.last==='上报完成成功').length;
+    return {t,total,done,rate:total?Math.round(done/total*1000)/10:0};
+  }).filter(r=>{
+    const a=state.applied;
+    if(a.p&&r.t.p!==a.p)return false;
+    if(a.c&&r.t.c!==a.c)return false;
+    if(a.d&&r.t.d!==a.d)return false;
+    if(a.town)return r.t.id===a.town;
+    const k=(a.txt||'').trim().toLowerCase();
+    if(!k)return true;
+    return r.t.name.toLowerCase().includes(k)||r.t.id.toLowerCase()===k;
+  }).sort((a,b)=>b.t.id.localeCompare(a.t.id));
+}
+function renderTowns(){
+  const rows=townStats();
+  document.getElementById('townTable').innerHTML=rows.length?`<table>
+    <thead><tr><th>ID</th><th>小镇名称</th><th>所属省市区</th>
+      <th class="hint"><span class="ht">门店总数<i class="qh2" tabindex="0" data-tip="未删除的当前小镇的全部门店。">?</i></span></th>
+      <th class="hint"><span class="ht">已上报门店数<i class="qh2" tabindex="0" data-tip="湖南：营业中的门店，通过新增／更新接口推送成功的；宁夏：营业中的门店，通过完成上报接口推送成功的；禁用／删除／强制关店的门店均不统计。">?</i></span></th>
+      <th class="hint"><span class="ht">上报率<i class="qh2" tabindex="0" data-tip="已上报门店数 ÷ 门店总数 × 100%。">?</i></span></th>
+      <th>操作</th></tr></thead>
+    <tbody>${rows.map(r=>{
+      const cls=r.rate<50?'low':r.rate<100?'mid':'';
+      return `<tr><td>${esc(r.t.id)}</td><td>${esc(r.t.name)}</td><td>${esc(r.t.area)}</td>
+      <td>${r.total}</td><td>${r.done}</td>
+      <td><div class="rate"><span class="track"><i class="${cls}" style="width:${r.rate}%"></i></span><b>${r.rate}%</b></div></td>
+      <td><button class="lnk" onclick="openTown('${r.t.id}')">查看详情</button></td></tr>`;
+    }).join('')}</tbody></table>`:`<div style="padding:36px;text-align:center;color:#9aa2ad">暂无符合条件的小镇</div>`;
+}
+function openTown(id){state.town=id;render();}
+function closeTown(){state.town=null;render();}
+function drawer(){
+  const t=townById(state.town);if(!t)return '';
+  const list=STORES.filter(s=>s.t===state.town).sort((a,b)=>b.id.localeCompare(a.id));
+  const nx=t.prov==='nx';
+  return `<div class="mask" onclick="closeTown()"></div>
+  <aside class="drawer">
+    <div class="dh"><b>${esc(t.name)} · 门店列表</b><button class="x" onclick="closeTown()">✕</button></div>
+    <div class="db">
+      <div class="stat"><span>门店总数<b>${list.filter(s=>s.st!=='删除').length}</b></span><span class="hl">已上报<b>${list.filter(s=>s.st==='运营中'&&flowOf(s)==='已上报').length}</b></span><span>省份<b style="font-size:14px">${nx?'宁夏':'湖南'}</b></span></div>
+      <table style="width:calc(100% - 56px)"><thead><tr><th>门店ID</th><th>门店名称</th><th>所属小镇</th><th>当前门店状态</th><th>上报状态</th><th>操作</th></tr></thead>
+      <tbody>${list.map(s=>`<tr>
+        <td>${s.id}</td>
+        <td><div>${esc(s.n)}</div>
+          ${nx&&s.reAuth?'<span class="tag t-orange">待重新授权</span>':''}</td>
+        <td>${esc(t.name)}</td>
+        <td><span class="tag ${ST_TAG[s.st]}">${s.st}</span></td>
+        <td><span class="tag ${STATUS_TAG[statusOf(s)]}">${statusOf(s)}</span></td>
+        <td>${nx?`<button class="lnk plain" onclick="openRecords('${s.id}')">上报记录</button>`:'-'}</td>
+      </tr>`).join('')}</tbody></table>
+    </div>
+  </aside>`;
+}
+function openRecords(id){state.modal={type:'records',id};render();}
+
+/* ---- 总后台不提供手动上报：完成上报与变更上报均无入口，分别由定时任务与授权回调触发 ---- */
+
+/* ---- 门店上报：总后台不提供手动上报入口，上报仅由定时任务与授权成功回调触发 ---- */
+function modal(){
+  const m=state.modal;if(!m)return '';
+  const s=m.id?byId(m.id):null;
+  let title='',body='',foot='';
+  if(m.type==='cron'){
+    title='定时任务完成上报（00：01）';
+    body=`<div style="color:#6b7380;margin-bottom:10px">执行时间：${now()} · 扫描宁夏门店 ${STORES.filter(s=>isNX(s.t)).length} 家 · 命中「待完成上报」${m.rows.length} 家</div>
+    <table style="font-size:11.5px"><thead><tr><th>门店</th><th>小镇运营</th><th>门店状态</th><th>资质</th><th>授权</th><th>处理结果</th></tr></thead><tbody>
+    ${m.rows.length?m.rows.map(r=>{
+      const res=r.skip.length
+        ?`<span style="color:#8a929e">跳过：${esc(r.skip.join('、'))}</span>`
+        :m.fail.some(f=>f.s===r.s)
+          ?'<span style="color:#f0453a">完成上报失败，已记录原因</span>'
+          :'<span style="color:#12b76a">完成上报成功 → 已上报</span>';
+      return `<tr><td>${esc(r.s.n)}<br><span style="color:#a1a8b3">${r.s.id}</span></td><td>正常运营</td><td>${r.s.st}</td><td>审核通过</td><td>${r.s.auth?'已授权':'<span style="color:#f0453a">未授权</span>'}</td><td>${res}</td></tr>`;
+    }).join(''):'<tr><td colspan="6" style="text-align:center;color:#9aa2ad;padding:22px">本轮无「待完成上报」门店</td></tr>'}
+    </tbody></table>
+    ${m.fail.length?`<div class="err"><b>失败原因：</b>${m.fail.map(f=>esc(f.s.n)+'（'+esc(f.reason)+'）').join('；')}</div>`:''}
+    <div class="hint">仅处理待完成上报的门店，且需同时满足：小镇正常运营、门店资质审核通过且未过期、门店正常运营、未删除、未强制关店、未禁用；执行前读取门店授权标记（不调用查询接口、不轮询），未授权本轮跳过。失败门店本轮不即时重试，下一轮 00：01 重新判断。</div>`;
+    foot=`<button onclick="closeModal()">关闭</button>`;
+  }
+  if(m.type==='records'){
+    const r=recordsOf(s);
+    title='上报记录（'+s.n+'）';
+    body=`<div class="tl">${r.list.map(x=>{
+      const cls=x.st==='上报成功'?'ok':x.st==='上报失败'?'fail':'na';
+      return `<div class="tli"><div class="r1"><span class="dot ${cls}"></span><span class="t">${esc(x.task)}</span><span class="tm">${esc(x.time)}</span></div>
+      <div class="s ${x.st==='上报失败'?'fail':''}">执行状态：${esc(x.st.replace(/^上报/,''))}${x.reason?' · 失败原因：'+esc(x.reason):''}</div></div>`;
+    }).join('')}</div>`+(r.demo?`<div class="hint">演示数据：该门店暂无真实上报记录，以上为系统初始化的默认记录（${esc(r.subject.store)} · ${esc(r.subject.id)} · ${esc(r.subject.town)}），仅用于演示记录形态，不改变门店状态与上报状态；发起真实上报后自动替换为实际上报记录。</div>`:'');
+    foot=`<button onclick="closeModal()">关闭</button>`;
+  }
+  return `<div class="mwrap" onclick="if(event.target===this)closeModal()"><div class="modal ${['records','cron'].includes(m.type)?'wide':''}">
+    <div class="mh"><b>${esc(title)}</b><button class="x" onclick="closeModal()">✕</button></div>
+    <div class="mb">${body}</div>
+    ${foot?`<div class="mf">${foot}</div>`:''}
+  </div></div>`;
+}
+function closeModal(){state.modal=null;render();}
+
+/* ---- 定时任务完成上报（00：01）：仅处理「待完成上报」门店 ---- */
+function cronCandidates(){
+  return STORES.filter(s=>isNX(s.t)&&flowOf(s)==='待完成上报').map(s=>{
+    const skip=[];
+    if(!townById(s.t))skip.push('小镇不存在或已停用');
+    if(s.st==='删除')skip.push('门店已删除');
+    if(s.st==='强制关店')skip.push('门店已强制关店');
+    if(s.st==='禁用')skip.push('门店已禁用');
+    if(!s.auth)skip.push('授权标记为未授权');
+    return {s,skip};
+  });
+}
+function runCron(){
+  const rows=cronCandidates(),ok=[],fail=[];
+  rows.forEach(r=>{
+    if(r.skip.length)return;
+    const s=r.s;
+    if(s.failCompleteOnce){
+      s.failCompleteOnce=false;
+      const reason='接口返回：许可证编号校验超时，本次完成上报未受理';
+      s.recs.unshift({task:'新商户入驻完成上报',time:now(),st:'上报失败',reason});
+      s.last='上报完成失败';
+      fail.push({s,reason});
+    }else{
+      s.recs.unshift({task:'新商户入驻完成上报',time:now(),st:'上报成功',reason:''});
+      s.last='上报完成成功';s.onboarded=true;
+      ok.push({s});
+    }
+  });
+  state.modal={type:'cron',rows,ok,fail};
+  render();
+}
+/* ---- 总后台页面切换 ---- */
+function openNoticePage(){
+  document.querySelectorAll('.side .nav').forEach(n=>n.classList.remove('on'));
+  document.getElementById('navNotice').classList.add('on');
+  document.getElementById('pageReport').style.display='none';
+  document.getElementById('pageNotice').style.display='block';
+}
+function openReportPage(){
+  document.getElementById('navNotice').classList.remove('on');
+  document.getElementById('navReport').classList.add('on');
+  document.getElementById('pageNotice').style.display='none';
+  document.getElementById('pageReport').style.display='block';
+}
+function previewNotice(){
+  const b=document.querySelector('.tabs button[data-stage="app"]');
+  if(b)b.click();
+  state.notice=true;renderPhone();
+}
+
+function renderAdmin(){
+  renderTowns();
+  document.getElementById('layer').innerHTML=(state.town?drawer():'')+(state.modal?modal():'');
+}
+
+/* ================= 商家APP ================= */
+const P_ITEMS=[
+  ['i-bell','来单提醒铃声设置','',''],
+  ['i-shield','系统权限设置','',''],
+  ['i-card','支付进件','',''],
+  ['i-doc','商户号注销','',''],
+  ['i-edit','修改进件信息','',''],
+  ['i-doc','资质认证','资质待小镇审核，用户无法下单','red'],
+  ['i-shield','资质授权','AUTH','auth'],
+  ['i-lock','登录密码','已设置',''],
+  ['i-chat','意见反馈','',''],
+  ['i-phone','联系客服','',''],
+  ['i-info','关于我们','v8.2.0',''],
+  ['i-clock','登录时间','2026-11-25 16:53:20','']
+];
+function renderPhone(){
+  const ph=document.getElementById('phone');
+  const showAuth=state.prov==='nx';
+  const items=P_ITEMS.filter(it=>it[3]!=='auth'||showAuth).map(it=>{
+    const [ic,label,right,type]=it;
+    if(type==='auth'){
+      return `<div class="pitem hot" onclick="openAuth()">
+        <svg class="ic"><use href="#i-shield"/></svg><span>资质授权<span class="newtag">新</span></span>
+        ${authRowHtml()}
+        <svg class="ic ch"><use href="#i-ch"/></svg></div>`;
+    }
+    return `<div class="pitem"><svg class="ic"><use href="#${ic}"/></svg><span>${label}</span>
+      ${right?`<span class="rt ${type==='red'?'red':''}">${right}</span>`:''}
+      <svg class="ic ch"><use href="#i-ch"/></svg></div>`;
+  });
+
+  ph.innerHTML=`
+  <div class="ph">
+    <div class="ph-head"><h2>我的</h2></div>
+    <div class="ph-body">
+      <div class="pcard">
+        <div class="avatar">老</div>
+        <div><div class="nm">老潼关肉夹馍</div><div class="st2">营业中</div></div>
+        <svg class="ic ch"><use href="#i-ch"/></svg>
+      </div>
+      <div class="pgroup">${items.slice(0,6).join('')}</div>
+      <div class="pgroup">${items.slice(6).join('')}</div>
+    </div>
+    <div class="ph-tab">
+      <div><svg class="ic"><use href="#i-order"/></svg>订单</div>
+      <div><svg class="ic"><use href="#i-cart"/></svg>进货</div>
+      <div><span class="bdg">2</span><svg class="ic"><use href="#i-chat"/></svg>消息</div>
+      <div class="on"><svg class="ic"><use href="#i-user"/></svg>我的</div>
+    </div>
+    ${state.page==='auth'?authPage():''}
+    ${state.notice?noticePop():''}
+  </div>`;
+}
+function noticePop(){
+  return `<div class="npop"><div class="ncard">
+    <div class="nh">资质授权通知</div>
+    <div class="nb">为了合规合法，请前去[我的--资质授权]栏目进行授权。</div>
+    <div class="nf"><button onclick="closeNotice()">我知道了</button></div>
+  </div></div>`;
+}
+function authPage(){
+  const ok=state.auth==='ok',fail=state.report==='fail';
+  return `<div class="ap">
+    <div class="ap-head"><button class="ap-back" onclick="closeAuth()"><svg class="ic" style="width:18px;height:18px"><use href="#i-back"/></svg></button><b>资质授权</b></div>
+    <div class="ap-body">
+      ${fail?`<div class="reportfail">
+        <div class="rf-title">上报失败,重新上报</div>
+        <div class="rf-reason">失败原因：证件信息校验未通过，许可证编号与平台已有记录重复，请核对证件信息后重新上报</div>
+        <div class="rf-tip">请点击下方【重新上报】再次上报</div>
+      </div>`:`
+      ${authBanner()}
+      ${ok?`<div class="apcard qrok">
+        <div class="okline"><svg class="ic"><use href="#i-check"/></svg>电子营业执照授权已完成</div>
+        <p>门店资质信息已可正常上报至市场监管服务端；如经营者或营业执照信息发生变更，请联系平台重新发起授权。</p>
+      </div>`:`<div class="qrwrap">
+        <div class="qrname">老潼关肉夹馍 · 电子营业执照授权</div>
+        <div class="qrbox">${qrSvg()}</div>
+        <div class="qrtip">保存二维码后，通过微信识别二维码完成授权</div>
+      </div>`}
+      <div class="apcard">
+        <h3><svg class="ic"><use href="#i-shield"/></svg>电子营业执照授权</h3>
+        <p>为保障商户合规合法经营，商户需完成电子营业执照授权。完成授权后，门店信息方可上报至市场监管服务端。</p>
+        ${ok?'':`<div class="sub-h">操作指引</div>
+        <div class="step"><span class="no">1</span><div class="tx">点击下方<b>【保存二维码到相册】</b>，保存授权二维码。</div></div>
+        <div class="step"><span class="no">2</span><div class="tx">打开<b>微信</b>「扫一扫」，从相册选择该二维码。</div></div>
+        <div class="step"><span class="no">3</span><div class="tx">按提示完成<b>电子营业执照授权</b>。</div></div>
+        <div class="step"><span class="no">4</span><div class="tx">返回APP后状态自动刷新为「已授权」；未刷新可点<b>【我已授权，刷新状态】</b>。</div></div>`}
+      </div>`}
+    </div>
+    <div class="ap-foot">${fail
+      ?`<button class="ap-btn" onclick="retryReport()">重新上报</button>`
+      :ok
+      ?`<button class="ap-btn" onclick="closeAuth()">返回</button>`
+      :`<button class="ap-btn" onclick="saveQr()">保存二维码到相册</button>
+        <button class="ap-btn ghost" onclick="refreshAuth()">我已授权，刷新状态</button>`}</div>
+  </div>`;
+}
+/* ---- 授权状态：仅「未授权」「已授权」两态 ---- */
+function authRowHtml(){
+  return state.auth==='ok'
+    ?'<span class="rt green">已授权</span>'
+    :'<span class="rt red">未合规合法，请务必完成授权</span>';
+}
+function authBanner(){
+  return state.auth==='ok'
+    ?'<div class="st-banner yes"><svg class="ic"><use href="#i-check"/></svg>当前门店已完成电子营业执照授权</div>'
+    :'<div class="st-banner no"><svg class="ic"><use href="#i-warn"/></svg>当前门店尚未完成电子营业执照授权</div>';
+}
+/* 二维码：单文件离线可用，按固定种子生成示意图案 */
+function qrSvg(){
+  const N=25,u=6,pad=14,total=N*u+pad*2;
+  let seed=20261204;
+  const rnd=()=>{seed=(seed*1103515245+12345)&0x7fffffff;return seed/0x7fffffff;};
+  const inF=(x,y)=>((x<8&&y<8)||(x>N-9&&y<8)||(x<8&&y>N-9));
+  let mods='';
+  for(let y=0;y<N;y++)for(let x=0;x<N;x++){
+    if(inF(x,y))continue;
+    if(rnd()>0.5)mods+=`<rect x="${pad+x*u}" y="${pad+y*u}" width="${u}" height="${u}"/>`;
+  }
+  const fp=(ox,oy)=>`<rect x="${pad+ox*u}" y="${pad+oy*u}" width="${7*u}" height="${7*u}"/>`
+    +`<rect x="${pad+(ox+1)*u}" y="${pad+(oy+1)*u}" width="${5*u}" height="${5*u}" fill="#fff"/>`
+    +`<rect x="${pad+(ox+2)*u}" y="${pad+(oy+2)*u}" width="${3*u}" height="${3*u}"/>`;
+  return `<svg viewBox="0 0 ${total} ${total}" role="img" aria-label="电子营业执照授权二维码">
+    <rect width="${total}" height="${total}" fill="#fff"/>
+    <g fill="#111">${fp(0,0)}${fp(N-7,0)}${fp(0,N-7)}${mods}</g></svg>`;
+}
+function openAuth(){state.page='auth';state.report=state.reportDemo;renderPhone();}
+function closeAuth(){state.page='mine';state.report='idle';renderPhone();}
+function retryReport(){state.report=state.reportDemo;renderPhone();toast(state.report==='ok'?'重新上报成功':'上报失败,请重新上报');}
+function saveQr(){toast('二维码已保存到相册，请打开微信「扫一扫」，从相册选择该二维码');}
+function refreshAuth(){
+  toast('正在刷新授权状态…');
+  setTimeout(()=>{
+    state.auth='ok';
+    /* 授权成功统一回填（不分是否走变更上报）：读取电子营业执照[住所] → 资质表与门店 */
+    const r=syncLicenseAddr(byId('31007'));
+    renderPhone();
+    toast(r.empty?'授权成功，电子营业执照住所为空，本次未回填'
+      :r.changed?'授权成功，已按电子营业执照回填门店住所'
+      :'授权成功，门店住所与电子营业执照一致');
+  },700);
+}
+function closeNotice(){state.notice=false;renderPhone();}
+function mockChange(){
+  if(state.prov!=='nx'){toast('仅宁夏门店需要执行资质变更上报');return;}
+  const st=byId('31007');if(st){st.auth=0;st.reAuth=true;}
+  state.auth='none';state.notice=true;
+  document.querySelectorAll('#segAuth button').forEach(x=>x.classList.toggle('on',x.dataset.v==='none'));
+  renderPhone();
+  toast('已执行【资质变更上报】，并推送「资质授权通知」，需重新授权');
+}
+function resetApp(){
+  state.auth='none';
+  state.notice=false;state.page='mine';
+  state.prov='nx';state.report='idle';state.reportDemo='ok';
+  document.querySelectorAll('#segProv button').forEach(x=>x.classList.toggle('on',x.dataset.v==='nx'));
+  document.querySelectorAll('#segAuth button').forEach(x=>x.classList.toggle('on',x.dataset.v==='none'));
+  document.querySelectorAll('#segReport button').forEach(x=>x.classList.toggle('on',x.dataset.v==='ok'));
+  renderPhone();
+}
+
+/* ================= 通用 ================= */
+let tt=null;
+function toast(msg){
+  const el=document.getElementById('toast');
+  el.textContent=msg;el.classList.add('on');
+  clearTimeout(tt);tt=setTimeout(()=>el.classList.remove('on'),2200);
+}
+function render(){renderAdmin();renderPhone();}
+document.querySelectorAll('.tabs button').forEach(b=>{
+  b.onclick=()=>{
+    document.querySelectorAll('.tabs button').forEach(x=>x.classList.remove('on'));
+    b.classList.add('on');
+    state.stage=b.dataset.stage;
+    document.getElementById('stage-admin').classList.toggle('on',state.stage==='admin');
+    document.getElementById('stage-app').classList.toggle('on',state.stage==='app');
+  };
+});
+/* ---- 表头问号提示：仅悬停显示，固定定位，不参与页面布局 ---- */
+const TIP=document.createElement('div');
+TIP.className='tipbox';
+document.body.appendChild(TIP);
+function showTip(el){
+  const t=el.getAttribute('data-tip');
+  if(!t)return;
+  TIP.textContent=t;
+  TIP.classList.remove('on');
+  TIP.style.left='0px';
+  TIP.style.top='0px';
+  const r=el.getBoundingClientRect();
+  const w=TIP.offsetWidth,h=TIP.offsetHeight;
+  let left=r.left+r.width/2-w/2;
+  left=Math.max(8,Math.min(left,window.innerWidth-w-8));
+  let top=r.bottom+8,up=false;
+  if(top+h>window.innerHeight-8){top=r.top-h-8;up=true;}
+  TIP.style.left=left+'px';
+  TIP.style.top=top+'px';
+  TIP.style.setProperty('--ax',(r.left+r.width/2-left)+'px');
+  TIP.classList.toggle('up',up);
+  TIP.classList.add('on');
+}
+function hideTip(){TIP.classList.remove('on');}
+document.addEventListener('mouseover',e=>{const el=e.target.closest('.qh2');if(el)showTip(el);});
+document.addEventListener('mouseout',e=>{const el=e.target.closest('.qh2');if(el)hideTip();});
+document.addEventListener('focusin',e=>{const el=e.target.closest('.qh2');if(el)showTip(el);});
+document.addEventListener('focusout',e=>{const el=e.target.closest('.qh2');if(el)hideTip();});
+window.addEventListener('scroll',hideTip,true);
+
+/* ---- 筛选：地区省/市/区县联动 + 小镇下拉 ---- */
+const $=id=>document.getElementById(id);
+const cityOptions=()=>state.sel.p?Object.keys(REGIONS[state.sel.p]||{}):Object.keys(REGIONS).flatMap(k=>Object.keys(REGIONS[k]));
+function distOptions(){
+  const p=state.sel.p,c=state.sel.c;
+  if(!p)return [];
+  if(!c)return Object.values(REGIONS[p]).flat();
+  return REGIONS[p][c]||[];
+}
+function fillSels(){
+  const sp=$('selProv'),sc=$('selCity'),sd=$('selDist');
+  sp.innerHTML='<option value="">全部省份</option>'+Object.keys(REGIONS).map(p=>`<option value="${p}"${p===state.sel.p?' selected':''}>${p}</option>`).join('');
+  sc.innerHTML='<option value="">全部城市</option>'+cityOptions().map(c=>`<option value="${c}"${c===state.sel.c?' selected':''}>${c}</option>`).join('');
+  const ds=distOptions();
+  sd.innerHTML='<option value="">全部区县</option>'+ds.map(d=>`<option value="${d}"${d===state.sel.d?' selected':''}>${d}</option>`).join('');
+  sd.disabled=!ds.length;
+}
+const regionMatch=t=>(!state.sel.p||t.p===state.sel.p)&&(!state.sel.c||t.c===state.sel.c)&&(!state.sel.d||t.d===state.sel.d);
+function townOptions(){
+  const k=($('q').value||'').trim().toLowerCase();
+  return TOWNS.filter(regionMatch).filter(t=>!k||t.name.toLowerCase().includes(k)||t.id.toLowerCase().includes(k));
+}
+function renderPanel(open){
+  const pn=$('panel');
+  if(!open){pn.style.display='none';return;}
+  const list=townOptions();
+  pn.innerHTML=`<div class="opt ${state.townSel?'':'on'}" onclick="pickTown('')">全部小镇</div>`+
+    (list.length?list.map(t=>`<div class="opt ${state.townSel===t.id?'on':''}" onclick="pickTown('${t.id}')"><span>${t.name}</span><em>${t.id}</em></div>`).join('')
+    :'<div class="empty">无匹配小镇</div>');
+  pn.style.display='block';
+}
+function pickTown(id){
+  state.townSel=id;
+  const t=TOWNS.find(x=>x.id===id);
+  $('q').value=t?t.name:'';
+  renderPanel(false);
+}
+function syncTownByRegion(){
+  if(!state.townSel)return;
+  const t=TOWNS.find(x=>x.id===state.townSel);
+  if(!t||!regionMatch(t)){state.townSel='';$('q').value='';}
+}
+$('selProv').onchange=()=>{state.sel.p=$('selProv').value;state.sel.c='';state.sel.d='';fillSels();syncTownByRegion();};
+$('selCity').onchange=()=>{state.sel.c=$('selCity').value;state.sel.d='';fillSels();syncTownByRegion();};
+$('selDist').onchange=()=>{state.sel.d=$('selDist').value;syncTownByRegion();};
+$('q').addEventListener('focus',()=>renderPanel(true));
+$('q').addEventListener('input',()=>{state.townSel='';renderPanel(true);});
+$('q').addEventListener('keydown',e=>{if(e.key==='Enter'){renderPanel(false);$('btnQuery').click();}});
+$('caret').addEventListener('click',e=>{e.stopPropagation();const open=$('panel').style.display!=='block';renderPanel(open);});
+document.addEventListener('click',e=>{if(!e.target.closest('#combo'))renderPanel(false);});
+$('btnQuery').onclick=()=>{
+  const a={...state.sel};
+  a.town=state.townSel;
+  a.txt=a.town?'':($('q').value||'').trim();
+  state.applied=a;state.town=null;renderAdmin();renderPanel(false);
+};
+$('btnReset').onclick=()=>{
+  state.sel={...DEF_SEL};state.townSel='';$('q').value='';
+  fillSels();renderPanel(false);
+  state.applied={...DEF_SEL,town:'',txt:''};state.town=null;renderAdmin();
+};
+document.getElementById('segProv').onclick=e=>{
+  const b=e.target.closest('button');if(!b)return;
+  document.querySelectorAll('#segProv button').forEach(x=>x.classList.remove('on'));
+  b.classList.add('on');state.prov=b.dataset.v;
+  state.page='mine';renderPhone();
+};
+document.getElementById('segAuth').onclick=e=>{
+  const b=e.target.closest('button');if(!b)return;
+  document.querySelectorAll('#segAuth button').forEach(x=>x.classList.remove('on'));
+  b.classList.add('on');
+  state.auth=b.dataset.v;
+  renderPhone();
+};
+document.getElementById('segReport').onclick=e=>{
+  const b=e.target.closest('button');if(!b)return;
+  document.querySelectorAll('#segReport button').forEach(x=>x.classList.remove('on'));
+  b.classList.add('on');
+  state.reportDemo=b.dataset.v;
+  if(state.page==='auth')state.report=state.reportDemo;
+  renderPhone();
+};
+document.getElementById('btnDl').onclick=()=>{
+  const b64=document.getElementById('prdData').textContent.trim();
+  const bin=atob(b64);const bytes=new Uint8Array(bin.length);
+  for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
+  const md=new TextDecoder('utf-8').decode(bytes);
+  const blob=new Blob([md],{type:'text/markdown;charset=utf-8'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');a.href=url;a.download='宁夏资质授权与门店手动上报_PRD_V2.2.md';
+  document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),3000);
+};
+fillSels();
+render();
+</script>
+</body>
+</html>
