@@ -1,0 +1,17 @@
+{
+  "name": "商家APP员工管理 · 需求文档",
+  "source_identity": "商家APP员工管理_2026-12-04",
+  "source_archive": "2026年需求文档/商家APP员工管理_2026-12-04/",
+  "version": "V1.0（2026-12-07 修订）",
+  "mode": "read-only",
+  "slug": "merchant-employee-20261204",
+  "files_sha256": {
+    "index.html": "7f16eb74f27e3a6b5db3bb3b454ccd5fa14a43101aead876baa595a95ec82ed9",
+    "商家APP员工管理_联动评审.html": "7f16eb74f27e3a6b5db3bb3b454ccd5fa14a43101aead876baa595a95ec82ed9",
+    "商家APP员工管理_PRD_V1.0.md": "30122f47365a092083256789f15970674d96d3cbd73adab68ad15b759432fb3b"
+  },
+  "source_files_sha256": {
+    "商家APP员工管理_PRD_V1.0.md": "30122f47365a092083256789f15970674d96d3cbd73adab68ad15b759432fb3b",
+    "商家APP员工管理_联动评审.html": "7f16eb74f27e3a6b5db3bb3b454ccd5fa14a43101aead876baa595a95ec82ed9"
+  }
+}
