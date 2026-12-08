@@ -6,12 +6,12 @@
   "mode": "read-only",
   "slug": "merchant-employee-20261204",
   "files_sha256": {
-    "index.html": "9a3663738a8cd63f5b3886fec0f788b7a683dc274833854a2dcdb87f839e5232",
-    "商家APP员工管理_联动评审.html": "9a3663738a8cd63f5b3886fec0f788b7a683dc274833854a2dcdb87f839e5232",
-    "商家APP员工管理_PRD_V1.0.md": "f4182010527c7bd7f22aca95bbc4fbcac4cfba9d78646713f02b7f61adf5067f"
+    "index.html": "348fed6da45839200b95b89710f18e6d79084f41204750a65ffe5d08afcd03a6",
+    "商家APP员工管理_联动评审.html": "348fed6da45839200b95b89710f18e6d79084f41204750a65ffe5d08afcd03a6",
+    "商家APP员工管理_PRD_V1.0.md": "aea4ccdf3f7b2d8d44a664d6e5c80c7621a3e0ed833aa5be6f475c59300e66a7"
   },
   "source_files_sha256": {
-    "商家APP员工管理_PRD_V1.0.md": "f4182010527c7bd7f22aca95bbc4fbcac4cfba9d78646713f02b7f61adf5067f",
-    "商家APP员工管理_联动评审.html": "9a3663738a8cd63f5b3886fec0f788b7a683dc274833854a2dcdb87f839e5232"
+    "商家APP员工管理_PRD_V1.0.md": "aea4ccdf3f7b2d8d44a664d6e5c80c7621a3e0ed833aa5be6f475c59300e66a7",
+    "商家APP员工管理_联动评审.html": "348fed6da45839200b95b89710f18e6d79084f41204750a65ffe5d08afcd03a6"
   }
 }
