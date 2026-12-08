@@ -1,0 +1,17 @@
+{
+    "name":  "一口价配送半径与超距计费 · 需求文档",
+    "source_identity":  "一口价配送半径与超距计费_2026-12-07",
+    "source_archive":  "2026年需求文档/一口价配送半径与超距计费_2026-12-07/",
+    "version":  "V1.0（2026-12-08 修订）",
+    "mode":  "read-only",
+    "slug":  "fixed-price-radius-20261207",
+    "files_sha256":  {
+                         "index.html":  "88f722c70701dd0b54d48d6495d19865baa51349d657c87e2c4c22fb830204f2",
+                         "一口价配送半径与超距计费_联动评审.html":  "88f722c70701dd0b54d48d6495d19865baa51349d657c87e2c4c22fb830204f2",
+                         "一口价配送半径与超距计费_PRD_V1.0.md":  "57299f62815b082fa7b81072ba1affafde8aaaba9f111badc0a799309b2d1c84"
+                     },
+    "source_files_sha256":  {
+                                "一口价配送半径与超距计费_PRD_V1.0.md":  "57299f62815b082fa7b81072ba1affafde8aaaba9f111badc0a799309b2d1c84",
+                                "一口价配送半径与超距计费_联动评审.html":  "88f722c70701dd0b54d48d6495d19865baa51349d657c87e2c4c22fb830204f2"
+                            }
+}

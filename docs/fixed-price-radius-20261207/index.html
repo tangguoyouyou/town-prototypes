@@ -1,0 +1,1587 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>一口价配送半径与超距计费 · 原型与需求联动评审</title>
+<style>
+:root{--rv-brand:#ff6b20;--rv-soft:#fff3eb;--rv-ink:#252c38;--rv-muted:#78818f;--rv-line:#e6e8ed;--rv-bg:#f2f3f6}
+*{box-sizing:border-box}body{margin:0;color:var(--rv-ink);background:var(--rv-bg);font:14px/1.65 "Microsoft YaHei",-apple-system,BlinkMacSystemFont,sans-serif;height:100dvh;display:flex;flex-direction:column;overflow:hidden}
+button,input,select{font:inherit}button{cursor:pointer}button:disabled{cursor:not-allowed}
+button:focus-visible,input:focus-visible,select:focus-visible,[tabindex]:focus-visible{outline:3px solid #2563eb;outline-offset:2px}
+button{border:1px solid var(--rv-line);border-radius:7px;padding:7px 13px;background:#fff;color:inherit}
+h1,h2,h3,p{margin:0}[hidden]{display:none!important}
+.rv-top{min-height:66px;flex-shrink:0;display:flex;gap:14px;align-items:center;padding:12px 24px;background:#fff;border-bottom:1px solid var(--rv-line)}
+.rv-logo{background:var(--rv-brand);color:#fff;width:38px;height:38px;border-radius:11px;display:grid;place-items:center;font-weight:800;flex-shrink:0}
+.rv-top h1{font-size:17px}.rv-sub{color:var(--rv-muted);font-size:12px}
+.rv-status{margin-left:auto;border:1px solid #fed5b9;background:var(--rv-soft);color:#b44b16;border-radius:20px;padding:4px 12px;font-size:12px;white-space:nowrap}
+.rv-toolbar{display:flex;gap:10px;align-items:center;padding:8px 24px;background:#fff;border-bottom:1px solid var(--rv-line);min-height:54px;flex-shrink:0;flex-wrap:wrap}
+.rv-tabs{display:flex;gap:4px;flex-wrap:wrap}
+.rv-tabs button{border-color:transparent;background:transparent;color:#626b79;padding:6px 12px}
+.rv-tabs button[aria-pressed=true]{color:#cf5318;background:var(--rv-soft);font-weight:bold}
+.rv-tabs #document-tab{border-left:1px solid #e1d4c7;border-radius:0;margin-left:6px;padding-left:18px}
+.rv-tabs #document-tab[aria-pressed=true]{border-radius:6px}
+.rv-tools{display:flex;align-items:center;gap:12px;margin-left:auto;white-space:nowrap;font-size:12px;color:var(--rv-muted);flex-wrap:wrap}
+.rv-tools label{cursor:pointer;display:flex;gap:5px;align-items:center}
+.rv-context{display:flex;gap:16px;align-items:center;padding:9px 24px;background:#fafbfc;border-bottom:1px solid var(--rv-line);flex-shrink:0;font-size:12px;flex-wrap:wrap}
+.rv-page-picker{display:flex;gap:8px;align-items:center;min-width:0;white-space:nowrap}
+.rv-page-picker select{max-width:320px;min-width:160px}
+.rv-context select,.rv-jump-label select{padding:6px 9px;border:1px solid var(--rv-line);background:#fff;border-radius:6px;color:var(--rv-ink);min-width:0}
+.rv-context-hint{color:var(--rv-muted);flex:1}
+.rv-mode,.rv-reading{display:flex;gap:3px;background:#eef0f4;padding:3px;border-radius:8px}
+.rv-mode button,.rv-reading button{background:transparent;border-color:transparent;padding:5px 11px;font-size:12px;color:#667181;white-space:nowrap}
+.rv-mode button[aria-pressed=true],.rv-reading button[aria-pressed=true]{background:#fff;color:#b44b16;box-shadow:0 1px 4px #0001;font-weight:bold}
+.rv-workspace{--rv-doc-width:440px;display:grid;grid-template-columns:minmax(0,1fr) 10px var(--rv-doc-width);flex:1;min-height:0;min-width:0}
+.rv-canvas{padding:22px 24px 48px;min-width:0;min-height:0;overscroll-behavior:contain;overflow:auto;scroll-behavior:smooth}
+.rv-docs{border-left:0;background:#fffbf2;padding:0;display:flex;flex-direction:column;min-width:0;min-height:0;overflow:hidden}
+.rv-doc-head{padding:16px 18px 12px;background:#fffbf2;border-bottom:1px solid #eddcc2;flex-shrink:0;z-index:3}
+.rv-doc-heading{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.rv-doc-heading h2{font-size:15px}.rv-kbd{font-size:11px;border:1px solid #e9dac4;border-radius:4px;color:#9b876d;padding:0 5px}
+.rv-search-row{display:flex;position:relative}
+.rv-search{width:100%;border:1px solid #ecd6bb;background:#fff;border-radius:7px;font-size:13px;padding:9px 36px 9px 10px;outline:none}
+.rv-search::-webkit-search-cancel-button{display:none}
+#clear-search{position:absolute;right:3px;top:3px;border:0;background:transparent;padding:2px 8px;font-size:20px;color:#967b5f}
+.rv-reading{margin-top:10px}.rv-reading button{flex:1;padding:5px 4px}
+.rv-jump-label{display:flex;gap:8px;align-items:center;font-size:11px;color:#917a61;margin-top:10px}
+.rv-jump-label select{flex:1;width:0;font-size:12px}
+.rv-progress{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px}
+.rv-count{margin:0;font-size:11px;color:#917a61}.rv-progress>div{display:flex;gap:4px}
+.rv-progress button{padding:2px 8px;font-size:11px}.rv-progress button:disabled{opacity:.4}
+.rv-selection-hint{color:#9a744d;font-size:11px;margin-top:7px;overflow-wrap:anywhere}
+.rv-doc-body{padding:16px 18px 28px;overflow:auto;min-height:0;overscroll-behavior:contain;scroll-behavior:smooth}
+.rv-intro{display:flex;justify-content:space-between;gap:16px;margin-bottom:18px;align-items:center}
+.rv-intro h2{font-size:16px}.rv-pill{font-size:11px;border-radius:4px;padding:3px 8px;background:#fff;color:#7b818c;border:1px solid var(--rv-line)}
+.rv-section{margin-bottom:28px;scroll-margin-top:20px}
+.rv-section-title{display:flex;align-items:center;gap:9px;font-weight:bold;margin-bottom:12px;font-size:13px}
+.rv-square{width:23px;height:23px;display:grid;place-items:center;background:var(--rv-brand);color:#fff;border-radius:5px;font-size:12px;flex-shrink:0}
+.rv-path{font-size:11px;font-weight:normal;color:var(--rv-muted)}
+.rv-stage{background:#fff;border:1px solid var(--rv-line);border-radius:12px;padding:22px;box-shadow:0 2px 6px #242e4008;overflow:visible}
+.rv-stage.mobile{padding:20px;background:#e9ecf0}
+.rv-rule{border:1px solid #eddcc2;border-radius:10px;padding:16px;background:#fffdf8;margin-bottom:12px;scroll-margin:12px;transition:border-color .15s,box-shadow .15s;cursor:pointer}
+.rv-rule.selected{border-color:var(--rv-brand);box-shadow:0 0 0 2px #ff6b2022;background:#fff}
+.rv-rule-title{display:flex;align-items:flex-start;text-align:left;gap:8px;font-weight:bold;font-size:13.5px;line-height:1.55;color:var(--rv-ink);margin:0}
+.rv-rule-number{display:inline-grid;place-items:center;min-width:23px;height:23px;padding:0 5px;background:var(--rv-brand);color:#fff;border-radius:50%;font:600 12px/1 sans-serif;flex-shrink:0;margin-top:1px}
+.rv-rule-meta{font-size:11px;color:#8b735b;margin:7px 0 6px}
+.rv-rule p,.rv-rule li{font-size:12.5px;line-height:1.8;color:#5e564c}
+.rv-rule ul{margin:5px 0 10px;padding-left:20px}
+.rv-rule h3,.rv-rule summary{font-size:12px;color:#9d5523;font-weight:bold}
+.rv-rule summary{cursor:pointer;padding:7px 0}.rv-rule details{border-top:1px solid #f2e9db;margin-top:9px}
+.rv-rule-sections{display:flex;flex-direction:column}.rv-rule-sections>section,.rv-rule-sections>details{order:3}
+.rv-lens-qa .rv-acceptance{order:0;border:1px solid #c4decf;background:#f1faf4;border-radius:7px;padding:4px 10px}
+.rv-lens-dev .rv-rules{border-left:3px solid #c4d2ef;padding-left:10px;order:0}
+.rv-lens-note{font-size:11px;color:#88735e;margin:0 0 12px}
+.rv-cases{margin:8px 0}.rv-case{padding:10px;background:#fff;border:1px solid #e3eadf;border-radius:6px;margin-top:8px}
+.rv-case b{font-size:12px;color:#1f2937}.rv-case p{margin-top:4px}.rv-case ol{margin:4px 0 6px;padding-left:18px}
+.rv-rule-footer{display:flex;justify-content:space-between;align-items:center;margin-top:10px}
+.rv-no-target{font-size:11px;color:#8b8173}
+.rv-shared{margin-top:16px;padding:14px;border:1px dashed #e4c9a5;border-radius:8px;font-size:12px;color:#886849;background:#fffaf2}
+.rv-shared summary{cursor:pointer;font-weight:bold}.rv-shared p{margin-top:8px;line-height:1.75}
+.rv-empty{padding:25px 8px;color:#947b60;font-size:13px}.rv-empty button{font-size:12px;margin-top:12px}
+.rv-rule .md-table{margin:9px 0 12px;border:1px solid #e8dbc8;border-radius:6px;overflow-x:auto;background:#fff}
+.rv-rule .md-table table{border-collapse:collapse;width:100%;font-size:12px;line-height:1.6}
+.rv-rule .md-table th,.rv-rule .md-table td{border-bottom:1px solid #f0e6d6;border-right:1px solid #f0e6d6;padding:6px 8px;text-align:left;vertical-align:top}
+.rv-rule .md-table th{background:#fdf6ea;color:#8a6a3d;font-weight:700;white-space:nowrap}
+.rv-rule .md-table tbody tr:last-child td{border-bottom:0}.rv-rule .md-table th:last-child,.rv-rule .md-table td:last-child{border-right:0}
+.rv-hotspot{position:relative;border:1px dashed transparent;border-radius:8px;transition:background .15s,outline-color .15s;scroll-margin:24px}
+.rv-hotspot.rv-hover,.rv-rule.rv-hover{outline:2px solid #4077d6;outline-offset:2px;background:#f0f6ff}
+.rv-hotspot.rv-selected{outline:2px solid var(--rv-brand);outline-offset:2px;background:#fff6ee}
+.rv-marker{position:absolute;right:-11px;top:12px;width:25px;height:25px;border:2px solid #fff;border-radius:50%;padding:0;color:#fff;background:var(--rv-brand);font-size:12px;font-weight:700;display:grid;place-items:center;line-height:1;box-shadow:0 2px 6px #df6b2444;z-index:8}
+.rv-no-markers .rv-marker{display:none}.rv-no-markers .rv-hotspot{border-color:transparent}
+.rv-splitter{cursor:col-resize;background:#f4eada;position:relative;touch-action:none}
+.rv-splitter:before{content:'';position:absolute;left:3px;top:45%;width:4px;height:36px;border-radius:4px;background:#cfb99a}
+.rv-splitter:hover,.rv-splitter:focus-visible{background:#f2d3a8}
+.rv-resizing{cursor:col-resize;user-select:none}.rv-resizing .rv-canvas,.rv-resizing .rv-doc-body{scroll-behavior:auto}
+#review-lines{position:fixed;inset:0;width:100vw;height:100dvh;pointer-events:none;z-index:20;overflow:hidden}
+#review-lines path{fill:none;stroke:#4077d6;stroke-width:2;stroke-dasharray:5 4;filter:drop-shadow(0 1px 1px #fff)}
+#review-lines circle{fill:#4077d6;stroke:#fff;stroke-width:2}
+.rv-prototype-only .rv-workspace{grid-template-columns:minmax(0,1fr)}
+.rv-prototype-only .rv-docs,.rv-prototype-only .rv-splitter,.rv-prototype-only #review-lines,.rv-prototype-only .rv-marker{display:none}
+.rv-prototype-only .rv-hotspot{outline:0;background:transparent}
+.rv-toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#253041;color:#fff;border-radius:8px;padding:11px 22px;max-width:90vw;z-index:90;box-shadow:0 6px 25px #0003;font-size:13px}
+.rv-toast:empty{display:none}
+/* Markdown 文档全文阅读区 */
+.review-document{display:grid;grid-template-columns:235px minmax(0,1fr);flex:1;min-height:0;background:#f5f7fb;overflow:hidden;color:#253b56}
+.md-sidebar{background:#fff;border-right:1px solid #e2e8f0;padding:20px 14px;overflow:auto}
+.md-sidebar h2{font-size:18px;margin:0 8px 8px}.md-sidebar p{font-size:12px;color:#7c8fa8;margin:0 8px 18px}
+.md-sidebar nav{display:grid;gap:5px}
+.md-sidebar button{background:transparent;border:0;border-radius:6px;padding:10px 12px;text-align:left;color:#48627c;cursor:pointer;font-size:13px;width:100%}
+.md-sidebar button[aria-pressed=true]{background:#eaf3ff;color:#1677ff;font-weight:600}
+.md-main{min-width:0;min-height:0;display:flex;flex-direction:column;overflow:hidden}
+.md-tools{display:flex;align-items:center;gap:8px;padding:14px 20px;background:#fff;border-bottom:1px solid #e2e8f0;flex-wrap:wrap}
+.md-tools>div{margin-right:auto}.md-tools h2{font-size:17px;margin:0 0 2px}.md-tools p{font-size:12px;color:#8191a5;margin:0}
+.md-tools label{font-size:11px;color:#71829a}.md-tools input{display:block;border:1px solid #d9e2ed;border-radius:5px;padding:7px 9px;font-size:12px;width:210px}
+.md-tools button{background:#fff;border:1px solid #d8e1ed;border-radius:5px;padding:7px 11px;color:#3b5572;font-size:12px}
+.md-result{width:100%;font-size:11px;color:#8b7e6c}.md-mobile-toc{display:none}
+.md-reading{display:grid;grid-template-columns:190px minmax(0,1fr);gap:22px;overflow:auto;padding:22px;min-height:0}
+.md-reading>nav{display:flex;flex-direction:column;gap:5px;max-height:70vh;overflow:auto;position:sticky;top:0}
+.md-reading>nav button{border:0;background:transparent;text-align:left;font-size:11.5px;color:#6c7e93;padding:4px 6px;line-height:1.55}
+.md-reading>nav button:hover{color:#1677ff;background:#eef5ff;border-radius:4px}
+.md-reading>nav .level-h3{padding-left:14px}.md-reading>nav .level-h4{padding-left:24px;font-size:11px}
+.md-content{padding:26px 32px;background:#fff;border:1px solid #e3e9f0;border-radius:8px;min-width:0;line-height:1.85;font-size:14px;overflow-wrap:anywhere}
+.md-content h1{font-size:23px;margin:0 0 12px}.md-content h2{font-size:18px;border-bottom:1px solid #edf0f5;padding-bottom:10px;margin:26px 0 12px}
+.md-content h3{font-size:15.5px;margin:20px 0 8px}.md-content h4{font-size:14px;margin:14px 0 6px;color:#374151}
+.md-content pre{white-space:pre-wrap;background:#f4f7fb;padding:14px;border-radius:6px;overflow-wrap:anywhere}
+.md-content code{font-size:12px;background:#f3f4f6;padding:1px 5px;border-radius:4px}
+.md-content blockquote{background:#eff6ff;border-left:3px solid #88baff;padding:10px 16px;margin:10px 0}
+.md-content .md-table{overflow:auto;margin:10px 0 14px}
+.md-content table{border-collapse:collapse;width:100%;font-size:12.5px}
+.md-content th,.md-content td{border:1px solid #e0e7f0;padding:8px 10px;text-align:left;vertical-align:top}
+.md-content th{background:#f5f8fc}
+.viewing-markdown #review-lines{display:none!important}
+
+/* ===== 业务原型 1：总管理后台（小镇管理 → 营销活动 → 一口价活动 → 基本配置） ===== */
+.adm-shell{border:1px solid #e2e8f0;border-radius:8px;overflow:hidden;background:#fff;display:grid;grid-template-columns:126px minmax(0,1fr);min-height:510px;font-size:12px}
+.adm-side{background:#191d24;color:#aeb6c2;padding:10px 0}
+.adm-brand{color:#fff;font-weight:700;font-size:13px;padding:4px 12px 12px;border-bottom:1px solid #2a303c;margin-bottom:6px;display:flex;align-items:center;gap:7px}
+.adm-brand i{width:22px;height:22px;border-radius:50%;background:var(--rv-brand);display:grid;place-items:center;font-style:normal;font-size:11px;flex-shrink:0}
+.adm-nav-item{padding:8px 14px;color:#aeb6c2;white-space:nowrap}
+.adm-nav-item.active{background:#262c36;color:#fff;font-weight:600;border-left:3px solid var(--rv-brand);padding-left:11px}
+.adm-right{display:flex;flex-direction:column;min-width:0;background:#f5f7fa}
+.adm-topbar{background:#fff;border-bottom:1px solid #e8ecf1;padding:7px 14px;font-size:11.5px;color:#64748b}
+.adm-tabstrip{background:#fff;border-bottom:1px solid #e8ecf1;padding:5px 12px;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.adm-tabchip{font-size:11px;color:#64748b;padding:3px 8px;border-radius:3px}
+.adm-tabchip.on{background:#ff661b;color:#fff;font-weight:600}
+.adm-workspace{display:grid;grid-template-columns:126px minmax(0,1fr);flex:1;min-height:0}
+.adm-subside{background:#fff;border-right:1px solid #eceff4;padding:10px 0;font-size:11.5px;color:#4b5563}
+.adm-subtown{padding:4px 12px 10px;font-weight:700;color:#111;border-bottom:1px solid #f1f3f6;margin-bottom:6px;font-size:11.5px}
+.adm-subitem{padding:7px 12px;color:#4b5563}
+.adm-subitem.group{color:#ff661b;font-weight:600}
+.adm-subitem.child{padding-left:22px;color:#64748b}
+.adm-subitem.child.on{background:#fff3ec;color:#ff661b;font-weight:600;border-right:3px solid #ff661b}
+.adm-content{background:#fff;padding:14px 20px 20px;min-width:0}
+.adm-ctabs{display:flex;gap:22px;border-bottom:1px solid #eceff4;margin-bottom:18px;font-size:13px;color:#64748b}
+.adm-ctabs span{padding-bottom:9px;cursor:default}
+.adm-ctabs span.on{color:#ff661b;font-weight:600;border-bottom:2px solid #ff661b;margin-bottom:-1px}
+.adm-form{max-width:560px}
+.adm-row{display:grid;grid-template-columns:116px minmax(0,1fr);gap:12px;align-items:start;padding:7px 6px;margin:2px 0}
+.adm-label{text-align:right;font-size:12px;color:#4b5563;padding-top:6px;white-space:nowrap}
+.adm-label .req{color:#ef4444;margin-right:3px}
+.adm-radios{display:flex;gap:16px;align-items:center;padding-top:5px;font-size:12px;color:#334155}
+.adm-radios label{display:inline-flex;align-items:center;gap:5px;cursor:pointer}
+.adm-radios input{accent-color:#ff661b}
+.adm-input{border:1px solid #dcdfe6;border-radius:4px;padding:6px 10px;width:100%;font-size:12px;background:#fff;color:#303133}
+.adm-input:disabled{background:#f5f7fa;color:#909399;cursor:not-allowed}
+.adm-input.err{border-color:#ef4444;background:#fef2f2}
+.adm-input-group{display:flex;align-items:stretch;width:100%}
+.adm-input-group .adm-input{border-radius:4px 0 0 4px;border-right:0}
+.adm-append{background:#f5f7fa;border:1px solid #dcdfe6;border-radius:0 4px 4px 0;padding:0 12px;display:grid;place-items:center;font-size:12px;color:#606266;white-space:nowrap}
+.adm-tip{font-size:11px;color:#909399;margin-top:5px;line-height:1.55}
+.adm-tip.warn{color:#f56c6c}
+.adm-tip em{font-style:normal;color:#ff661b}
+.adm-err{font-size:11.5px;color:#dc2626;margin-top:4px}
+.adm-thumb{width:68px;height:68px;border-radius:4px;background:linear-gradient(150deg,#ff8b3d,#ff4d1a);color:#fff;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:10px;font-weight:700;text-align:center;padding:4px}
+.adm-thumb i{position:absolute;right:-6px;top:-6px;width:15px;height:15px;border-radius:50%;background:#fff;border:1px solid #606266;color:#606266;font-style:normal;font-size:10px;display:grid;place-items:center;line-height:1}
+.adm-actions{display:flex;gap:10px;align-items:center;justify-content:center;padding-top:14px;margin-top:6px}
+.adm-btn-reset{background:#fff;border:1px solid #dcdfe6;color:#606266;padding:6px 18px;border-radius:4px;font-size:12px}
+.adm-btn-confirm{background:#ff661b;border:1px solid #ff661b;color:#fff;padding:6px 18px;border-radius:4px;font-size:12px;font-weight:600}
+.adm-link-panel{margin-top:14px;background:#fff;border:1px dashed #cbd5e1;border-radius:8px;padding:12px 14px}
+.adm-link-title{font-size:12px;font-weight:700;color:#475569;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center}
+.adm-grid-info{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:10px}
+.adm-kv{background:#f8fafc;border:1px solid #e2e8f0;border-radius:6px;padding:8px 10px}
+.adm-kv label{display:block;font-size:11px;color:#64748b;margin-bottom:4px}
+.adm-kv strong{font-size:11.5px;color:#0f172a;line-height:1.5;display:block}
+.adm-kv select,.adm-kv input{width:100%;border:1px solid #cbd5e1;border-radius:4px;padding:4px 7px;font-size:12px;background:#fff}
+
+/* ===== 业务原型 2：小镇外卖用户端（单手机 + 旁侧场景切换面板） ===== */
+.mob-layout{display:flex;gap:22px;align-items:flex-start;justify-content:center;flex-wrap:wrap}
+.mob-side{width:265px;flex-shrink:0;display:flex;flex-direction:column;gap:12px}
+.mob-panel{background:#fff;border:1px solid #dfe3ea;border-radius:10px;padding:13px 14px;box-shadow:0 2px 8px rgba(15,23,42,.04)}
+.mob-panel h4{margin:0 0 9px;font-size:12.5px;color:#1e293b;display:flex;justify-content:space-between;align-items:center}
+.mob-panel h4 span{font-size:10.5px;font-weight:normal;color:#64748b}
+.mob-btn-grid{display:flex;flex-direction:column;gap:6px}
+.mob-btn{text-align:left;padding:7px 10px;border-radius:7px;border:1px solid #e2e8f0;background:#fff;font-size:12px;color:#334155;display:flex;justify-content:space-between;align-items:center;gap:6px}
+.mob-btn:hover{border-color:#fdba74;background:#fffaf5}
+.mob-btn[aria-pressed=true]{border-color:var(--rv-brand);background:#fff3eb;color:#c2410c;font-weight:600}
+.mob-btn small{font-size:10.5px;color:#64748b;font-weight:normal}
+.mob-btn[aria-pressed=true] small{color:#c2410c}
+.mob-ctl{display:flex;flex-direction:column;gap:8px;font-size:12px;color:#475569}
+.mob-ctl label{display:flex;flex-direction:column;gap:4px}
+.mob-ctl select{border:1px solid #cbd5e1;border-radius:6px;padding:6px 8px;font-size:12px;background:#fff}
+.mob-toggle{display:flex!important;flex-direction:row!important;align-items:center;gap:7px;cursor:pointer;padding:4px 2px}
+.mob-live-box{background:#f8fafc;border:1px dashed #cbd5e1;border-radius:7px;padding:8px 10px;font-size:11.5px;color:#475569;line-height:1.65}
+.mob-live-box b{color:#0f172a}
+
+/* 手机真机框架 */
+.app-phone{width:360px;max-width:100%;height:676px;background:#f5f6fa;border:8px solid #22262e;border-radius:34px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 16px 36px rgba(25,30,40,.2);position:relative;font-size:13px;line-height:1.45;color:#222}
+.app-statusbar{height:24px;background:var(--rv-brand);color:#fff;display:flex;justify-content:space-between;align-items:center;padding:0 16px;font-size:10.5px;flex:none}
+.app-statusbar.light{background:#fff;color:#333}
+.app-nav{height:44px;flex:none;display:flex;align-items:center;justify-content:center;position:relative;background:var(--rv-brand);color:#fff;font-size:15px;font-weight:600}
+.app-nav.light{background:#fff;color:#222;border-bottom:1px solid #eef0f3}
+.app-nav .back{position:absolute;left:8px;font-size:19px;color:inherit;background:none;border:0;padding:2px 10px;line-height:1}
+.app-body{flex:1;min-height:0;overflow-y:auto;position:relative;padding-bottom:14px}
+.app-body.grad-bg{background:linear-gradient(180deg,#ff6b20 0,#ff6b20 76px,#f5f6fa 190px)}
+.app-card{background:#fff;border-radius:12px;margin:10px 12px;padding:12px 13px;box-shadow:0 2px 8px rgba(0,0,0,.03)}
+.app-phone .rv-marker{right:-4px;top:6px;width:22px;height:22px;font-size:11px}
+.m-addr-row{display:flex;justify-content:space-between;align-items:center;gap:8px;cursor:pointer;padding:2px 0}
+.m-addr-main{font-size:15.5px;font-weight:700;color:#111;line-height:1.35}
+.m-addr-sub{font-size:12.5px;color:#555;margin-top:4px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.m-addr-warn{font-size:11px;color:#e06a3b;margin-top:7px;display:flex;align-items:center;gap:4px}
+.m-addr-warn i{width:13px;height:13px;border-radius:50%;border:1px solid #e06a3b;display:inline-grid;place-items:center;font-style:normal;font-size:9px;line-height:1;flex-shrink:0}
+.m-drop-row{display:flex;justify-content:space-between;align-items:center;padding-bottom:10px;font-size:13px;color:#222}
+.m-drop-row span:last-child{color:#666;font-size:12.5px}
+.m-deliv-cards{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.m-dcard{border:1px solid #eef0f3;border-radius:9px;padding:9px 11px;text-align:left;background:#fff;transition:.15s}
+.m-dcard.on{border-color:#ff7b47;background:#fff5ef}
+.m-dcard-t{font-size:13.5px;font-weight:700;color:#222}
+.m-dcard.on .m-dcard-t{color:#e65a1f}
+.m-dcard-s{font-size:11.5px;color:#666;margin-top:3px}
+.m-dcard.on .m-dcard-s{color:#e67340}
+.m-dist-tag{background:#eff6ff;color:#1d4ed8;font-size:10.5px;padding:1px 6px;border-radius:4px;font-weight:600}
+.m-dist-tag.over{background:#fef2f2;color:#dc2626}
+.m-dist-tag.warn{background:#fff7ed;color:#c2410c}
+.m-extra-list{display:flex;flex-direction:column}
+.m-extra-row{display:flex;justify-content:space-between;align-items:center;padding:8px 0;font-size:13px;color:#222}
+.m-extra-row .val{font-size:12.5px;color:#999}.m-extra-row .val.orange{color:#ff6b20}
+.m-safe-bar{background:#fff;border-top:1px solid #f1f2f5;padding:7px 12px 2px;text-align:center;font-size:11.5px;color:#3ba72c;display:flex;align-items:center;justify-content:center;gap:5px;flex:none}
+.m-safe-ico{width:14px;height:14px;border-radius:4px;background:#3ba72c;color:#fff;font-size:9px;display:inline-grid;place-items:center;font-weight:700}
+.m-edittime-tip{background:#fff2ea;color:#d95a2b;padding:9px 14px;font-size:12px}
+.m-edittime-wrap{padding:16px 12px;display:flex;flex-direction:column;gap:10px}
+.m-edittime-opt{border:1px solid #e5e7eb;border-radius:9px;background:#fff;padding:12px 14px;display:flex;justify-content:space-between;align-items:center;font-size:13.5px;color:#222;width:100%;text-align:left}
+.m-edittime-opt.on{border-color:#ff7b47;background:#fff4ee;color:#e65a1f}
+.m-edittime-opt b{font-weight:700}.m-edittime-opt span{font-size:12.5px;color:#666}
+.m-edittime-opt.on span{color:#e67340}
+.m-edittime-submit{margin:34px 20px 0;width:calc(100% - 40px);height:42px;border-radius:22px;background:linear-gradient(135deg,#ff7426,#ff5b1f);color:#fff;font-size:14.5px;font-weight:600;border:0}
+.m-eaddr-card{background:#fff;margin:10px 12px 14px;border-radius:10px;padding:12px 14px}
+.m-eaddr-sec{font-size:12px;color:#666;padding:10px 0 6px}
+.m-eaddr-sec.orange{color:#e0632c;padding-top:2px}
+.m-eaddr-cur{padding:4px 0 12px;border-bottom:1px solid #f1f2f5}
+.m-eaddr-row{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid #f3f4f6;cursor:pointer}
+.m-eaddr-row:last-child{border-bottom:0}
+.m-eaddr-row.disabled{cursor:not-allowed}
+.m-eaddr-row.disabled .m-addr-main{color:#b0b5bd}
+.m-eaddr-row.disabled .m-addr-sub{color:#c4c9d1}
+.m-eaddr-row.disabled .m-radio{border-color:#e5e7eb}
+.m-eaddr-row.selected .m-radio{border-color:#ff6b20;background:#ff6b20}
+.m-eaddr-row.selected .m-radio:after{content:'';width:6px;height:6px;border-radius:50%;background:#fff}
+.m-edit-pen{color:#9ca3af;font-size:15px;padding:4px;flex-shrink:0;background:none;border:0}
+.m-shop-head{display:flex;justify-content:space-between;align-items:center;padding-bottom:10px;border-bottom:1px solid #f1f2f5}
+.m-shop-name{font-size:13.5px;font-weight:700;display:flex;align-items:center;gap:6px}
+.m-shop-logo{width:22px;height:22px;border-radius:5px;background:linear-gradient(135deg,#ff8c42,#ff4d20);color:#fff;font-size:11px;display:grid;place-items:center;font-weight:700}
+.m-deliv-badge{font-size:10.5px;color:#ff6b20;border:1px solid #fdba74;border-radius:4px;padding:1px 6px}
+.m-deliv-badge.self{color:#0f766e;border-color:#99f6e4;background:#f0fdfa}
+.m-goods{display:flex;gap:10px;padding:11px 0;border-bottom:1px solid #f1f2f5}
+.m-goods-img{width:54px;height:54px;border-radius:8px;background:linear-gradient(135deg,#fde68a,#f97316);display:grid;place-items:center;color:#fff;font-size:20px;flex-shrink:0}
+.m-goods-info{flex:1;min-width:0}.m-goods-title{font-weight:700;font-size:13.5px}
+.m-goods-meta{font-size:11.5px;color:#888;margin-top:2px}
+.m-goods-price{text-align:right}.m-goods-price b{font-size:15px;color:#111}.m-goods-price s{display:block;font-size:11px;color:#999}
+.m-fee-row{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid #f3f4f6}
+.m-fee-left{display:flex;align-items:center;gap:5px;flex-wrap:wrap;font-size:13px}
+.m-qbtn{width:17px;height:17px;border-radius:50%;border:1px solid #9ca3af;background:#fff;color:#6b7280;font-size:11px;padding:0;display:inline-grid;place-items:center;line-height:1}
+.m-tag-free{background:#fff3eb;color:#ea580c;font-size:10.5px;padding:1px 6px;border-radius:4px;font-weight:600}
+.m-tag-over{background:#f3f4f6;color:#64748b;font-size:10.5px;padding:1px 6px;border-radius:4px}
+.m-fee-right{text-align:right;white-space:nowrap}
+.m-fee-right s{font-size:11.5px;color:#9ca3af;margin-right:5px}.m-fee-right b{font-size:15px;color:#111}
+.m-sub-tip{background:#fff4ec;color:#ea580c;font-size:11px;padding:4px 8px;border-radius:5px;margin:-4px 0 8px;display:inline-block;font-weight:600}
+.m-weather-note{font-size:11px;color:#94a3b8;background:#f8fafc;border-radius:5px;padding:5px 8px;margin:4px 0 8px;border:1px dashed #cbd5e1}
+.m-coupon-row{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid #f3f4f6;cursor:pointer}
+.m-coupon-left{display:flex;align-items:center;gap:6px;font-size:13px}
+.m-cbadge{width:18px;height:18px;border-radius:4px;background:linear-gradient(135deg,#fc7f2b,#ff512b);color:#fff;font-size:10.5px;display:grid;place-items:center;font-weight:700}
+.m-coupon-val{font-size:12.5px;color:#ef4444;font-weight:600}
+.m-coupon-val.none{color:#94a3b8;font-weight:normal}
+.m-subtotal{display:flex;justify-content:flex-end;align-items:baseline;gap:6px;padding-top:10px}
+.m-subtotal span{font-size:12px;color:#666}.m-subtotal b{font-size:18px;color:#111}
+.m-paybar{height:54px;flex:none;background:#fff;display:flex;align-items:center;justify-content:flex-end;gap:14px;padding:0 14px 4px}
+.m-pay-amt{font-size:13px;color:#333}.m-pay-amt b{font-size:21px;color:#ef4444;margin-left:2px;font-weight:700}
+.m-pay-btn{background:linear-gradient(135deg,#ff7426,#ff5b1f);color:#fff;border:0;border-radius:24px;padding:10px 34px;font-size:14.5px;font-weight:700}
+.m-pay-btn.disabled{background:#cbd5e1;color:#fff}
+.m-old-banner{background:#fef2f2;color:#b91c1c;border:1px solid #fecaca;border-radius:8px;padding:7px 10px;margin:8px 12px 0;font-size:11.5px;line-height:1.5}
+/* 选址 / 修改地址页 */
+.m-edit-tip{background:#fff7ed;color:#c2410c;padding:9px 14px;font-size:12px;border-bottom:1px solid #fed7aa;font-weight:600}
+.m-sec-head{font-size:11.5px;color:#64748b;padding:10px 14px 5px;font-weight:600}
+.m-sec-head.warn{color:#c2410c}
+.m-addr-item{background:#fff;margin:0 12px 8px;padding:11px 12px;border-radius:10px;display:flex;gap:10px;align-items:flex-start;border:1px solid #eef0f3;cursor:pointer}
+.m-addr-item.selected{border-color:#ff6b20;background:#fffaf5}
+.m-addr-item.disabled{opacity:.62;background:#f8fafc;cursor:not-allowed}
+.m-radio{width:17px;height:17px;border-radius:50%;border:1.5px solid #cbd5e1;margin-top:2px;flex-shrink:0;display:grid;place-items:center}
+.m-addr-item.selected .m-radio{border-color:#ff6b20;background:#ff6b20}
+.m-addr-item.selected .m-radio:after{content:'';width:6px;height:6px;border-radius:50%;background:#fff}
+.m-addr-reason{font-size:11px;color:#dc2626;margin-top:4px}
+.m-foot-btns{flex:none;background:#fff;border-top:1px solid #eef0f3;padding:10px 12px;display:flex;gap:10px}
+.m-foot-btns button{flex:1;border-radius:20px;padding:9px 0;font-size:13px;font-weight:600}
+.m-btn-plain{background:#fff;color:#ff6b20;border:1px solid #ff6b20}
+.m-btn-solid{background:#ff6b20;color:#fff;border:0}
+/* 订单详情页 */
+.m-map-stub{height:126px;background:linear-gradient(135deg,#e2f2e9,#d7e8f7);position:relative;padding:12px;overflow:hidden}
+.m-map-grid{position:absolute;inset:0;background-image:linear-gradient(#fff6 1px,transparent 1px),linear-gradient(90deg,#fff6 1px,transparent 1px);background-size:26px 26px}
+.m-map-bubble{position:relative;display:inline-block;background:#ff6b20;color:#fff;font-size:11.5px;font-weight:700;padding:4px 10px;border-radius:14px;box-shadow:0 3px 10px #ff6b2044}
+.m-map-pin{position:relative;margin-top:16px;font-size:11px;color:#334155;background:#ffffffdd;display:inline-block;padding:3px 8px;border-radius:6px}
+.m-pre-bar{background:#fff7ed;border:1px solid #fed7aa;color:#c2410c;margin:10px 12px 0;padding:8px 11px;border-radius:8px;font-size:11.5px;display:flex;justify-content:space-between;align-items:center;cursor:pointer;font-weight:600}
+.m-prog{display:flex;justify-content:space-between;align-items:center;margin:10px 0 12px;position:relative}
+.m-prog:before{content:'';position:absolute;left:16px;right:16px;top:12px;height:2px;background:#e5e7eb}
+.m-prog-dot{position:relative;z-index:1;width:24px;height:24px;border-radius:50%;background:#e5e7eb;color:#fff;font-size:11px;display:grid;place-items:center}
+.m-prog-dot.on{background:#ff6b20}
+.m-act-row{display:flex;gap:8px;align-items:center;position:relative}
+.m-act-btn{border:1px solid #e5e7eb;background:#fff;border-radius:16px;padding:5px 10px;font-size:11.5px;color:#374151}
+.m-more-menu{position:absolute;left:0;top:34px;background:#1f2329;color:#fff;border-radius:8px;padding:4px 0;min-width:104px;z-index:12;box-shadow:0 8px 20px #0004}
+.m-more-menu button{display:block;width:100%;text-align:left;background:none;border:0;color:#fff;padding:8px 14px;font-size:12px;border-radius:0}
+.m-more-menu button:hover{background:#333942}
+.m-snap-box{background:#f8fafc;border:1px dashed #cbd5e1;border-radius:8px;padding:8px 10px;margin-top:8px;font-size:11px;color:#475569;line-height:1.7}
+/* 手机内部弹窗与底部抽屉 */
+.m-overlay{position:absolute;inset:0;background:rgba(15,23,42,.52);z-index:30;display:flex;align-items:center;justify-content:center;padding:18px}
+.m-overlay.sheet{align-items:flex-end;padding:0}
+.m-modal{background:#fff;border-radius:14px;width:100%;max-width:296px;overflow:hidden;box-shadow:0 16px 40px #0004}
+.m-modal-hd{padding:15px 16px 6px;text-align:center;font-size:15px;font-weight:700;color:#111}
+.m-modal-bd{padding:8px 18px 16px;font-size:12.5px;color:#4b5563;line-height:1.75}
+.m-modal-ft{border-top:1px solid #eef0f3;display:flex}
+.m-modal-ft button{flex:1;border:0;border-radius:0;padding:12px;font-size:14px;font-weight:700;color:#ff6b20;background:#fff}
+.m-sheet{background:#fff;width:100%;border-radius:16px 16px 0 0;max-height:74%;display:flex;flex-direction:column;overflow:hidden}
+.m-sheet-hd{padding:13px 16px;border-bottom:1px solid #eef0f3;display:flex;justify-content:space-between;align-items:center;font-weight:700;font-size:14px}
+.m-sheet-bd{padding:12px 14px;overflow:auto;display:flex;flex-direction:column;gap:8px}
+.m-ticket{border:1px solid #fed7aa;background:#fffaf5;border-radius:9px;padding:10px 12px;display:flex;justify-content:space-between;align-items:center;cursor:pointer}
+.m-ticket.on{border-color:#ff6b20;box-shadow:0 0 0 2px #ff6b2022}
+.m-ticket b{font-size:16px;color:#ea580c}
+@media(max-width:1150px){.rv-context-hint{display:none}.rv-canvas{padding:16px}.adm-shell{grid-template-columns:1fr}.adm-side,.adm-subside{display:none}.adm-workspace{grid-template-columns:1fr}.adm-row{grid-template-columns:1fr;gap:4px}.adm-label{text-align:left;padding-top:0}}
+@media(max-width:860px){body{height:auto;min-height:100dvh;overflow:auto}.rv-workspace{display:block;flex:none}.rv-canvas,.rv-docs,.rv-doc-body{overflow:visible}.rv-docs{border-top:1px solid #e5cfb0}.rv-splitter,#review-lines{display:none}.mob-side{width:100%}.review-document{display:flex;flex-direction:column;height:auto}.md-reading{display:block;padding:14px}.md-reading>nav{display:none}.md-mobile-toc{display:flex!important;gap:8px;align-items:center;width:100%}.md-mobile-toc select{flex:1;border:1px solid #d9e2ed;padding:7px;background:#fff}}
+</style>
+</head>
+<body>
+<header class="rv-top">
+ <div class="rv-logo">PR</div>
+ <div><h1 id="review-title"></h1><div class="rv-sub" id="review-sub"></div></div>
+ <span class="rv-status">V1.0 · 本地评审稿（正式系统待确认）</span>
+</header>
+<div class="rv-toolbar">
+ <nav class="rv-tabs" id="end-nav" aria-label="按端查看"></nav>
+ <div class="rv-tools">
+  <label><input type="checkbox" id="markers" checked>标注</label>
+  <label><input type="checkbox" id="lines" checked>关联线</label>
+  <button id="reset" type="button">重置演示</button>
+ </div>
+</div>
+<div class="rv-context">
+ <label class="rv-page-picker">页面 <select id="page-filter" aria-label="按页面筛选"></select></label>
+ <span class="rv-context-hint">左侧点标注查需求 · 右侧点需求卡片/目录反向定位原型 · 业务控件均可实时操作</span>
+ <div class="rv-mode" role="group" aria-label="展示模式">
+  <button type="button" data-view="review" aria-pressed="true">联动评审</button>
+  <button type="button" data-view="prototype" aria-pressed="false">仅原型</button>
+ </div>
+</div>
+<div class="rv-workspace" id="workspace">
+ <main class="rv-canvas" id="canvas" aria-label="交互原型"></main>
+ <div id="splitter" class="rv-splitter" role="separator" tabindex="0" aria-label="调整需求面板宽度" aria-orientation="vertical" aria-valuemin="340" aria-valuemax="680" aria-valuenow="440" title="拖动调整宽度；方向键微调；双击还原"></div>
+ <aside class="rv-docs" aria-label="对应需求文档">
+  <div class="rv-doc-head">
+   <div class="rv-doc-heading"><h2>功能需求说明</h2><span class="rv-kbd">/ 搜索</span></div>
+   <div class="rv-search-row"><input type="search" id="search" class="rv-search" placeholder="搜索名称、规则、异常、文案…" aria-label="搜索当前范围需求"><button type="button" id="clear-search" aria-label="清除搜索" title="清除搜索">×</button></div>
+   <div class="rv-reading" role="group" aria-label="查阅重点">
+    <button type="button" data-lens="all" aria-pressed="true">完整需求</button>
+    <button type="button" data-lens="dev" aria-pressed="false">后端规则</button>
+    <button type="button" data-lens="frontend" aria-pressed="false">前端 UI</button>
+    <button type="button" data-lens="qa" aria-pressed="false">测试查阅</button>
+   </div>
+   <label class="rv-jump-label">需求目录 <select id="req-jump" aria-label="按需求目录跳转"></select></label>
+   <div class="rv-progress"><p id="doc-count" class="rv-count" role="status"></p><div><button id="prev-req" type="button" aria-label="上一条需求">↑</button><button id="next-req" type="button" aria-label="下一条需求">↓</button></div></div>
+   <p id="review-context" class="rv-selection-hint" role="status">点击原型标注查看对应需求；点击右侧需求标题/目录可反向定位左侧原型。</p>
+  </div>
+  <div id="doc-body" class="rv-doc-body"><div id="requirements"></div><div id="shared"></div></div>
+ </aside>
+</div>
+<svg id="review-lines" aria-hidden="true"><path></path><circle r="4"></circle><circle r="4"></circle></svg>
+<div class="rv-toast" id="toast" role="status" aria-live="polite"></div>
+<section id="review-document" class="review-document" hidden aria-label="Markdown 文档阅读">
+ <aside class="md-sidebar"><h2>Markdown 文档</h2><p>与归档 PRD 同源，按需查阅与下载</p><nav id="md-categories" aria-label="文档分类"></nav></aside>
+ <main class="md-main">
+  <div class="md-tools">
+   <div><h2 id="md-title"></h2><p id="md-hint"></p></div>
+   <label>搜索当前分类<input id="md-search" type="search" placeholder="搜索规则或需求名称"></label>
+   <button id="md-clear" type="button">清除搜索</button>
+   <button id="md-source-toggle" type="button">查看 Markdown 源码</button>
+   <button id="md-download" type="button">下载当前分类 .md</button>
+   <button id="md-download-all" type="button">下载完整 PRD .md</button>
+   <button id="md-return" type="button">返回原型</button>
+   <p id="md-result" class="md-result" role="status"></p>
+   <label class="md-mobile-toc">章节 <select id="md-section-jump" aria-label="文档章节跳转"></select></label>
+  </div>
+  <div class="md-reading" id="md-reading"><nav id="md-toc" aria-label="文档目录"></nav><article id="md-content" class="md-content"></article></div>
+ </main>
+</section>
+
+<script type="application/json" id="prd-markdown-source">"# 一口价配送半径与超距计费 PRD\n\n版本：V1.0（2026-12-08 修订 · 本地评审稿）\n\n## 1. 需求背景\n\n现网总管理后台 `小镇管理 → 一口价活动` 中已存在必填项「一口价配送半径（须大于 0）」，原规则超出该半径即不可下单。\n\n本次将「一口价配送半径」调整为**免配送费半径**：半径内继续免配送费，超出半径但在商家有效配送范围内的收货地址，按小镇【超过基础配送距离增加】标准加收超距配送费；同时将一口价可下单范围接入小镇时间分段配送半径，补齐用户端确认订单页配送费/优惠展示及订单修改地址、修改配送时间的校验规则。\n\n## 2. 本次调整目标\n\n- 【修改】**总管理后台**（`小镇管理 → 一口价活动`）：沿用现有必填字段「一口价配送半径（须大于 0）」，更新说明文案为免配送费半径。\n- 【修改】**可下单范围与时间分段校验**：最大可下单上限改由商家自定义配送区域（优先）或小镇外卖配送半径（固定 / 时间分段）控制，按预计送出时间（立即 / 预约）核验，不在范围内不可下单；预约单修改配送时间需重新核对配送半径（商家已画圈优先用门店区域），不在范围内不可修改。\n- 【新增】**超距配送费计费与优惠**：半径内免运费（0 元），超出部分不足 1 公里向上取整按 1 公里计，统一按小镇【超过基础配送距离增加】单价加价；小镇配送与商家自配送均参与；超距不叠加恶劣天气/节假日补贴，小镇配送可用运费补贴或运费券（二选一、补贴优先），满免/满减运费不可用；到店自取免配送费。\n- 【新增】**用户端确认订单页改造与旧版兼容**：新增配送费行（含 `?` 说明弹窗）、运费补贴与运费券展示，切换地址实时更新金额；旧版用户端仅限一口价配送半径内下单，并明确旧版查看/修改新版超距订单的兼容口径。\n- 【修改】**订单「更多 → 修改信息」改地址校验**：开启实际距离按实际距离测距；新地址须在配送范围内且扣除一口价配送半径后重算的超距配送费原价**小于等于**原订单超距配送费原价（优惠抵扣前）方可修改（改近不退差价），高于原价或超范围均不可修改。\n- 【新增】**收益归属**：用户实付的一口价超距配送费按履约方归属——**小镇配送订单计入小镇收益，商家自配送订单计入商家收益**。\n\n## 3. 功能需求\n\n### 3.1 菜单与页面分工\n\n| 端 | 页面 / 入口 | 业务职责 | 变更 |\n| --- | --- | --- | --- |\n| 总管理后台 | 小镇管理 → 一口价活动 | 沿用必填项「一口价配送半径（\u003e 0）」，调整语义与说明文案 | 【修改】 |\n| 小镇外卖用户端（安卓 / 微信 / 支付宝；快手仍关闭） | 一口价列表 / 下单选址页 | 超出配送范围按商家自定义区域 / 小镇配送半径（含时间分段）判定 | 【修改】 |\n| 小镇外卖用户端 | 一口价确认订单页 | 新增配送费行（含 `?` 说明弹窗）、运费补贴、运费券展示及切换地址重算；提交按预计送出时间核验范围 | 【新增/修改】 |\n| 小镇外卖用户端 | 订单详情 → 更多 → 修改信息 | 改地址校验范围与超距配送费原价（新地址须 ≤ 原订单超距配送费原价，降费不退差价）；高于原价或超范围的地址统一归入「超出配送范围」不可选，页面不展示配送费信息 | 【修改】 |\n| 小镇外卖用户端 | 订单详情 → 修改配送时间 | 预约单修改送出时间时（仅复用小镇半径时）按新时间重核配送半径，超范围禁止修改；商家已画圈优先用门店区域 | 【新增】 |\n| 商家 APP / 骑手 APP / 小镇运营商端 | 既有履约与结算 | 商家自配送同步参与超距加价；超 20 公里维持现网「用户可下单、商家接不了单」；用户实付超距配送费按履约方分别计入小镇收益（小镇配送）或商家收益（商家自配送） | 【原有/联动】 |\n\n---\n\n### 3.2 总管理后台｜小镇管理 → 一口价活动\n\n- **字段与校验**【原有/复用】：「一口价配送半径」为必填项，数值必须大于 `0`（不允许留空、填 `0` 或负数）。\n- **说明文案**【修改】：`半径内收货地址免配送费；超过该半径（且在商家可配送范围内）按小镇「超过基础配送距离增加」标准收取超距配送费（不足1公里按1公里计）；可以输入小数点后1位数值`\n- **生效范围**：修改保存后对新订单生效，不影响已下单订单。\n- **关联小镇配置**：\n  - 超距单价统一读取小镇外卖配送设置【超过基础配送距离增加】（固定价格、时间分段价格、距离分段价格三种方式下均为全局单一字段、不区分时段）；该值为 `0.00` 时超距加价为 `0.00` 元（具体前端免运费展示见 3.3 节与 3.4.1 节）。\n  - 测距随小镇配置：开启实际距离按实际导航距离计算，未开启按直线距离计算。\n  - **免运费覆盖边界**：仅在**商家未设置自定义配送区域**，且一口价配送半径 ≥ 小镇当前时段生效配送半径时，可配送范围内全部免运费；若商家已设置自定义配送区域，则以画圈区域为可配送边界，画圈内距离 ≤ 一口价配送半径免运费，画圈内距离 \u003e 一口价配送半径仍按超距公式加价。\n\n---\n\n### 3.3 小镇外卖用户端｜配送范围与时间分段校验\n\n1. **最大可下单上限优先级**（外卖配送订单）：\n   - 商家已设自定义配送区域 → 按商家自定义区域判断；\n   - 否则按小镇固定半径或时间分段半径判断（时间分段按预计送出时间匹配：立即配送取下单时间，预约配送取所选预约送出时间）。\n2. **下单选址页展示与拦截**：\n   - 顶部提示文案：`一口价商品的免费配送半径：X 公里`（`X` 取当前小镇一口价配送半径）；\n   - 可选收货地址列表不展示实际距离：计算出的超距配送费原价 `= 0`（含在免费配送半径内，或小镇超距单价为 `0.00` 元）的地址统一展示 `免运费`；超距配送费原价 `\u003e 0` 的地址仅展示 `超距离 ￥*.**`（如 `超距离 ￥1.00`），不出现 `超距离 ￥0.00`；\n   - 收货地址不在对应时段生效配送半径内，不可下单；选址页归入「`超出配送范围`」置灰不可选（不展示实际距离）；\n   - 确认订单页停留跨时段或预约时间对应的半径不含当前地址时，点击提交订单弹窗拦截：`你的收货地址不在配送范围`。\n3. **特殊边界**：\n   - 到店自取不校验配送半径；\n   - 超 20 公里维持现网「用户可下单、商家接不了单」机制不动（20 公里测距口径随小镇配置：开启实际距离按实际导航距离计算，未开启按直线距离计算；本次不新增用户端 20 公里下单拦截）。\n\n---\n\n### 3.4 小镇外卖用户端｜确认订单页计费与优惠\n\n#### 3.4.1 超距配送费计算与展示\n\n- **计费规则**：\n  - **到店自取**：不收配送费，页面不展示配送费字段；\n  - **外卖配送（小镇配送 / 商家自配送）**：\n    - **在免费配送半径内**：免配送费（`¥0.00`）；\n    - **超出免费配送半径**：按超出公里数加收超距配送费，**每超出 1 公里加收小镇【超过基础配送距离增加】对应的金额，不足 1 公里按 1 公里算**（若小镇超距单价配置为 `0.00` 元，则不收费，仍为 `¥0.00`）。\n  - **举例**：假设一口价免费配送半径为 3 公里、小镇超距单价为 1 元/公里：\n    - 距离 3 公里以内（含 3 公里）：配送费 `0` 元；\n    - 距离 3.2 公里（超出 0.2 公里，不足 1 公里按 1 公里算）：配送费 `1` 元；\n    - 距离 5 公里（超出 2 公里）：配送费 `2` 元。\n- **页面展示**【新增】（按计算出的**超距配送费原价**区分，不再仅按是否超出半径区分）：\n\n| 场景 | 配送费行展示 | 优惠区表现 |\n| --- | --- | --- |\n| 到店自取 | 不展示配送费字段 | 不展示运费补贴与运费券 |\n| 配送费原价为 `0` 元（在免费半径内，或小镇超距单价为 `0.00` 元） | `配送费 ?` + `活动免配送费` / `¥0.00` | 不展示运费补贴与运费券 |\n| 超距无优惠（超距配送费原价 `\u003e 0`） | `配送费 ?` + `超出活动配送范围` / `¥X.XX` | 小镇配送展示运费券入口；商家自配送不展示 |\n| 超距命中运费补贴（仅小镇配送且原价 `\u003e 0`） | `配送费 ?` + `配送补贴已减¥X.XX` / 划线原价 + 实付 | 自动抵扣，同单不再用运费券 |\n| 超距使用运费券（仅小镇配送且原价 `\u003e 0`） | `配送费 ?` + 划线原价 + 实付 | `券 运费券` 行支持选择/取消 |\n\n- **配送费 `?` 说明弹窗**【新增】：\n  - 标题：`一口价配送费说明`\n  - 正文（按小镇超距单价分态展示）：\n    - 当小镇超距单价大于 `0` 元：\n      1. `1. 收货地址在 X 公里内免收配送费；`\n      2. `2. 超出 X 公里后，超出部分每公里加收 Y 元（不足 1 公里按 1 公里计算）；`\n      3. `3. 超距配送费不叠加恶劣天气及节假日补贴，小镇配送订单可使用运费补贴或运费券抵扣。`\n    - 当小镇超距单价为 `0.00` 元：`当前小镇一口价活动可配送范围内免收配送费。`（不展示「每公里加收 0 元」及超距优惠条款）\n  - 按钮：`我知道了`\n- **重算与合计**：切换收货地址或配送方式时实时更新配送费、优惠及实付总额（商品一口价 + 配送费实付）。\n\n#### 3.4.2 补贴与运费优惠规则\n\n| 项目 | 一口价超距订单规则 |\n| --- | --- |\n| 恶劣天气补贴 / 节假日补贴 | **不可用（不叠加）** |\n| 运费补贴 / 运费券 | **可用**（仅限小镇配送且超距配送费原价 `\u003e 0` 时；**商家自配送不可用**）；同单二选一，运费补贴优先于运费券 |\n| 满多少免运费 / 门店满减运费 / 小镇满减运费 | **不可用** |\n\n---\n\n### 3.5 小镇外卖用户端｜订单修改地址与修改配送时间\n\n#### 3.5.1 订单详情「更多 → 修改信息」修改收货地址\n\n- **前提**：一口价外卖订单处于允许修改信息状态且剩余可修改次数 `\u003e 0`。\n- **页面结构（沿用现网「修改信息」样式）**：顶部提示 `该订单信息可修改N次，请仔细确认！`，正文仅展示「当前使用地址信息」「可选收货地址」「超出配送范围」三块，**不新增额外分组，页面不展示配送费及距离信息**；底部提供「新增地址」「确认修改」按钮。\n- **判定逻辑**：\n  1. **测距**：若小镇开启实际距离，须按**实际距离**计算（未开启按直线距离）；\n  2. **范围与配送费双重校验**：新地址须同时满足① 在原订单预计送出时间对应的配送范围内（商家已设画圈区域时优先用门店区域）；② 将新地址距离扣除原订单下单时的一口价配送半径后，剩余超距部分按原下单超距单价算出的配送费原价（优惠抵扣前）**≤ 原订单超距配送费原价（优惠抵扣前）**；\n  3. **分组归属**：同时满足两项条件的地址归入「`可选收货地址`」可点选修改；**只要超出配送范围或重算配送费原价高于原订单超距配送费原价，均统一归入「`超出配送范围`」置灰不可选**。\n  4. **降费差价与用券口径**：修改到超距配送费原价更低的收货地址时，**不退还运费差价，维持原订单实付金额与原结算口径不变**；原单已核销的运费补贴/运费券不退回、不重算；后续若发生全额退款，仍按原实付金额退还。\n- **交互取舍说明**：为沿用现网「修改信息」页面结构、不新增分组与费用展示，新地址在配送范围内但重算超距配送费原价高于原订单时，**刻意统一归入「超出配送范围」置灰不可选**，不拆分新栏目、不在地址卡片展示金额差异（研发与测试按此口径验收，不视为交互缺陷）。\n\n#### 3.5.2 订单详情修改配送时间\n\n- **前提**：一口价预约订单在推送骑手端前，经订单详情（订单状态卡片与商家卡片之间）入口「`如果需要修改预约订单的配送时间，点此修改`」进入「修改配送时间」页。\n- **页面与选项**：顶部提示 `该订单信息可修改1次，请仔细确认`，提供「**立即配送**」与「**预约配送**（选择时间）」两种配送时间二选一，下方提供「**确认修改**」按钮。\n- **判定逻辑**：\n  1. **门店画圈区域优先**：若该商家已设置画圈自定义配送区域，**优先使用门店画圈区域，不按照小镇配送半径规则处理**；\n  2. **复用小镇配送半径时**：按修改后的预计送出时间（改「立即配送」取当前时间，改「预约配送」取所选预约时间点）重新核对小镇生效配送半径（开启实际距离按实际距离计算）：\n     - **超出半径 → 不允许修改**：点击「确认修改」弹出居中模态弹窗（样式与提交订单页拦截弹窗一致）——标题 `提示`、正文 `该配送时间下你的收货地址将超出配送范围，请选择其他时间`、按钮 `确定`；点击「确定」关闭弹窗，停留当前页，可换其他时间重试；\n     - **未超出半径 → 修改成功**：订单按新的预计送出时间流转（因超距单价为全局单一字段、不随时间段变化，修改配送时间后配送费保持原订单不变）。\n\n---\n\n### 3.6 收益归属、退款与旧版兼容\n\n- **收益归属**：用户实付的一口价超距配送费按履约方归属——**小镇配送订单计入小镇收益，商家自配送订单计入商家收益**。\n- **退款与改址差价规则**：\n  - 全额退款时按原订单实付金额原路退还配送费；部分退款不退配送费；\n  - 改地址导致新地址超距配送费原价低于原订单时，不退差价，原补贴/运费券不退回、不重算。\n- **旧版用户端兼容**：\n  - **下单限制**：未升级的旧版用户端仅允许在「一口价配送半径」内下单，超出半径按原逻辑拦截，不放开超距加价；\n  - **跨版本查看与改址**：新版用户端下完带超距配送费的订单后，在旧版用户端打开订单详情可正常展示接口返回的实付配送费金额；在旧版进入「修改信息」改地址时，直接沿用服务端返回的「可选收货地址 / 超出配送范围」双分组结果（执行新校验规则），无需旧版发版即可兼容。\n\n---\n\n## 4. 待确认事项\n\n| 编号 | 待确认项 | 说明 |\n| --- | --- | --- |\n| 1 | 运营商端联动提示 | 运营商端【超过基础配送距离增加】字段旁是否同步补充一句提示「同时用于一口价超距加价」 |\n| 2 | 开发与上线状态 | 当前为 V1.0 本地评审稿，正式开发与上线时间待确认 |\n"</script>
+<script>
+const embeddedPrdMarkdown = JSON.parse(document.getElementById('prd-markdown-source').textContent || '""');
+
+const reviewData = {
+ title: '一口价配送半径与超距计费',
+ version: 'V1.0（2026-12-07 本地评审稿）',
+ documentMarkdown: embeddedPrdMarkdown,
+ ends: [
+  { id: 'admin', name: '总管理后台', device: 'desktop' },
+  { id: 'userapp', name: '小镇外卖用户端', device: 'mobile' }
+ ],
+ pages: [
+  { id: 'admin-activity', end: 'admin', name: '小镇管理 · 一口价活动配置', path: '总管理后台 → 小镇管理 → 一口价活动' },
+  { id: 'user-flow', end: 'userapp', name: '一口价下单与订单修改（单手机 5 屏切换）', path: '小镇外卖用户端（安卓 / 微信 / 支付宝小程序；快手关闭）' }
+ ],
+ documentGroups: [
+  { id: 'grp-admin', name: '总管理后台配置', hint: '小镇管理 → 一口价活动配置及关联小镇外卖配置联动', requirementIds: ['ADMIN-RADIUS', 'ADMIN-LINK'] },
+  { id: 'grp-order', name: '用户端范围与计费', hint: '时间分段配送半径联动、超距配送费计算、运费补贴与运费券', requirementIds: ['USER-RANGE', 'USER-FEE', 'USER-COUPON'] },
+  { id: 'grp-modify', name: '订单改地址与改预约时间', hint: '修改信息配送费校验（≤原价）与预约配送时间重核配送半径', requirementIds: ['USER-EDIT-ADDR', 'USER-EDIT-TIME'] },
+  { id: 'grp-global', name: '资金收益与旧版兼容', hint: '小镇收益归属、退款、订单快照、20公里边界与旧版兼容', requirementIds: ['GLOBAL-SETTLE'] }
+ ],
+ shared: [
+  { title: '两层半径定义', ends: ['admin', 'userapp'], text: '① 一口价配送半径（总后台「小镇管理 → 一口价活动」原有必填字段，须大于 0）= 免配送费半径；② 最大可下单上限 = 商家自定义配送区域（最高优先）或小镇外卖配送半径（固定半径 / 4 段时间分段半径，按预计送出时间匹配）。20 公里仍维持现网「用户可下单、商家接不了单」机制。' },
+  { title: '原型演示说明', ends: ['admin', 'userapp'], text: '总后台修改「一口价配送半径」「超过基础配送距离增加」「测距方式」并保存后，将实时联动至右侧用户端手机内重新算费；刷新页面或点击顶部「重置演示」恢复默认演示数据。' }
+ ],
+ requirements: [
+  {
+   id: 'ADMIN-RADIUS',
+   end: 'admin',
+   page: 'admin-activity',
+   title: '3.2 一口价配送半径配置与说明调整',
+   summary: '沿用总后台现有必填字段「一口价配送半径（> 0）」，将业务语义与提示文案调整为免配送费半径。',
+   common: {
+    markdown: '- 【原有/复用】「一口价配送半径」为现网已有必填项，数值必须大于 `0`（不允许留空、填 `0` 或负数，可输入小数点后 1 位数值）。\n- 【修改】说明文案更新为：`半径内收货地址免配送费；超过该半径（且在商家可配送范围内）按小镇「超过基础配送距离增加」标准收取超距配送费（不足1公里按1公里计）；可以输入小数点后1位数值`。\n- 修改保存后对新订单生效，不影响已下单订单。'
+   }
+  },
+  {
+   id: 'ADMIN-LINK',
+   end: 'admin',
+   page: 'admin-activity',
+   title: '3.2 关联小镇外卖配置联动规则',
+   summary: '超距加价统一读取小镇【超过基础配送距离增加】，测距与最大上限随小镇外卖配送配置。',
+   common: {
+    markdown: '| 关联配置项 | 业务联动规则 |\n| --- | --- |\n| 超过基础配送距离增加 | 固定价格、时间分段价格、距离分段价格三种方式下均为全局单一字段（不区分时段），统一读取（元/公里）；为 `0.00` 时超距加价为 `0.00` 元，前端按免配送费态展示 |\n| 距离计算口径 | 随小镇配置：开启实际距离按实际导航距离计算，未开启按直线距离计算 |\n| 最大可下单上限与免运边界 | 商家自定义画圈区域（优先）→ 小镇固定半径 / 时间分段半径；**仅当商家未设置自定义配送区域**且一口价半径 ≥ 当前时段半径时全免配送费；若商家画圈大于一口价半径，画圈内超出一口价半径的地址仍加价 |'
+   }
+  },
+  {
+   id: 'USER-RANGE',
+   end: 'userapp',
+   page: 'user-flow',
+   state: 'confirm',
+   title: '3.3 配送范围判定与时间分段下单拦截',
+   summary: '最大可下单上限接入小镇固定/时间分段配送半径，按预计送出时间（立即/预约）核验，不在范围内不可下单。',
+   common: {
+    markdown: '1. **范围优先级**：商家自定义配送区域（最高）→ 小镇固定半径 / 时间分段半径（立即配送按下单时间、预约配送按所选预约送出时间匹配）。\n2. **列表与选址**：下单选址页顶部提示「`一口价商品的免费配送半径：X 公里`」；地址列表不展示实际距离，免费半径内或超距费原价为 `0.00` 元时展示「`免运费`」（不出现 `超距离 ￥0.00`），超距费原价 `> 0` 时展示「`超距离 ￥*.**`」；超范围地址归入「`超出配送范围`」置灰不可选；到店自取不校验配送半径。\n3. **提交拦截**：确认订单页停留跨时段或预约时间不在配送范围内，点击提交弹窗拦截「`你的收货地址不在配送范围`」。\n4. **20 公里边界**：测距口径随小镇配置（实际/直线距离），继续维持现网「用户可下单、商家接不了单」不变。'
+   }
+  },
+  {
+   id: 'USER-FEE',
+   end: 'userapp',
+   page: 'user-flow',
+   state: 'confirm',
+   title: '3.4.1 确认订单页超距配送费计算与说明弹窗',
+   summary: '确认订单页新增配送费行与说明弹窗；半径内 0 元，超出部分不足 1 公里向上取整按 1 公里加价。',
+   common: {
+    markdown: '- **计费**：到店自取不收配送费且不展示配送费字段；外卖配送（小镇配送 / 商家自配送）在免费配送半径内 `¥0.00`，超出部分按每公里加收小镇超距单价（不足 1 公里按 1 公里算；单价为 `0.00` 元时不收费）。例：3 公里内 0 元、每超 1 公里 1 元，3.2 公里收 1 元、5 公里收 2 元。\n- **展示**：到店自取不展示配送费行与优惠区；外卖配送在免费半径内**或小镇超距单价为 `0.00` 元时**统一按免运态展示 `活动免配送费 ¥0.00`（不透出补贴/运费券）；仅超距费原价 `> 0` 时展示 `超出活动配送范围` 与金额，切换地址实时重算。\n- **说明弹窗**：点击 `?` 弹出「`一口价配送费说明`」；当超距单价大于 `0` 元时动态带入半径 X 公里与加价 Y 元，当超距单价为 `0.00` 元时仅展示「`当前小镇一口价活动可配送范围内免收配送费。`」。'
+   }
+  },
+  {
+   id: 'USER-COUPON',
+   end: 'userapp',
+   page: 'user-flow',
+   state: 'confirm',
+   title: '3.4.2 超距附加补贴与运费优惠边界',
+   summary: '超距不叠加恶劣天气/节假日补贴；小镇配送可用运费补贴或运费券（二选一），商家自配送不可用。',
+   common: {
+    markdown: '| 项目 | 一口价超距订单规则（超距配送费原价 > 0） |\n| --- | --- |\n| 恶劣天气 / 节假日补贴 | **不可用（不叠加）** |\n| 运费补贴 / 运费券 | **可用**（仅限小镇配送；**商家自配送不可用**）；同单二选一，运费补贴优先 |\n| 满免 / 门店满减 / 小镇满减运费 | **不可用** |'
+   }
+  },
+  {
+   id: 'USER-EDIT-ADDR',
+   end: 'userapp',
+   page: 'user-flow',
+   state: 'edit-addr',
+   title: '3.5.1 订单详情「更多 → 修改信息」改地址校验',
+   summary: '开启实际距离按实际距离测距；新地址配送费原价须小于等于原订单超距配送费原价（优惠抵扣前），高于原价或超范围统一归入「超出配送范围」不可选。',
+   common: {
+    markdown: '1. **测距口径**：小镇开启实际距离时须按**实际距离**计算，未开启按直线距离。\n2. **双重判定**：新地址须同时满足① 未超出原订单对应时段的配送范围（商家已画圈优先用门店区域）；② 扣除原下单一口价半径后重算的超距配送费原价 **≤ 原订单超距配送费原价（优惠抵扣前）**。\n3. **分组与展示（刻意沿用现网交互取舍）**：仅分「`可选收货地址`」与「`超出配送范围`」两组；高于原单配送费原价或超范围均统一归入「`超出配送范围`」置灰不可选，页面不展示配送费与距离信息，不新增额外栏目。\n4. **降费不退差价**：改为配送费原价更低的地址后，**不退还运费差价**，订单实付金额、已核销补贴/运费券及结算口径均维持原单不变。'
+   }
+  },
+  {
+   id: 'USER-EDIT-TIME',
+   end: 'userapp',
+   page: 'user-flow',
+   state: 'edit-time',
+   title: '3.5.2 订单详情修改配送时间校验',
+   summary: '支持改立即配送或预约配送；仅复用小镇半径时按新时间重核，商家已画圈则优先用门店区域。',
+   common: {
+    markdown: '1. 预约单在推送骑手端前经订单详情（订单状态卡片与商家卡片之间）入口进入「修改配送时间」页，顶部提示「`该订单信息可修改1次，请仔细确认`」，支持选择「立即配送」或「预约配送（选择时间）」。\n2. **门店画圈区域优先**：若商家设置了画圈自定义配送区域，优先使用门店画圈区域，不按小镇配送半径规则处理。\n3. **复用小镇配送半径时**：点击「确认修改」按新预计送出时间重核小镇生效配送半径（开实际距离按实际距离算）：\n   - **超出半径 → 不允许修改**：弹出居中模态窗（样式同提交订单拦截弹窗）「`提示 / 该配送时间下你的收货地址将超出配送范围，请选择其他时间 / 确定`」，点「确定」关闭弹窗，可换其他时间重试；\n   - **未超出半径 → 修改成功**：订单按新的预计送出时间流转。'
+   }
+  },
+  {
+   id: 'GLOBAL-SETTLE',
+   end: 'userapp',
+   page: 'user-flow',
+   locatable: false,
+   title: '3.6 收益归属、退款与旧版兼容',
+   summary: '按履约方分账（小镇配送归小镇、商家自配送归商家）；改址降费不退差价；全额退配送费、部分退款不退；旧版限半径内下单且兼容查看/改址新版超距单。',
+   common: {
+    markdown: '- **收益归属（按履约方分账）**：**小镇配送**订单的超距配送费计入**小镇收益**；**商家自配送**订单的超距配送费计入**商家收益**。\n- **退款与改址差价**：全额退款原路退还实付配送费；部分退款不退配送费；改地址导致配送费降低时**不退差价**，原补贴/运费券不退不重算。\n- **旧版兼容**：未升级旧版用户端下单仅限一口价半径内；旧版查看新版超距单正常展示实付配送费，点击「修改信息」改地址直接复用服务端双分组结果，平滑兼容。'
+   }
+  }
+ ]
+};
+
+// ===== 共享演示状态（总后台与用户端实时联动） =====
+const DEFAULT_CFG = {
+ townName: '中牟县官渡镇',
+ fpRadius: 3.0,          // 总后台：一口价配送半径（必填 > 0）
+ extraPrice: 1.0,        // 小镇外卖：超过基础配送距离增加（元/公里）
+ feeMode: '距离分段价格', // 固定价格 / 时间分段价格 / 距离分段价格（均含超距字段）
+ actualDist: true,       // 小镇是否开启实际距离
+ customArea: false,      // 模拟商家是否已设置画圈区域（优先使用门店区域）
+ weatherOn: false        // 模拟小镇开启恶劣天气补贴（+2元）
+};
+const TIME_SLOTS = {
+ '12:00': { label: '平峰 12:00（10:00~14:00）', radius: 5.0, text: '立即配送（当前 12:00）', isPre: false },
+ '12:30': { label: '预约今日 12:30（10:00~14:00）', radius: 5.0, text: '预约今日 12:30 送出', isPre: true },
+ '19:00': { label: '晚高峰 19:00（18:00~22:00）', radius: 3.5, text: '立即配送（当前 19:00）', isPre: false },
+ '19:15': { label: '预约今日 19:15（18:00~22:00）', radius: 3.5, text: '预约今日 19:15 送出', isPre: true },
+ '23:00': { label: '夜间 23:00（兜底时段4）', radius: 6.0, text: '立即配送（当前 23:00）', isPre: false },
+ '23:30': { label: '预约今日 23:30（兜底时段4）', radius: 6.0, text: '预约今日 23:30 送出', isPre: true }
+};
+const ADDR_SEED = [
+ { id: 'a1', title: '幸福小区3号楼2单元', sub: '王先生 138****1024', actualKm: 2.4, straightKm: 1.9 },
+ { id: 'a2', title: '建业春天里西门', sub: '王先生 138****1024', actualKm: 3.2, straightKm: 2.7 },
+ { id: 'a3', title: '碧桂园2期6栋801', sub: '王先生 138****1024', actualKm: 4.2, straightKm: 3.4 },
+ { id: 'a4', title: '绿博园南门商业街', sub: '王先生 138****1024', actualKm: 4.8, straightKm: 3.9 },
+ { id: 'a5', title: '万达广场A座写字楼', sub: '王先生 138****1024', actualKm: 5.6, straightKm: 4.6 },
+ { id: 'a6', title: '远郊物流产业园北门', sub: '王先生 138****1024', actualKm: 7.8, straightKm: 6.5 }
+];
+const COUPONS = [
+ { id: 'c1', name: '小镇通用运费券', amount: 2.0, tip: '一口价超距可用 · 最高抵扣 ¥2.00' },
+ { id: 'c2', name: '会员专享运费券', amount: 1.0, tip: '一口价超距可用 · 最高抵扣 ¥1.00' }
+];
+
+let cfg = { ...DEFAULT_CFG };
+let adminForm = { status: 'on', subtitle: '工作餐低至6.9元', fpRadius: '3.0', extraPrice: '1.00', feeMode: '距离分段价格', actualDist: true, err: '' };
+let mob = {
+ screen: 'confirm',      // confirm | pick-addr | order-detail | edit-addr | edit-time
+ scenario: 'over-town',
+ orderType: 'delivery',  // delivery | pickup
+ deliveryParty: 'town',  // town(小镇配送) | self(商家自配送)
+ oldClient: false,       // 旧版客户端兼容模拟
+ timeKey: '12:00',       // 对应 TIME_SLOTS
+ addrId: 'a3',           // 默认 4.2km
+ subsidyAmt: 0,          // 运费补贴金额（0 或 1.0）
+ couponId: '',           // 选中的运费券 id
+ modal: '',              // '' | 'fee-rule' | 'out-range' | 'edit-err' | 'time-err' | 'coupon-sheet' | 'time-sheet'
+ moreOpen: false,
+ editSelectedAddr: '',
+ editTimeMode: 'pre',    // immediate | pre
+ editTargetTime: '19:15',
+ editNowKey: '12:00',    // 模拟点击「立即配送」时的当前时刻
+ order: {
+  id: 'FP202612070018',
+  orderType: 'delivery',
+  addrId: 'a3',
+  timeKey: '12:30',
+  isPre: true,
+  canEditNum: 1,
+  snapFpRadius: 3.0,
+  snapExtraPrice: 1.0,
+  snapOrigFee: 2.0,
+  snapPaidFee: 1.0,
+  snapDiscountText: '运费补贴减 ¥1.00',
+  snapDeliveryParty: 'town',
+  goodsPrice: 9.9
+ }
+};
+
+function addrDist(a, useActual = cfg.actualDist) { return useActual ? a.actualKm : a.straightKm; }
+function calcOverFee(distKm, fpR = cfg.fpRadius, extraP = cfg.extraPrice) {
+ if (distKm <= fpR) return 0;
+ return Number((Math.ceil(distKm - fpR - 1e-9) * extraP).toFixed(2));
+}
+function curAddr() { return ADDR_SEED.find(a => a.id === mob.addrId) || ADDR_SEED[0]; }
+function curSlot() { return TIME_SLOTS[mob.timeKey] || TIME_SLOTS['12:00']; }
+function maxRadiusFor(timeKey, isOld = mob.oldClient) {
+ if (isOld) return cfg.fpRadius;
+ if (cfg.customArea) return 8.0; // 模拟商家自定义画圈区域（不按小镇时间分段半径限制）
+ return (TIME_SLOTS[timeKey] || TIME_SLOTS['12:00']).radius;
+}
+function calcConfirmPricing() {
+ const goodsPrice = 9.9;
+ if (mob.orderType === 'pickup') {
+  return { goodsPrice, dist: 0, origFee: 0, discount: 0, discountType: 'none', paidFee: 0, total: goodsPrice, outRange: false, effRadius: 99 };
+ }
+ const a = curAddr(), dist = addrDist(a), effRadius = maxRadiusFor(mob.timeKey);
+ const outRange = dist > effRadius;
+ const origFee = calcOverFee(dist);
+ let discount = 0, discountType = 'none';
+ if (origFee > 0 && mob.deliveryParty === 'town' && !mob.oldClient) {
+  if (mob.subsidyAmt > 0) {
+   discount = Math.min(origFee, mob.subsidyAmt);
+   discountType = 'subsidy';
+  } else if (mob.couponId) {
+   const cp = COUPONS.find(c => c.id === mob.couponId);
+   if (cp) { discount = Math.min(origFee, cp.amount); discountType = 'coupon'; }
+  }
+ }
+ const paidFee = Number(Math.max(0, origFee - discount).toFixed(2));
+ const total = Number((goodsPrice + paidFee).toFixed(2));
+ return { goodsPrice, dist, origFee, discount, discountType, paidFee, total, outRange, effRadius };
+}
+function fmtMoney(n) { return Number(n || 0).toFixed(2); }
+
+function applyScenario(key) {
+ mob.scenario = key;
+ mob.modal = '';
+ mob.moreOpen = false;
+ mob.oldClient = false;
+ mob.orderType = 'delivery';
+ mob.deliveryParty = 'town';
+ mob.subsidyAmt = 0;
+ mob.couponId = '';
+ if (key === 'free') {
+  mob.screen = 'confirm'; mob.addrId = 'a1'; mob.timeKey = '12:00';
+ } else if (key === 'over-town') {
+  mob.screen = 'confirm'; mob.addrId = 'a3'; mob.timeKey = '12:00';
+ } else if (key === 'over-subsidy') {
+  mob.screen = 'confirm'; mob.addrId = 'a3'; mob.timeKey = '12:00'; mob.subsidyAmt = 1.0;
+ } else if (key === 'over-coupon') {
+  mob.screen = 'confirm'; mob.addrId = 'a3'; mob.timeKey = '12:00'; mob.couponId = 'c1';
+ } else if (key === 'over-self') {
+  mob.screen = 'confirm'; mob.addrId = 'a3'; mob.timeKey = '12:00'; mob.deliveryParty = 'self';
+ } else if (key === 'pre-block') {
+  mob.screen = 'confirm'; mob.addrId = 'a3'; mob.timeKey = '19:15';
+ } else if (key === 'pickup') {
+  mob.screen = 'confirm'; mob.orderType = 'pickup';
+ } else if (key === 'old-client') {
+  mob.screen = 'confirm'; mob.addrId = 'a3'; mob.timeKey = '12:00'; mob.oldClient = true;
+ }
+ renderCanvas();
+}
+
+// ===== 渲染业务页面 =====
+const pageMarkup = {
+ 'admin-activity': () => {
+  const errHtml = adminForm.err ? `<div class="adm-err">${esc(adminForm.err)}</div>` : '';
+  return `<div class="adm-shell">
+   <aside class="adm-side">
+    <div class="adm-brand"><i>镇</i>小镇外卖</div>
+    <div class="adm-nav-item">首页</div>
+    <div class="adm-nav-item">待办事项</div>
+    <div class="adm-nav-item">运营管理</div>
+    <div class="adm-nav-item">数据中心</div>
+    <div class="adm-nav-item">市代管理</div>
+    <div class="adm-nav-item active">小镇管理</div>
+    <div class="adm-nav-item">门店管理</div>
+    <div class="adm-nav-item">订单管理</div>
+    <div class="adm-nav-item">资金管理</div>
+    <div class="adm-nav-item">营销活动管理</div>
+   </aside>
+   <div class="adm-right">
+    <div class="adm-topbar">≡ &nbsp;小镇管理 / 小镇管理</div>
+    <div class="adm-tabstrip">
+     <span class="adm-tabchip">首页</span>
+     <span class="adm-tabchip">订单管理</span>
+     <span class="adm-tabchip">小镇管理</span>
+     <span class="adm-tabchip">外卖配置</span>
+     <span class="adm-tabchip">门店管理</span>
+     <span class="adm-tabchip on">一口价活动 ×</span>
+    </div>
+    <div class="adm-workspace">
+     <div class="adm-subside">
+      <div class="adm-subtown">当前小镇：${esc(cfg.townName)}</div>
+      <div class="adm-subitem">数据统计</div>
+      <div class="adm-subitem">外卖配置</div>
+      <div class="adm-subitem">跑腿配置</div>
+      <div class="adm-subitem">接单报表</div>
+      <div class="adm-subitem">轮播图管理</div>
+      <div class="adm-subitem">分类管理</div>
+      <div class="adm-subitem">推荐优质店铺</div>
+      <div class="adm-subitem">推荐打折商品</div>
+      <div class="adm-subitem group">营销活动 ∧</div>
+      <div class="adm-subitem child">优惠券管理</div>
+      <div class="adm-subitem child on">一口价活动</div>
+      <div class="adm-subitem child">促销活动</div>
+      <div class="adm-subitem child">大转盘</div>
+      <div class="adm-subitem child">分享有礼</div>
+     </div>
+     <div class="adm-content">
+      <div class="adm-ctabs"><span>一口价商品管理</span><span class="on">基本配置</span></div>
+      <div class="adm-form">
+       <div class="adm-row">
+        <div class="adm-label">一口价活动状态</div>
+        <div>
+         <div class="adm-radios">
+          <label><input type="radio" name="adm-status" value="on" data-adm="status" ${adminForm.status === 'on' ? 'checked' : ''}>开启</label>
+          <label><input type="radio" name="adm-status" value="off" data-adm="status" ${adminForm.status === 'off' ? 'checked' : ''}>关闭</label>
+         </div>
+         <div class="adm-tip">一口价栏目与新客专享栏目互斥，开启了一口价活动，新客专享活动在用户端会被隐藏</div>
+        </div>
+       </div>
+       <div class="adm-row">
+        <div class="adm-label"><span class="req">*</span>主标题名称</div>
+        <div>
+         <input class="adm-input" type="text" value="爆品一口价" disabled>
+         <div class="adm-tip">默认【爆品一口价】，标题不可修改</div>
+        </div>
+       </div>
+       <div class="adm-row">
+        <div class="adm-label"><span class="req">*</span>副标题名称</div>
+        <div>
+         <input class="adm-input" type="text" data-adm="subtitle" value="${esc(adminForm.subtitle)}" maxlength="10">
+         <div class="adm-tip">字数不超过10个字；如果不自定义，默认副标题是 <em>[工作餐低至6.9元]</em></div>
+        </div>
+       </div>
+       <div class="adm-row">
+        <div class="adm-label">爆品列表页广告图</div>
+        <div>
+         <div class="adm-thumb"><i>×</i><span>免拼单，免运费</span></div>
+         <div class="adm-tip">如果不上传图片，列表显示的广告图是默认的；建议尺寸750*400</div>
+        </div>
+       </div>
+       <div class="adm-row rv-hotspot" data-req="ADMIN-RADIUS">
+        <div class="adm-label">一口价配送半径</div>
+        <div>
+         <div class="adm-input-group">
+          <input class="adm-input ${adminForm.err ? 'err' : ''}" type="text" data-adm="fpRadius" value="${esc(adminForm.fpRadius)}" placeholder="请输入大于 0 的数值">
+          <span class="adm-append">公里</span>
+         </div>
+         ${errHtml}
+         <div class="adm-tip warn">半径内收货地址免配送费；超过该半径（且在商家可配送范围内）按小镇「超过基础配送距离增加」标准收取超距配送费（不足1公里按1公里计）；可以输入小数点后1位数值</div>
+        </div>
+       </div>
+       <div class="adm-actions">
+        <button type="button" class="adm-btn-reset" data-action="resetAdmin">重置</button>
+        <button type="button" class="adm-btn-confirm" data-action="saveAdmin">确认</button>
+       </div>
+      </div>
+     </div>
+    </div>
+   </div>
+  </div>
+  <div class="adm-link-panel rv-hotspot" data-req="ADMIN-LINK">
+   <div class="adm-link-title">
+    <span>关联读取：当前小镇外卖配送配置（仅评审演示联动，非本页表单项）</span>
+    <span style="font-weight:normal;color:#64748b">修改后实时同步用户端算费</span>
+   </div>
+   <div class="adm-grid-info">
+    <div class="adm-kv">
+     <label>小镇配送费方式（均含超距字段）</label>
+     <select data-adm="feeMode">
+      ${['固定价格', '时间分段价格', '距离分段价格'].map(m => `<option value="${m}" ${adminForm.feeMode === m ? 'selected' : ''}>${m}</option>`).join('')}
+     </select>
+    </div>
+    <div class="adm-kv">
+     <label>【超过基础配送距离增加】（元/公里）</label>
+     <input type="text" data-adm="extraPrice" value="${esc(adminForm.extraPrice)}">
+    </div>
+    <div class="adm-kv">
+     <label>小镇距离计算口径</label>
+     <select data-adm="actualDist">
+      <option value="1" ${adminForm.actualDist ? 'selected' : ''}>开启实际距离（实际导航距离）</option>
+      <option value="0" ${!adminForm.actualDist ? 'selected' : ''}>未开启（直线距离）</option>
+     </select>
+    </div>
+    <div class="adm-kv">
+     <label>小镇时间分段配送半径（最大上限）</label>
+     <strong>10:00~14:00: 5.0km · 18:00~22:00: 3.5km · 兜底: 6.0km</strong>
+    </div>
+   </div>
+  </div>`;
+ },
+
+ 'user-flow': () => {
+  const pricing = calcConfirmPricing();
+  const a = curAddr(), slot = curSlot();
+  const distLabel = cfg.actualDist ? '实际距离' : '直线距离';
+  let phoneInner = '';
+
+  if (mob.screen === 'confirm') {
+   const isDelivery = mob.orderType === 'delivery';
+   const hasOverFee = isDelivery && pricing.origFee > 0;
+   const weatherHtml = (cfg.weatherOn && hasOverFee) ? `<div class="m-weather-note">当前小镇已开启恶劣天气补贴（+¥2.00），一口价订单不叠加</div>` : '';
+   let feeBlock = '';
+   if (!isDelivery) {
+    feeBlock = '';
+   } else if (mob.oldClient) {
+    feeBlock = `<div class="m-fee-row"><div class="m-fee-left"><span>配送费（旧版页面无超距展示）</span></div><div class="m-fee-right"><b>¥0.00</b></div></div>`;
+   } else if (pricing.origFee === 0) {
+    feeBlock = `<div class="m-fee-row"><div class="m-fee-left"><span>配送费</span><button type="button" class="m-qbtn" data-action="openModal" data-val="fee-rule" title="查看说明">?</button><span class="m-tag-free">活动免配送费</span></div><div class="m-fee-right"><b>¥0.00</b></div></div>`;
+   } else if (pricing.discountType === 'subsidy') {
+    feeBlock = `<div class="m-fee-row" style="border-bottom:0;padding-bottom:6px"><div class="m-fee-left"><span>配送费</span><button type="button" class="m-qbtn" data-action="openModal" data-val="fee-rule" title="查看说明">?</button><span class="m-tag-over">超出活动配送范围</span></div><div class="m-fee-right"><s>¥${fmtMoney(pricing.origFee)}</s><b>¥${fmtMoney(pricing.paidFee)}</b></div></div><div class="m-sub-tip">配送补贴已减¥${fmtMoney(pricing.discount)}</div>`;
+   } else if (pricing.discountType === 'coupon') {
+    feeBlock = `<div class="m-fee-row"><div class="m-fee-left"><span>配送费</span><button type="button" class="m-qbtn" data-action="openModal" data-val="fee-rule" title="查看说明">?</button><span class="m-tag-over">超出活动配送范围</span></div><div class="m-fee-right"><s>¥${fmtMoney(pricing.origFee)}</s><b>¥${fmtMoney(pricing.paidFee)}</b></div></div>`;
+   } else {
+    feeBlock = `<div class="m-fee-row"><div class="m-fee-left"><span>配送费</span><button type="button" class="m-qbtn" data-action="openModal" data-val="fee-rule" title="查看说明">?</button><span class="m-tag-over">超出活动配送范围</span></div><div class="m-fee-right"><b>¥${fmtMoney(pricing.origFee)}</b></div></div>`;
+   }
+
+   let couponRow = '';
+   if (isDelivery && !mob.oldClient && pricing.origFee > 0 && mob.deliveryParty === 'town' && pricing.discountType !== 'subsidy') {
+    const cp = COUPONS.find(c => c.id === mob.couponId);
+    couponRow = `<div class="m-coupon-row" data-action="openModal" data-val="coupon-sheet">
+     <div class="m-coupon-left"><span class="m-cbadge">券</span><span>运费券</span></div>
+     <div class="m-coupon-val ${cp ? '' : 'none'}">${cp ? '-¥' + fmtMoney(Math.min(pricing.origFee, cp.amount)) + ' ›' : COUPONS.length + '张可用 ›'}</div>
+    </div>`;
+   } else if (isDelivery && !mob.oldClient && pricing.origFee > 0 && mob.deliveryParty === 'self') {
+    couponRow = `<div class="m-weather-note">商家自配送订单不可使用运费补贴与运费券</div>`;
+   }
+
+   phoneInner = `<div class="app-statusbar"><span>${mob.timeKey}</span><span>5G 100%</span></div>
+    <div class="app-nav"><button type="button" class="back" data-action="toast" data-val="返回商品详情页">‹</button>确认订单</div>
+    <div class="app-body grad-bg">
+     ${mob.oldClient ? `<div class="m-old-banner">旧版客户端模式：仅允许在一口价配送半径（${cfg.fpRadius}km）内下单；超出半径拦截提示升级。</div>` : ''}
+     ${isDelivery ? `<div class="rv-hotspot" data-req="USER-RANGE" style="margin:0">
+      <div class="app-card">
+       <div class="m-addr-row" data-action="goScreen" data-val="pick-addr">
+        <div>
+         <div class="m-addr-main">${esc(a.title)}</div>
+         <div class="m-addr-sub"><span>${esc(a.sub)}</span></div>
+        </div><span style="color:#b8bec8;font-size:18px">›</span>
+       </div>
+       <div class="m-addr-warn"><i>i</i><span>请认真查阅用户地址信息，以免错误</span></div>
+      </div>
+      <div class="app-card">
+       <div class="m-drop-row" data-action="toast" data-val="选择联系不上放置位置"><span>联系不上放哪里</span><span>电话联系；门卫室 ›</span></div>
+       <div class="m-deliv-cards">
+        <button type="button" class="m-dcard ${!slot.isPre ? 'on' : ''}" data-action="setImmediate">
+         <div class="m-dcard-t">立即配送</div>
+         <div class="m-dcard-s">预计${!slot.isPre ? mob.timeKey.slice(0,2) + ':04-' + mob.timeKey.slice(0,2) + ':24' : '12:04-12:24'}送达</div>
+        </button>
+        <button type="button" class="m-dcard ${slot.isPre ? 'on' : ''}" data-action="openModal" data-val="time-sheet">
+         <div class="m-dcard-t">预约配送</div>
+         <div class="m-dcard-s">${slot.isPre ? mob.timeKey + ' 送出 ›' : '选择时间 ›'}</div>
+        </button>
+       </div>
+      </div>
+     </div>` : `<div class="app-card rv-hotspot" data-req="USER-RANGE">
+      <div style="font-size:14px;font-weight:700;margin-bottom:6px">到店自取 · 百年炒菜（官渡店）</div>
+      <div style="font-size:12px;color:#64748b">自取人：王先生 138****1024<br>到店自取不校验配送半径，免配送费</div>
+     </div>`}
+
+     <div class="app-card">
+      <div class="m-shop-head">
+       <div class="m-shop-name"><span class="m-shop-logo">百</span>百年炒菜</div>
+       ${isDelivery ? `<span class="m-deliv-badge ${mob.deliveryParty === 'self' ? 'self' : ''}">${mob.deliveryParty === 'self' ? '商家配送' : '小镇配送'}</span>` : ''}
+      </div>
+      <div class="m-goods">
+       <div class="m-goods-img">🥘</div>
+       <div class="m-goods-info">
+        <div class="m-goods-title">招牌土豆牛肉盖饭</div>
+        <div class="m-goods-meta">分量：大份（属性不加价）<br>×1</div>
+       </div>
+       <div class="m-goods-price"><b>¥9.90</b><s>¥22.00</s></div>
+      </div>
+      ${isDelivery ? `<div class="rv-hotspot" data-req="USER-FEE" style="padding:2px 4px">
+       ${feeBlock}
+      </div>
+      <div class="rv-hotspot" data-req="USER-COUPON" style="padding:2px 4px">
+       ${weatherHtml}
+       ${couponRow}
+      </div>` : ''}
+      <div class="m-subtotal"><span>小计</span><b>¥${fmtMoney(pricing.total)}</b></div>
+     </div>
+
+     <div class="app-card">
+      <div class="m-extra-list">
+       <div class="m-extra-row" data-action="toast" data-val="选择餐具数量"><span>餐具数量</span><span class="val orange">请选择 ›</span></div>
+       <div class="m-extra-row" data-action="toast" data-val="填写订单备注"><span>订单备注</span><span class="val">口味、偏好等 ›</span></div>
+       <div class="m-extra-row" data-action="toast" data-val="选择发票信息"><span>发票信息</span><span class="val">不需要发票 ›</span></div>
+      </div>
+     </div>
+    </div>
+    <div class="m-safe-bar"><span class="m-safe-ico">✓</span><span>安心付，小镇外卖承诺使用的支付渠道正规合法</span></div>
+    <div class="m-paybar">
+     <div class="m-pay-amt">合计：<b>¥${fmtMoney(pricing.total)}</b></div>
+     <button type="button" class="m-pay-btn" data-action="submitOrder">提交订单</button>
+    </div>`;
+  } else if (mob.screen === 'pick-addr') {
+   const effR = maxRadiusFor(mob.timeKey);
+   const okList = ADDR_SEED.filter(x => addrDist(x) <= effR);
+   const noList = ADDR_SEED.filter(x => addrDist(x) > effR);
+   phoneInner = `<div class="app-statusbar light"><span>${mob.timeKey}</span><span>5G 100%</span></div>
+    <div class="app-nav light"><button type="button" class="back" data-action="goScreen" data-val="confirm">‹</button>选择收货地址</div>
+    <div class="app-body">
+     <div class="m-edit-tip">${mob.oldClient ? '旧版客户端：仅限一口价免费配送半径 ' + cfg.fpRadius + ' 公里内可选' : '一口价商品的免费配送半径：' + cfg.fpRadius + ' 公里'}</div>
+     <div class="m-sec-head">可选收货地址（${okList.length}）</div>
+     ${okList.map(x => {
+      const d = addrDist(x), f = calcOverFee(d);
+      return `<div class="m-addr-item ${x.id === mob.addrId ? 'selected' : ''}" data-action="pickOrderAddr" data-val="${x.id}">
+       <span class="m-radio"></span>
+       <div style="flex:1">
+        <div class="m-addr-main" style="font-size:13.5px">${esc(x.title)}</div>
+        <div class="m-addr-sub"><span>${esc(x.sub)}</span></div>
+        <div style="margin-top:4px">${f > 0 ? `<span class="m-dist-tag warn">超距离 ￥${fmtMoney(f)}</span>` : `<span class="m-dist-tag">免运费</span>`}</div>
+       </div>
+      </div>`;
+     }).join('')}
+     ${noList.length ? `<div class="m-sec-head">超出配送范围（${noList.length}）</div>` + noList.map(x => `<div class="m-addr-item disabled">
+      <span class="m-radio"></span>
+      <div style="flex:1">
+       <div class="m-addr-main" style="font-size:13.5px">${esc(x.title)}</div>
+       <div class="m-addr-sub"><span>${esc(x.sub)}</span></div>
+      </div>
+     </div>`).join('') : ''}
+    </div>`;
+  } else if (mob.screen === 'order-detail') {
+   const o = mob.order, oa = ADDR_SEED.find(x => x.id === o.addrId) || ADDR_SEED[2], oSlot = TIME_SLOTS[o.timeKey] || TIME_SLOTS['12:30'];
+   phoneInner = `<div class="app-statusbar"><span>12:05</span><span>5G 100%</span></div>
+    <div class="app-nav"><button type="button" class="back" data-action="goScreen" data-val="confirm">‹</button>订单详情</div>
+    <div class="app-body">
+     <div class="m-map-stub">
+      <div class="m-map-grid"></div>
+      <div class="m-map-bubble">商家备餐中</div>
+     </div>
+     <div class="app-card">
+      <div style="font-size:15px;font-weight:700">商家备餐中</div>
+      <div style="font-size:11.5px;color:#64748b;margin-top:2px">预计送出：${esc(oSlot.text)}</div>
+      <div class="m-prog"><span class="m-prog-dot on">¥</span><span class="m-prog-dot on">店</span><span class="m-prog-dot">骑</span><span class="m-prog-dot">达</span></div>
+      <div class="m-act-row">
+       <button type="button" class="m-act-btn" data-action="toggleMore" style="border:0;font-weight:600;padding-left:0">更多 ${mob.moreOpen ? '∧' : '∨'}</button>
+       <button type="button" class="m-act-btn" data-action="toast" data-val="已提醒商家尽快出餐">催一下</button>
+       <button type="button" class="m-act-btn" data-action="toast" data-val="打开联系商家">联系商家</button>
+       ${mob.moreOpen ? `<div class="m-more-menu">
+        <button type="button" data-action="goScreen" data-val="edit-addr">修改信息</button>
+        <button type="button" data-action="toast" data-val="全额退款退还配送费，部分退款不退">申请退款</button>
+       </div>` : ''}
+      </div>
+     </div>
+     ${o.isPre ? `<div class="m-pre-bar" data-action="goScreen" data-val="edit-time"><span>如果需要修改预约订单的配送时间，点此修改</span><span>›</span></div>` : ''}
+     <div class="app-card">
+      <div class="m-shop-head"><div class="m-shop-name"><span class="m-shop-logo">百</span>百年炒菜</div><span class="m-deliv-badge">${o.orderType === 'pickup' ? '到店自取' : o.snapDeliveryParty === 'self' ? '商家配送' : '小镇配送'}</span></div>
+      <div class="m-goods"><div class="m-goods-img">🥘</div><div class="m-goods-info"><div class="m-goods-title">招牌土豆牛肉盖饭</div><div class="m-goods-meta">×1</div></div><div class="m-goods-price"><b>¥${fmtMoney(o.goodsPrice)}</b></div></div>
+      <div class="m-fee-row"><div class="m-fee-left"><span>打包费</span></div><div class="m-fee-right"><b>¥0.00</b></div></div>
+      ${o.orderType === 'pickup' ? '' : `<div class="m-fee-row"><div class="m-fee-left"><span>配送费</span>${o.snapDiscountText ? `<span class="m-tag-free">${esc(o.snapDiscountText)}</span>` : ''}</div><div class="m-fee-right">${o.snapOrigFee > o.snapPaidFee ? `<s>¥${fmtMoney(o.snapOrigFee)}</s>` : ''}<b>¥${fmtMoney(o.snapPaidFee)}</b></div></div>`}
+      <div class="m-subtotal"><span>实付</span><b>¥${fmtMoney(o.goodsPrice + o.snapPaidFee)}</b></div>
+      <div class="m-snap-box">${o.orderType === 'pickup' ? '<b>下单快照：</b><br>到店自取订单，不校验配送半径，无配送费' : `<b>下单快照（用于改址校验与结算）：</b><br>一口价半径 ${o.snapFpRadius}km · 超距单价 ¥${fmtMoney(o.snapExtraPrice)}/km · 配送费原价 ¥${fmtMoney(o.snapOrigFee)} · 实付配送费 ¥${fmtMoney(o.snapPaidFee)} 计入${o.snapDeliveryParty === 'self' ? '商家收益' : '小镇收益'}`}</div>
+     </div>
+    </div>`;
+  } else if (mob.screen === 'edit-addr') {
+   const o = mob.order, oa = ADDR_SEED.find(x => x.id === o.addrId) || ADDR_SEED[2];
+   const effR = maxRadiusFor(o.timeKey, false);
+   const canList = [], outList = [];
+   ADDR_SEED.forEach(x => {
+    const d = addrDist(x), f = calcOverFee(d, o.snapFpRadius, o.snapExtraPrice);
+    if (d > effR || f > o.snapOrigFee) outList.push(x);
+    else canList.push(x);
+   });
+   phoneInner = `<div class="app-statusbar"><span>12:06</span><span>5G 100%</span></div>
+    <div class="app-nav"><button type="button" class="back" data-action="goScreen" data-val="order-detail">‹</button>修改信息</div>
+    <div class="app-body rv-hotspot" data-req="USER-EDIT-ADDR" style="background:#f5f6fa">
+     <div class="m-edittime-tip">该订单信息可修改${o.canEditNum}次，请仔细确认！</div>
+     <div class="m-eaddr-card">
+      <div class="m-eaddr-sec orange">当前使用地址信息</div>
+      <div class="m-eaddr-cur">
+       <div class="m-addr-main" style="font-size:14.5px">${esc(oa.title)}</div>
+       <div class="m-addr-sub"><span>${esc(oa.sub)}</span></div>
+      </div>
+      <div class="m-eaddr-sec">${canList.length ? '可选收货地址' : '无可选收货地址'}</div>
+      ${canList.map(x => `<div class="m-eaddr-row ${mob.editSelectedAddr === x.id ? 'selected' : ''}" data-action="selectEditAddr" data-val="${x.id}">
+       <span class="m-radio"></span>
+       <div style="flex:1;min-width:0"><div class="m-addr-main" style="font-size:14px">${esc(x.title)}</div><div class="m-addr-sub"><span>${esc(x.sub)}</span></div></div>
+       <button type="button" class="m-edit-pen" data-action="toast" data-val="编辑该收货地址">✎</button>
+      </div>`).join('')}
+      ${outList.length ? `<div class="m-eaddr-sec" style="margin-top:4px">超出配送范围</div>` + outList.map(x => `<div class="m-eaddr-row disabled">
+       <span class="m-radio"></span>
+       <div style="flex:1;min-width:0"><div class="m-addr-main" style="font-size:14px">${esc(x.title)}</div><div class="m-addr-sub"><span>${esc(x.sub)}</span></div></div>
+       <button type="button" class="m-edit-pen" data-action="toast" data-val="编辑该收货地址">✎</button>
+      </div>`).join('') : ''}
+     </div>
+    </div>
+    <div class="m-foot-btns">
+     <button type="button" class="m-btn-plain" data-action="toast" data-val="打开新增收货地址页">新增地址</button>
+     <button type="button" class="m-btn-solid" data-action="confirmEditAddr">确认修改</button>
+    </div>`;
+  } else if (mob.screen === 'edit-time') {
+   const o = mob.order;
+   const isImm = mob.editTimeMode === 'immediate';
+   const preSlot = TIME_SLOTS[mob.editTargetTime];
+   phoneInner = `<div class="app-statusbar"><span>10:31</span><span>5G 100%</span></div>
+    <div class="app-nav"><button type="button" class="back" data-action="goScreen" data-val="order-detail">‹</button>修改配送时间</div>
+    <div class="app-body rv-hotspot" data-req="USER-EDIT-TIME" style="background:#f7f8fa">
+     <div class="m-edittime-tip">该订单信息可修改${o.canEditNum || 1}次，请仔细确认</div>
+     <div class="m-edittime-wrap">
+      <button type="button" class="m-edittime-opt ${isImm ? 'on' : ''}" data-action="selectEditImmediate">
+       <b>立即配送</b>
+       <span>预计${mob.editNowKey.slice(0,2)}:31-${mob.editNowKey.slice(0,2)}:51送达</span>
+      </button>
+      <button type="button" class="m-edittime-opt ${!isImm ? 'on' : ''}" data-action="openModal" data-val="edit-time-sheet">
+       <b>预约配送</b>
+       <span>${!isImm && preSlot ? '今日 ' + mob.editTargetTime + ' 送出 ›' : '选择时间 ›'}</span>
+      </button>
+     </div>
+     <button type="button" class="m-edittime-submit" data-action="confirmEditTime">确认修改</button>
+    </div>`;
+  }
+
+  let modalHtml = '';
+  if (mob.modal === 'fee-rule') {
+   const ruleBody = cfg.extraPrice > 0
+    ? `1. 收货地址在 ${cfg.fpRadius} 公里内免收配送费；<br>2. 超出 ${cfg.fpRadius} 公里后，超出部分每公里加收 ${fmtMoney(cfg.extraPrice)} 元（不足 1 公里按 1 公里计算）；<br>3. 超距配送费不叠加恶劣天气及节假日补贴，小镇配送订单可使用运费补贴或运费券抵扣。`
+    : '当前小镇一口价活动可配送范围内免收配送费。';
+   modalHtml = `<div class="m-overlay"><div class="m-modal">
+    <div class="m-modal-hd">一口价配送费说明</div>
+    <div class="m-modal-bd">${ruleBody}</div>
+    <div class="m-modal-ft"><button type="button" data-action="closeModal">我知道了</button></div>
+   </div></div>`;
+  } else if (mob.modal === 'out-range') {
+   modalHtml = `<div class="m-overlay"><div class="m-modal">
+    <div class="m-modal-hd">提示</div>
+    <div class="m-modal-bd" style="text-align:center">${mob.oldClient ? '旧版客户端仅支持在一口价配送半径（' + cfg.fpRadius + 'km）内下单，请升级至最新版本或更换收货地址' : '你的收货地址不在配送范围'}</div>
+    <div class="m-modal-ft"><button type="button" data-action="closeModal">确定</button></div>
+   </div></div>`;
+  } else if (mob.modal === 'edit-err') {
+   modalHtml = `<div class="m-overlay"><div class="m-modal">
+    <div class="m-modal-hd">提示</div>
+    <div class="m-modal-bd" style="text-align:center">所选收货地址配送费与原订单不一致，暂不支持修改</div>
+    <div class="m-modal-ft"><button type="button" data-action="closeModal">我知道了</button></div>
+   </div></div>`;
+  } else if (mob.modal === 'time-err') {
+   modalHtml = `<div class="m-overlay"><div class="m-modal">
+    <div class="m-modal-hd">提示</div>
+    <div class="m-modal-bd" style="text-align:center">该配送时间下你的收货地址将超出配送范围，请选择其他时间</div>
+    <div class="m-modal-ft"><button type="button" data-action="closeModal">确定</button></div>
+   </div></div>`;
+  } else if (mob.modal === 'coupon-sheet') {
+   modalHtml = `<div class="m-overlay sheet"><div class="m-sheet">
+    <div class="m-sheet-hd"><span>选择运费券</span><button type="button" style="border:0;background:none;font-size:18px;padding:0 6px" data-action="closeModal">×</button></div>
+    <div class="m-sheet-bd">
+     ${COUPONS.map(c => `<div class="m-ticket ${mob.couponId === c.id ? 'on' : ''}" data-action="chooseCoupon" data-val="${c.id}">
+      <div><div style="font-weight:700;font-size:13px">${esc(c.name)}</div><div style="font-size:11px;color:#64748b;margin-top:2px">${esc(c.tip)}</div></div>
+      <b>¥${fmtMoney(c.amount)}</b>
+     </div>`).join('')}
+     <button type="button" style="margin-top:4px;font-size:12.5px" data-action="chooseCoupon" data-val="">不使用运费券</button>
+    </div>
+   </div></div>`;
+  } else if (mob.modal === 'edit-time-sheet') {
+   const preKeys = ['12:30', '19:15', '23:30'];
+   modalHtml = `<div class="m-overlay sheet"><div class="m-sheet">
+    <div class="m-sheet-hd"><span>选择预约送出时间</span><button type="button" style="border:0;background:none;font-size:18px;padding:0 6px" data-action="closeModal">×</button></div>
+    <div class="m-sheet-bd">
+     ${preKeys.map(k => {
+      const s = TIME_SLOTS[k];
+      return `<div class="m-ticket ${mob.editTimeMode === 'pre' && mob.editTargetTime === k ? 'on' : ''}" data-action="pickEditTime" data-val="${k}">
+       <div><div style="font-weight:700;font-size:13px">${esc(s.text)}</div><div style="font-size:11px;color:#64748b">${esc(s.label)}</div></div>
+      </div>`;
+     }).join('')}
+    </div>
+   </div></div>`;
+  } else if (mob.modal === 'time-sheet') {
+   modalHtml = `<div class="m-overlay sheet"><div class="m-sheet">
+    <div class="m-sheet-hd"><span>选择送出时间（模拟时段切换）</span><button type="button" style="border:0;background:none;font-size:18px;padding:0 6px" data-action="closeModal">×</button></div>
+    <div class="m-sheet-bd">
+     ${Object.entries(TIME_SLOTS).map(([k, s]) => `<div class="m-ticket ${mob.timeKey === k ? 'on' : ''}" data-action="pickOrderTime" data-val="${k}">
+      <div><div style="font-weight:700;font-size:13px">${esc(s.text)}</div><div style="font-size:11px;color:#64748b">${esc(s.label)} · 生效半径 ${s.radius}km</div></div>
+     </div>`).join('')}
+    </div>
+   </div></div>`;
+  }
+
+  return `<div class="mob-layout">
+   <div class="app-phone">${phoneInner}${modalHtml}</div>
+   <aside class="mob-side">
+    <div class="mob-panel">
+     <h4>手机页面切换 <span>单机 5 屏</span></h4>
+     <div class="mob-btn-grid">
+      <button type="button" class="mob-btn" aria-pressed="${mob.screen === 'confirm'}" data-action="goScreen" data-val="confirm">1. 确认订单页<small>计费/优惠</small></button>
+      <button type="button" class="mob-btn" aria-pressed="${mob.screen === 'pick-addr'}" data-action="goScreen" data-val="pick-addr">2. 下单选择收货地址<small>范围过滤</small></button>
+      <button type="button" class="mob-btn" aria-pressed="${mob.screen === 'order-detail'}" data-action="goScreen" data-val="order-detail">3. 订单详情页<small>更多/快照</small></button>
+      <button type="button" class="mob-btn" aria-pressed="${mob.screen === 'edit-addr'}" data-action="goScreen" data-val="edit-addr">4. 修改收货地址<small>≤原价校验</small></button>
+      <button type="button" class="mob-btn" aria-pressed="${mob.screen === 'edit-time'}" data-action="goScreen" data-val="edit-time">5. 修改预约时间<small>半径重核</small></button>
+     </div>
+    </div>
+    <div class="mob-panel">
+     <h4>一键切换业务场景 <span>8 场景</span></h4>
+     <div class="mob-btn-grid">
+      <button type="button" class="mob-btn" aria-pressed="${mob.scenario === 'free'}" data-action="scenario" data-val="free">半径内免运（2.4km）<small>¥0</small></button>
+      <button type="button" class="mob-btn" aria-pressed="${mob.scenario === 'over-town'}" data-action="scenario" data-val="over-town">超距加价 · 小镇配送<small>+¥2</small></button>
+      <button type="button" class="mob-btn" aria-pressed="${mob.scenario === 'over-subsidy'}" data-action="scenario" data-val="over-subsidy">超距 + 运费补贴<small>-¥1</small></button>
+      <button type="button" class="mob-btn" aria-pressed="${mob.scenario === 'over-coupon'}" data-action="scenario" data-val="over-coupon">超距 + 运费券<small>-¥2</small></button>
+      <button type="button" class="mob-btn" aria-pressed="${mob.scenario === 'over-self'}" data-action="scenario" data-val="over-self">商家自配送超距<small>无券无补贴</small></button>
+      <button type="button" class="mob-btn" aria-pressed="${mob.scenario === 'pre-block'}" data-action="scenario" data-val="pre-block">预约超晚高峰半径<small>拦截</small></button>
+      <button type="button" class="mob-btn" aria-pressed="${mob.scenario === 'pickup'}" data-action="scenario" data-val="pickup">到店自取订单<small>免校验</small></button>
+      <button type="button" class="mob-btn" aria-pressed="${mob.scenario === 'old-client'}" data-action="scenario" data-val="old-client">旧版用户端兼容<small>超半径拦</small></button>
+     </div>
+    </div>
+    <div class="mob-panel">
+     <h4>实时环境开关</h4>
+     <div class="mob-ctl">
+      <label class="mob-toggle"><input type="checkbox" data-mobtoggle="actualDist" ${cfg.actualDist ? 'checked' : ''}>开启实际导航距离（关闭用直线）</label>
+      <label class="mob-toggle"><input type="checkbox" data-mobtoggle="customArea" ${cfg.customArea ? 'checked' : ''}>商家已设置画圈区域（优先用门店区域）</label>
+      <label class="mob-toggle"><input type="checkbox" data-mobtoggle="weatherOn" ${cfg.weatherOn ? 'checked' : ''}>模拟开启恶劣天气补贴（+¥2不叠加）</label>
+      <div class="mob-live-box">
+       当前评审读数（仅评审参考，手机内不展示）：<br>
+       所选地址：<b>${distLabel} ${pricing.dist} km</b> / ${cfg.customArea ? '<b>门店画圈区域优先</b>' : '时段上限 <b>' + pricing.effRadius + ' km</b>'}<br>
+       一口价半径：<b>${cfg.fpRadius} km</b> · 超距单价：<b>¥${fmtMoney(cfg.extraPrice)}/km</b>（${esc(cfg.feeMode)}）
+      </div>
+     </div>
+    </div>
+   </aside>
+  </div>`;
+ }
+};
+
+// ===== 业务交互动作 =====
+const appActions = {
+ saveAdmin() {
+  const r = Number(adminForm.fpRadius), p = Number(adminForm.extraPrice);
+  if (!adminForm.fpRadius.trim() || !Number.isFinite(r) || r <= 0) {
+   adminForm.err = '一口价配送半径必填且必须大于 0';
+   renderCanvas();
+   notify('校验未通过：一口价配送半径必须大于 0');
+   return;
+  }
+  if (!Number.isFinite(p) || p < 0) {
+   notify('超过基础配送距离增加须为大于等于 0 的数字');
+   return;
+  }
+  adminForm.err = '';
+  cfg.fpRadius = r;
+  cfg.extraPrice = p;
+  cfg.feeMode = adminForm.feeMode;
+  cfg.actualDist = adminForm.actualDist;
+  renderCanvas();
+  notify(`配置已保存（半径 ${cfg.fpRadius}km / 超距 ¥${fmtMoney(cfg.extraPrice)}/km），用户端原型已同步`);
+ },
+ resetAdmin() {
+  adminForm = { status: 'on', subtitle: '工作餐低至6.9元', fpRadius: String(cfg.fpRadius.toFixed(1)), extraPrice: fmtMoney(cfg.extraPrice), feeMode: cfg.feeMode, actualDist: cfg.actualDist, err: '' };
+  renderCanvas();
+  notify('表单已重置为当前已保存配置');
+ },
+ goScreen(el) {
+  mob.screen = el.dataset.val;
+  mob.modal = '';
+  mob.moreOpen = false;
+  renderCanvas();
+ },
+ scenario(el) { applyScenario(el.dataset.val); },
+ setOrderType(el) { mob.orderType = el.dataset.val; mob.modal = ''; renderCanvas(); },
+ setImmediate() { mob.timeKey = '12:00'; mob.modal = ''; renderCanvas(); notify('已切换为立即配送'); },
+ openModal(el) { mob.modal = el.dataset.val; renderCanvas(); },
+ closeModal() { mob.modal = ''; renderCanvas(); },
+ toggleMore() { mob.moreOpen = !mob.moreOpen; renderCanvas(); },
+ toast(el) { notify(el.dataset.val); },
+ pickOrderAddr(el) { mob.addrId = el.dataset.val; mob.screen = 'confirm'; renderCanvas(); notify('已切换收货地址，配送费与优惠已实时重算'); },
+ pickOrderTime(el) { mob.timeKey = el.dataset.val; mob.modal = ''; renderCanvas(); notify('已更新送出时间（保留当前地址，提交时按新时段重核）'); },
+ chooseCoupon(el) { mob.couponId = el.dataset.val; mob.modal = ''; renderCanvas(); notify(mob.couponId ? '已选中运费券，实付金额已更新' : '已取消使用运费券'); },
+ submitOrder() {
+  const pr = calcConfirmPricing();
+  if (mob.orderType === 'delivery' && pr.outRange) {
+   mob.modal = 'out-range';
+   renderCanvas();
+   return;
+  }
+  mob.order = {
+   id: 'FP202612070021',
+   orderType: mob.orderType,
+   addrId: mob.addrId,
+   timeKey: mob.timeKey,
+   isPre: mob.orderType === 'delivery' && curSlot().isPre,
+   canEditNum: 1,
+   snapFpRadius: cfg.fpRadius,
+   snapExtraPrice: cfg.extraPrice,
+   snapOrigFee: pr.origFee,
+   snapPaidFee: pr.paidFee,
+   snapDiscountText: pr.discountType === 'subsidy' ? `运费补贴减 ¥${fmtMoney(pr.discount)}` : pr.discountType === 'coupon' ? `运费券减 ¥${fmtMoney(pr.discount)}` : '',
+   snapDeliveryParty: mob.deliveryParty,
+   goodsPrice: pr.goodsPrice
+  };
+  mob.screen = 'order-detail';
+  mob.moreOpen = false;
+  renderCanvas();
+  notify(mob.orderType === 'pickup' ? '到店自取订单下单成功！' : `下单成功！实付配送费 ¥${fmtMoney(pr.paidFee)} 计入${mob.deliveryParty === 'self' ? '商家收益' : '小镇收益'}`);
+ },
+ selectEditAddr(el) { mob.editSelectedAddr = el.dataset.val; renderCanvas(); },
+ confirmEditAddr() {
+  if (!mob.editSelectedAddr) { notify('请先从「可选收货地址」中选择一个地址'); return; }
+  mob.order.addrId = mob.editSelectedAddr;
+  mob.order.canEditNum = Math.max(0, mob.order.canEditNum - 1);
+  mob.editSelectedAddr = '';
+  mob.screen = 'order-detail';
+  renderCanvas();
+  notify('收货地址修改成功（新地址配送费原价 ≤ 原单，降费不退差价，原实付与结算口径不变）');
+ },
+ selectEditImmediate() { mob.editTimeMode = 'immediate'; mob.modal = ''; renderCanvas(); },
+ pickEditTime(el) { mob.editTimeMode = 'pre'; mob.editTargetTime = el.dataset.val; mob.modal = ''; renderCanvas(); },
+ confirmEditTime() {
+  const o = mob.order, oa = ADDR_SEED.find(x => x.id === o.addrId) || ADDR_SEED[2];
+  const targetKey = mob.editTimeMode === 'immediate' ? mob.editNowKey : mob.editTargetTime;
+  const s = TIME_SLOTS[targetKey] || TIME_SLOTS['12:00'];
+  if (!cfg.customArea) {
+   const d = addrDist(oa);
+   if (d > s.radius) {
+    mob.modal = 'time-err';
+    renderCanvas();
+    return;
+   }
+  }
+  o.timeKey = targetKey;
+  o.isPre = s.isPre;
+  mob.screen = 'order-detail';
+  renderCanvas();
+  notify(cfg.customArea ? `已按门店画圈区域放行，配送时间已修改为「${s.text}」` : `配送时间已修改为「${s.text}」`);
+ }
+};
+
+// ===== 内置轻量 Markdown 渲染器 =====
+const ReviewDocument = {
+ esc: s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])),
+ inline(s) {
+  let out = this.esc(s);
+  out = out.replace(/`([^`]+)`/g, '<code>$1</code>');
+  out = out.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+  return out;
+ },
+ render(md) {
+  const lines = String(md || '').replace(/\r\n/g, '\n').split('\n');
+  let html = '', i = 0;
+  while (i < lines.length) {
+   const line = lines[i];
+   if (!line.trim()) { i++; continue; }
+   if (/^---+$/.test(line.trim())) { html += '<hr>'; i++; continue; }
+   const hm = line.match(/^(#{1,6})\s+(.*)$/);
+   if (hm) { const lvl = hm[1].length; html += `<h${lvl}>${this.inline(hm[2])}</h${lvl}>`; i++; continue; }
+   if (line.trim().startsWith('|') && i + 1 < lines.length && /^\|[\s:|-]+\|?$/.test(lines[i + 1].trim())) {
+    const parseRow = r => r.trim().replace(/^\|/, '').replace(/\|$/, '').split('|').map(c => c.trim());
+    const headers = parseRow(line);
+    i += 2;
+    const rows = [];
+    while (i < lines.length && lines[i].trim().startsWith('|')) { rows.push(parseRow(lines[i])); i++; }
+    html += `<div class="md-table"><table><thead><tr>${headers.map(h => `<th>${this.inline(h)}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr>${headers.map((_, ci) => `<td>${this.inline(r[ci] || '')}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+    continue;
+   }
+   if (/^\s*[-*]\s+/.test(line)) {
+    const items = [];
+    while (i < lines.length && /^\s*[-*]\s+/.test(lines[i])) { items.push(lines[i].replace(/^\s*[-*]\s+/, '')); i++; }
+    html += `<ul>${items.map(it => `<li>${this.inline(it)}</li>`).join('')}</ul>`;
+    continue;
+   }
+   if (/^\s*\d+\.\s+/.test(line)) {
+    const items = [];
+    while (i < lines.length && /^\s*\d+\.\s+/.test(lines[i])) { items.push(lines[i].replace(/^\s*\d+\.\s+/, '')); i++; }
+    html += `<ol>${items.map(it => `<li>${this.inline(it)}</li>`).join('')}</ol>`;
+    continue;
+   }
+   if (line.startsWith('>')) {
+    const q = [];
+    while (i < lines.length && lines[i].startsWith('>')) { q.push(lines[i].replace(/^>\s?/, '')); i++; }
+    html += `<blockquote>${q.map(x => this.inline(x)).join('<br>')}</blockquote>`;
+    continue;
+   }
+   const p = [line]; i++;
+   while (i < lines.length && lines[i].trim() && !/^(#{1,6}\s|[-*]\s|\d+\.\s|\||>|---+$)/.test(lines[i])) { p.push(lines[i]); i++; }
+   html += `<p>${p.map(x => this.inline(x)).join('<br>')}</p>`;
+  }
+  return html;
+ }
+};
+
+// ===== 评审壳核心引擎（含右侧→左侧双向反向定位 + Markdown 阅读下载） =====
+let currentEnd = 'all', currentPage = 'all', selectedId = '', hoverId = '', lens = 'all', view = 'review', toastTimer, lineFrame;
+const documentState = { on: false, category: 'all', source: false };
+const $ = id => document.getElementById(id);
+const esc = s => ReviewDocument.esc(s);
+const reqById = id => reviewData.requirements.find(r => r.id === id);
+const endName = id => reviewData.ends.find(e => e.id === id)?.name || id;
+const pageName = id => reviewData.pages.find(p => p.id === id)?.name || id;
+const narrow = () => matchMedia('(max-width:860px)').matches;
+const motion = () => matchMedia('(prefers-reduced-motion:reduce)').matches ? 'instant' : 'smooth';
+function notify(msg) { clearTimeout(toastTimer); $('toast').textContent = msg; toastTimer = setTimeout(() => $('toast').textContent = '', 3500); }
+function scopedRequirements() { return reviewData.requirements.filter(r => (currentEnd === 'all' || r.end === currentEnd) && (currentPage === 'all' || r.page === currentPage)); }
+function matchesSearch(r, q) {
+ if (!q) return true;
+ return [r.title, r.summary, ...['common', 'backend', 'frontend'].flatMap(k => [r[k]?.markdown || '', ...['rules', 'exceptions', 'acceptance'].flatMap(f => r[k]?.[f] || [])])].join(' ').toLowerCase().includes(q);
+}
+function filteredRequirements() { const q = $('search').value.trim().toLowerCase(); return scopedRequirements().filter(r => matchesSearch(r, q)); }
+function pushHash(h) { if (location.hash !== h) history.pushState(null, '', h); }
+
+function documentGroups() {
+ return [
+  { id: 'all', name: '完整 PRD', hint: '与归档 Markdown 文件 100% 同源的完整需求文档' },
+  { id: 'backend', name: '后端规则', hint: '仅汇总各功能后端业务判断、计算、校验与异常规则' },
+  { id: 'frontend', name: '前端 UI 与交互', hint: '仅汇总各端界面展示、交互与提示文案' },
+  ...reviewData.documentGroups
+ ];
+}
+function renderReqMd(r, audience = 'all') {
+ const parts = [];
+ const fmt = (label, obj) => {
+  if (!obj) return '';
+  let s = obj.markdown ? obj.markdown.trim() + '\n\n' : '';
+  for (const [k, t] of [['rules', '规则'], ['exceptions', '异常与边界']]) {
+   if (obj[k]?.length) s += (k === 'rules' ? '' : `**${t}**\n\n`) + obj[k].map(x => `- ${x}`).join('\n') + '\n\n';
+  }
+  return s ? (audience === 'all' ? `#### ${label}\n\n${s}` : s) : '';
+ };
+ if (audience === 'all') {
+  parts.push(fmt('共用规则', r.common), fmt('后端功能规则', r.backend), fmt('前端 UI 与交互', r.frontend));
+ } else {
+  parts.push(fmt(audience === 'backend' ? '后端功能规则' : '前端 UI 与交互', r[audience]));
+ }
+ const body = parts.filter(Boolean).join('');
+ return body ? `### ${r.title}\n\n${body}` : '';
+}
+function documentMarkdown(cat = documentState.category) {
+ if (cat === 'all') return reviewData.documentMarkdown;
+ const head = `# ${reviewData.title} · ${documentGroups().find(g => g.id === cat)?.name || cat}\n\n版本：${reviewData.version}\n\n`;
+ const shared = `## 公共说明\n\n` + reviewData.shared.map(s => `### ${s.title}\n\n${s.text}\n`).join('\n');
+ if (cat === 'backend' || cat === 'frontend') {
+  return head + shared + '\n## 功能规则\n\n' + reviewData.requirements.map(r => renderReqMd(r, cat)).filter(Boolean).join('\n');
+ }
+ const grp = reviewData.documentGroups.find(g => g.id === cat);
+ if (!grp) return reviewData.documentMarkdown;
+ return head + shared + '\n## 模块需求\n\n' + reviewData.requirements.filter(r => grp.requirementIds.includes(r.id)).map(r => renderReqMd(r, 'all')).join('\n');
+}
+function refreshDocument() {
+ const groups = documentGroups(), g = groups.find(x => x.id === documentState.category) || groups[0];
+ documentState.category = g.id;
+ $('md-title').textContent = g.name; $('md-hint').textContent = g.hint || '';
+ $('md-categories').innerHTML = groups.map(x => `<button type="button" data-category="${esc(x.id)}" aria-pressed="${x.id === g.id}">${esc(x.name)}</button>`).join('');
+ const md = documentMarkdown(), q = $('md-search').value.trim().toLowerCase();
+ const shown = q ? (md.split(/(?=^## )/m).filter(b => b.toLowerCase().includes(q)).join('\n') || '未找到符合条件的内容。') : md;
+ $('md-content').innerHTML = documentState.source ? `<pre class="md-source">${esc(shown)}</pre>` : ReviewDocument.render(shown);
+ $('md-source-toggle').textContent = documentState.source ? '阅读文档' : '查看 Markdown 源码';
+ const heads = [...$('md-content').querySelectorAll('h1,h2,h3,h4')];
+ heads.forEach((h, i) => h.id = 'md-section-' + i);
+ $('md-toc').innerHTML = documentState.source ? '' : heads.map((h, i) => `<button type="button" data-md-section="${i}" class="level-${h.tagName.toLowerCase()}">${esc(h.textContent)}</button>`).join('');
+ $('md-section-jump').innerHTML = '<option value="">跳转章节…</option>' + heads.map((h, i) => `<option value="${i}">${esc(h.textContent)}</option>`).join('');
+ $('md-result').textContent = q ? `当前关键词：${$('md-search').value}；下载保留本分类全部内容。` : '下载保留当前分类完整内容。';
+}
+function showReviewDocument(on) {
+ documentState.on = on;
+ document.body.classList.toggle('viewing-markdown', on);
+ $('review-document').hidden = !on;
+ $('workspace').hidden = on;
+ document.querySelector('.rv-context').hidden = on;
+ document.querySelector('.rv-tools').hidden = on;
+ if (on) { hoverId = ''; refreshDocument(); }
+ renderNav(); scheduleLine();
+}
+function downloadDocument(cat) {
+ const g = documentGroups().find(x => x.id === cat); if (!g) return;
+ const blob = new Blob([documentMarkdown(cat)], { type: 'text/markdown;charset=utf-8' });
+ const url = URL.createObjectURL(blob), a = document.createElement('a');
+ a.href = url; a.download = (cat === 'all' ? `${reviewData.title}_PRD_V1.0` : `${reviewData.title}_${g.name}`).replace(/[<>:"/\\|?*]/g, '_') + '.md';
+ a.click(); setTimeout(() => URL.revokeObjectURL(url), 1500);
+}
+
+function renderNav() {
+ const items = [{ id: 'all', name: '全部端' }, ...reviewData.ends];
+ $('end-nav').innerHTML = items.map(e => `<button type="button" data-end="${esc(e.id)}" aria-pressed="${!documentState.on && currentEnd === e.id}">${esc(e.name)}</button>`).join('') + `<button type="button" id="document-tab" aria-pressed="${documentState.on}">Markdown 文档</button>`;
+ const pages = reviewData.pages.filter(p => currentEnd === 'all' || p.end === currentEnd);
+ $('page-filter').innerHTML = '<option value="all">全部页面</option>' + pages.map(p => `<option value="${esc(p.id)}">${esc(currentEnd === 'all' ? endName(p.end) + ' · ' : '')}${esc(p.name)}</option>`).join('');
+ $('page-filter').value = currentPage;
+}
+function renderCanvas() {
+ const scroll = $('canvas').scrollTop;
+ const pages = reviewData.pages.filter(p => (currentEnd === 'all' || p.end === currentEnd) && (currentPage === 'all' || p.id === currentPage));
+ $('canvas').innerHTML = `<div class="rv-intro"><div><h2>${currentEnd === 'all' ? '全端功能评审' : esc(endName(currentEnd)) + ' · 功能原型'}</h2><div class="rv-sub">操作业务控件体验真实计费与校验流程，点击橙色标注查阅需求</div></div><span class="rv-pill">${pages.length} 个页面分组</span></div>` +
+  pages.map(p => `<section class="rv-section" id="page-${esc(p.id)}"><div class="rv-section-title"><span class="rv-square">${reviewData.pages.indexOf(p) + 1}</span>${esc(endName(p.end))} · ${esc(p.name)}<span class="rv-path">${esc(p.path)}</span></div><div class="rv-stage ${reviewData.ends.find(e => e.id === p.end)?.device === 'mobile' ? 'mobile' : ''}">${pageMarkup[p.id]()}</div></section>`).join('');
+ $('canvas').querySelectorAll('[data-req]').forEach(el => {
+  const r = reqById(el.dataset.req); if (!r) return;
+  const marker = document.createElement('button');
+  marker.type = 'button'; marker.className = 'rv-marker';
+  marker.textContent = String(reviewData.requirements.indexOf(r) + 1);
+  marker.setAttribute('aria-label', '查看需求：' + r.title);
+  marker.title = '查看需求：' + r.title;
+  el.append(marker);
+ });
+ $('canvas').scrollTop = scroll;
+ highlight();
+}
+function roleSections(r) {
+ const list = arr => `<ul>${arr.map(t => `<li>${esc(t)}</li>`).join('')}</ul>`;
+ const sec = (name, part, role) => {
+  if (!part) return '';
+  const body = (part.markdown?.trim() ? ReviewDocument.render(part.markdown) : '') + [['rules', '规则'], ['exceptions', '异常与边界']].filter(([k]) => part[k]?.length).map(([k, lbl]) => `<h3>${lbl}</h3>${list(part[k])}`).join('');
+  if (!body) return '';
+  const open = role === 'common' || lens === 'all' || lens === 'qa' || (role === 'backend' && lens === 'dev') || role === lens;
+  return `<details class="rv-role" ${open ? 'open' : ''}><summary>${name}</summary>${body}</details>`;
+ };
+ return sec('共用规则', r.common, 'common') + sec('后端功能规则', r.backend, 'backend') + sec('前端 UI 与交互', r.frontend, 'frontend');
+}
+function renderDocs() {
+ const scroll = $('doc-body').scrollTop, rows = filteredRequirements();
+ const lensNote = lens === 'qa' ? '测试查阅：展开规则与异常边界。' : lens === 'dev' ? '后端规则：展开业务判断，前端 UI 可按需展开。' : lens === 'frontend' ? '前端 UI：展开界面交互，后端规则可按需展开。' : '完整需求：点击任意卡片或标题可自动定位左侧对应原型画面。';
+ $('requirements').innerHTML = `<p class="rv-lens-note">${lensNote}</p>` + (rows.length ? rows.map(r => `<article class="rv-rule" id="req-${esc(r.id)}" data-doc="${esc(r.id)}"><h3 class="rv-rule-title"><span class="rv-rule-number">${reviewData.requirements.indexOf(r) + 1}</span>${esc(r.title)}</h3><div class="rv-rule-meta">${esc(endName(r.end))} / ${esc(pageName(r.page))}</div><p>${esc(r.summary)}</p><div class="rv-rule-sections">${roleSections(r)}</div>${r.locatable === false ? '<div class="rv-rule-footer"><span class="rv-no-target">全局规则 · 无独立单点界面</span></div>' : ''}</article>`).join('') : '<div class="rv-empty">未找到匹配需求。<br><button type="button" data-clear>清除关键词</button></div>');
+ $('shared').innerHTML = reviewData.shared.filter(s => currentEnd === 'all' || s.ends.includes(currentEnd)).map(s => `<details class="rv-shared" open><summary>${esc(s.title)}</summary><p>${esc(s.text)}</p></details>`).join('');
+ $('doc-body').scrollTop = scroll;
+ updateNavigation(); highlight();
+}
+function updateNavigation() {
+ const rows = filteredRequirements(), idx = rows.findIndex(r => r.id === selectedId);
+ $('doc-count').textContent = `${rows.length} / ${scopedRequirements().length} 条${idx >= 0 ? ' · 当前 ' + (idx + 1) : ''}`;
+ $('req-jump').innerHTML = '<option value="">跳转到需求…</option>' + rows.map(r => `<option value="${esc(r.id)}">${esc(r.title)}</option>`).join('');
+ $('req-jump').value = idx >= 0 ? selectedId : '';
+ $('prev-req').disabled = !rows.length || idx === 0;
+ $('next-req').disabled = !rows.length || idx === rows.length - 1;
+ const r = reqById(selectedId);
+ $('review-context').textContent = r ? `${endName(r.end)} / ${r.title}` : '点击原型标注或右侧需求卡片可双向联动定位。';
+}
+function highlight() {
+ document.querySelectorAll('[data-req]').forEach(el => { el.classList.toggle('rv-selected', el.dataset.req === selectedId); el.classList.toggle('rv-hover', el.dataset.req === hoverId); });
+ document.querySelectorAll('[data-doc]').forEach(el => { el.classList.toggle('selected', el.dataset.doc === selectedId); el.classList.toggle('rv-hover', el.dataset.doc === hoverId); });
+ scheduleLine();
+}
+function setView(v) { view = v; document.body.classList.toggle('rv-prototype-only', v === 'prototype'); document.querySelectorAll('[data-view]').forEach(b => b.setAttribute('aria-pressed', b.dataset.view === v)); scheduleLine(); }
+function setScope(end, page, { push = true } = {}) {
+ currentEnd = end; currentPage = page; selectedId = ''; hoverId = ''; $('search').value = '';
+ if (push) pushHash('#end=' + encodeURIComponent(end) + (page === 'all' ? '' : '&page=' + encodeURIComponent(page)));
+ renderNav(); renderCanvas(); renderDocs(); $('canvas').scrollTop = 0; $('doc-body').scrollTop = 0;
+}
+function activateRequirement(req) {
+ if (req.end === 'userapp' && req.state) {
+  let changed = false;
+  if (mob.screen !== req.state) { mob.screen = req.state; mob.modal = ''; changed = true; }
+  if ((req.id === 'USER-FEE' || req.id === 'USER-COUPON') && mob.orderType !== 'delivery') {
+   mob.orderType = 'delivery';
+   mob.scenario = 'over-town';
+   mob.addrId = 'a3';
+   mob.timeKey = '12:00';
+   changed = true;
+  }
+  if (changed) renderCanvas();
+ }
+}
+function scrollTarget(container, target) {
+ if (!target) return;
+ if (narrow()) { target.scrollIntoView({ behavior: motion(), block: 'center' }); return; }
+ const rect = target.getBoundingClientRect(), bounds = container.getBoundingClientRect();
+ container.scrollTo({ top: container.scrollTop + rect.top - bounds.top - Math.max(16, (bounds.height - Math.min(rect.height, bounds.height - 32)) / 2), behavior: motion() });
+}
+function choose(id, source, { push = true, keepSearch = false } = {}) {
+ const r = reqById(id); if (!r) return;
+ let rerender = false;
+ if (currentEnd !== 'all' && currentEnd !== r.end) { currentEnd = r.end; rerender = true; }
+ if (currentPage !== 'all' && currentPage !== r.page) { currentPage = r.page; rerender = true; }
+ if (rerender) { renderNav(); renderCanvas(); }
+ if (!keepSearch && $('search').value) { $('search').value = ''; renderDocs(); }
+ if (!document.getElementById('req-' + id)) renderDocs();
+ selectedId = id; hoverId = '';
+ if (source === 'reverse') {
+  if (r.locatable === false) {
+   notify('该条目为全局规则，无独立单点界面，请直接查阅右侧说明。');
+  } else {
+   activateRequirement(r);
+   const target = [...$('canvas').querySelectorAll('[data-req]')].find(el => el.dataset.req === id);
+   if (target) scrollTarget($('canvas'), target);
+  }
+ }
+ const card = document.getElementById('req-' + id);
+ highlight(); updateNavigation();
+ if (push) pushHash('#req=' + encodeURIComponent(id));
+ if (source === 'canvas' || source === 'reverse') scrollTarget($('doc-body'), card);
+ scheduleLine();
+}
+function scheduleLine() { if (lineFrame) return; lineFrame = requestAnimationFrame(() => { lineFrame = 0; drawLine(); }); }
+function visibleIn(el, panel) { const r = el.getBoundingClientRect(), p = panel.getBoundingClientRect(); return r.width > 0 && r.height > 0 && r.right > p.left && r.left < p.right && r.bottom > p.top && r.top < p.bottom; }
+function drawLine() {
+ const svg = $('review-lines'); svg.style.display = 'none';
+ if (documentState.on || narrow() || view !== 'review' || !$('lines').checked) return;
+ const id = hoverId || selectedId; if (!id) return;
+ const card = document.getElementById('req-' + id);
+ const target = [...$('canvas').querySelectorAll('[data-req]')].find(el => el.dataset.req === id && visibleIn(el, $('canvas')));
+ if (!card || !target || !visibleIn(card, $('doc-body'))) return;
+ const a = target.getBoundingClientRect(), b = card.getBoundingClientRect(), ca = $('canvas').getBoundingClientRect(), cb = $('doc-body').getBoundingClientRect();
+ const x1 = Math.min(a.right, ca.right - 4), y1 = Math.max(ca.top + 8, Math.min(ca.bottom - 8, a.top + Math.min(a.height / 2, 48)));
+ const x2 = b.left, y2 = Math.max(cb.top + 8, Math.min(cb.bottom - 8, b.top + Math.min(b.height / 2, 56)));
+ const dx = Math.max(35, (x2 - x1) / 2);
+ svg.querySelector('path').setAttribute('d', `M${x1},${y1} C${x1 + dx},${y1} ${x2 - dx},${y2} ${x2},${y2}`);
+ const dots = svg.querySelectorAll('circle');
+ dots[0].setAttribute('cx', x1); dots[0].setAttribute('cy', y1); dots[1].setAttribute('cx', x2); dots[1].setAttribute('cy', y2);
+ svg.style.display = 'block';
+}
+function adjustWidth(w) {
+ const max = Math.max(340, Math.min(680, window.innerWidth - 420)), actual = Math.min(max, Math.max(340, w));
+ $('workspace').style.setProperty('--rv-doc-width', actual + 'px');
+ $('splitter').setAttribute('aria-valuemax', max); $('splitter').setAttribute('aria-valuenow', Math.round(actual));
+ scheduleLine();
+}
+
+// 事件绑定
+$('splitter').addEventListener('pointerdown', e => { if (e.button !== 0) return; e.preventDefault(); $('splitter').setPointerCapture(e.pointerId); document.body.classList.add('rv-resizing'); });
+$('splitter').addEventListener('pointermove', e => { if ($('splitter').hasPointerCapture(e.pointerId)) adjustWidth(window.innerWidth - e.clientX); });
+const stopResize = () => document.body.classList.remove('rv-resizing');
+$('splitter').addEventListener('pointerup', stopResize); $('splitter').addEventListener('lostpointercapture', stopResize);
+$('splitter').addEventListener('dblclick', () => adjustWidth(440));
+
+document.title = reviewData.title + ' · 原型与需求联动评审';
+$('review-title').textContent = reviewData.title;
+$('review-sub').textContent = reviewData.version + ' · 双向联动评审 · 支持研发与测试查阅';
+$('end-nav').addEventListener('click', e => {
+ if (e.target.closest('#document-tab')) { documentState.category = 'all'; showReviewDocument(true); pushHash('#document=all'); return; }
+ const b = e.target.closest('[data-end]'); if (b) { if (documentState.on) showReviewDocument(false); setScope(b.dataset.end, 'all'); }
+});
+$('page-filter').addEventListener('change', e => setScope(currentEnd, e.target.value));
+$('search').addEventListener('input', renderDocs);
+$('clear-search').addEventListener('click', () => { $('search').value = ''; renderDocs(); $('search').focus(); });
+$('markers').addEventListener('change', e => { document.body.classList.toggle('rv-no-markers', !e.target.checked); scheduleLine(); });
+$('lines').addEventListener('change', scheduleLine);
+document.querySelectorAll('[data-view]').forEach(b => b.addEventListener('click', () => setView(b.dataset.view)));
+document.querySelectorAll('[data-lens]').forEach(b => b.addEventListener('click', () => {
+ lens = b.dataset.lens;
+ document.body.classList.remove('rv-lens-qa', 'rv-lens-dev', 'rv-lens-frontend');
+ if (lens !== 'all') document.body.classList.add('rv-lens-' + lens);
+ document.querySelectorAll('[data-lens]').forEach(btn => btn.setAttribute('aria-pressed', btn === b));
+ renderDocs();
+}));
+$('req-jump').addEventListener('change', e => { if (e.target.value) choose(e.target.value, 'reverse', { keepSearch: true }); });
+function stepReq(d) { const rows = filteredRequirements(), i = rows.findIndex(r => r.id === selectedId), n = i < 0 ? (d > 0 ? 0 : rows.length - 1) : i + d; if (rows[n]) choose(rows[n].id, 'reverse', { keepSearch: true }); }
+$('prev-req').addEventListener('click', () => stepReq(-1));
+$('next-req').addEventListener('click', () => stepReq(1));
+
+// 右侧卡片点击 → 反向定位左侧原型（不干扰 details 折叠展开）
+$('requirements').addEventListener('click', e => {
+ if (e.target.closest('[data-clear]')) { $('search').value = ''; renderDocs(); return; }
+ if (e.target.closest('summary')) return;
+ const card = e.target.closest('[data-doc]');
+ if (card) choose(card.dataset.doc, 'reverse', { keepSearch: true });
+});
+
+// 左侧画布点击（标注优先查需求，业务控件保留原生交互）
+$('canvas').addEventListener('click', e => {
+ const marker = e.target.closest('.rv-marker');
+ if (marker) { e.preventDefault(); e.stopPropagation(); const host = marker.closest('[data-req]'); if (host) choose(host.dataset.req, 'canvas'); return; }
+ const act = e.target.closest('[data-action]');
+ if (act) { const fn = appActions[act.dataset.action]; if (fn) fn(act); return; }
+ const hot = e.target.closest('[data-req]'), interactive = e.target.closest('button,input,select,textarea,label,a');
+ if (view === 'review' && hot && !interactive) choose(hot.dataset.req, 'canvas');
+}, true);
+$('canvas').addEventListener('input', e => {
+ if (e.target.dataset.adm !== undefined) {
+  adminForm[e.target.dataset.adm] = e.target.value;
+  if (e.target.dataset.adm === 'fpRadius') adminForm.err = '';
+ }
+});
+$('canvas').addEventListener('change', e => {
+ if (e.target.dataset.adm === 'status') { adminForm.status = e.target.value; renderCanvas(); }
+ if (e.target.dataset.adm === 'feeMode') { adminForm.feeMode = e.target.value; cfg.feeMode = e.target.value; renderCanvas(); }
+ if (e.target.dataset.adm === 'actualDist') { adminForm.actualDist = e.target.value === '1'; cfg.actualDist = adminForm.actualDist; renderCanvas(); }
+ if (e.target.dataset.mobtoggle === 'actualDist') { cfg.actualDist = e.target.checked; adminForm.actualDist = cfg.actualDist; renderCanvas(); }
+ if (e.target.dataset.mobtoggle === 'customArea') { cfg.customArea = e.target.checked; renderCanvas(); notify(cfg.customArea ? '已切换为「商家已设画圈区域（优先使用门店区域）」' : '已切换为「复用小镇配送半径」'); }
+ if (e.target.dataset.mobtoggle === 'weatherOn') { cfg.weatherOn = e.target.checked; renderCanvas(); }
+});
+
+// 悬停同步高亮
+function bindHover(container, attr) {
+ container.addEventListener('pointerover', e => { const el = e.target.closest('[' + attr + ']'); if (el) { hoverId = el.getAttribute(attr); highlight(); } });
+ container.addEventListener('pointerout', e => { const el = e.target.closest('[' + attr + ']'); if (el && !el.contains(e.relatedTarget)) { hoverId = ''; highlight(); } });
+}
+bindHover($('canvas'), 'data-req'); bindHover($('requirements'), 'data-doc');
+
+// 文档区事件
+$('md-categories').addEventListener('click', e => { const b = e.target.closest('[data-category]'); if (!b) return; documentState.category = b.dataset.category; $('md-search').value = ''; refreshDocument(); pushHash('#document=' + encodeURIComponent(documentState.category)); $('md-reading').scrollTop = 0; });
+$('md-toc').addEventListener('click', e => { const b = e.target.closest('[data-md-section]'); if (b) $('md-section-' + b.dataset.mdSection)?.scrollIntoView({ block: 'start', behavior: motion() }); });
+$('md-section-jump').addEventListener('change', e => { if (e.target.value !== '') $('md-section-' + e.target.value)?.scrollIntoView({ block: 'start', behavior: motion() }); });
+$('md-search').addEventListener('input', refreshDocument);
+$('md-clear').addEventListener('click', () => { $('md-search').value = ''; refreshDocument(); $('md-search').focus(); });
+$('md-source-toggle').addEventListener('click', () => { documentState.source = !documentState.source; refreshDocument(); });
+$('md-download').addEventListener('click', () => downloadDocument(documentState.category));
+$('md-download-all').addEventListener('click', () => downloadDocument('all'));
+$('md-return').addEventListener('click', () => { showReviewDocument(false); pushHash(selectedId ? '#req=' + encodeURIComponent(selectedId) : '#end=' + encodeURIComponent(currentEnd)); });
+
+$('reset').addEventListener('click', () => {
+ cfg = { ...DEFAULT_CFG };
+ adminForm = { status: 'on', subtitle: '工作餐低至6.9元', fpRadius: '3.0', extraPrice: '1.00', feeMode: '距离分段价格', actualDist: true, err: '' };
+ applyScenario('over-town');
+ setScope('all', 'all');
+ notify('演示数据已重置为默认状态');
+});
+
+document.addEventListener('keydown', e => {
+ if (e.key === '/' && !e.ctrlKey && !e.metaKey && !e.altKey && !e.target.closest('input,textarea,select')) {
+  e.preventDefault();
+  if (documentState.on) $('md-search').focus(); else { setView('review'); $('search').focus(); }
+ }
+});
+document.addEventListener('scroll', scheduleLine, true);
+document.addEventListener('toggle', scheduleLine, true);
+window.addEventListener('resize', () => { adjustWidth(Number($('splitter').getAttribute('aria-valuenow'))); scheduleLine(); });
+new ResizeObserver(scheduleLine).observe($('workspace'));
+
+renderNav(); renderCanvas(); renderDocs(); adjustWidth(440);
+</script>
+</body>
+</html>
