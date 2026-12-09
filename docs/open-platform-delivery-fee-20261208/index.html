@@ -1,0 +1,1689 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>开放平台服务商独立配送费规则 · 原型与需求联动评审</title>
+<style>
+:root{--rv-brand:#ff6b20;--rv-soft:#fff3eb;--rv-ink:#252c38;--rv-muted:#78818f;--rv-line:#e6e8ed;--rv-bg:#f2f3f6}
+*{box-sizing:border-box}body{margin:0;color:var(--rv-ink);background:var(--rv-bg);font:14px/1.65 "Microsoft YaHei",-apple-system,BlinkMacSystemFont,sans-serif;height:100dvh;display:flex;flex-direction:column;overflow:hidden}
+button,input,select{font:inherit}button{cursor:pointer}button:disabled{cursor:not-allowed}
+button:focus-visible,input:focus-visible,select:focus-visible,[tabindex]:focus-visible{outline:3px solid #2563eb;outline-offset:2px}
+button{border:1px solid var(--rv-line);border-radius:7px;padding:7px 13px;background:#fff;color:inherit}
+h1,h2,h3,h4,p{margin:0}[hidden]{display:none!important}
+.rv-top{min-height:66px;flex-shrink:0;display:flex;gap:14px;align-items:center;padding:12px 24px;background:#fff;border-bottom:1px solid var(--rv-line)}
+.rv-logo{background:var(--rv-brand);color:#fff;width:38px;height:38px;border-radius:11px;display:grid;place-items:center;font-weight:800;flex-shrink:0}
+.rv-top h1{font-size:17px}.rv-sub{color:var(--rv-muted);font-size:12px}
+.rv-status{margin-left:auto;border:1px solid #fed5b9;background:var(--rv-soft);color:#b44b16;border-radius:20px;padding:4px 12px;font-size:12px;white-space:nowrap}
+.rv-toolbar{display:flex;gap:10px;align-items:center;padding:8px 24px;background:#fff;border-bottom:1px solid var(--rv-line);min-height:54px;flex-shrink:0;flex-wrap:wrap}
+.rv-tabs{display:flex;gap:4px;flex-wrap:wrap}
+.rv-tabs button{border-color:transparent;background:transparent;color:#626b79;padding:6px 12px}
+.rv-tabs button[aria-pressed=true]{color:#cf5318;background:var(--rv-soft);font-weight:bold}
+.rv-tabs #document-tab{border-left:1px solid #e1d4c7;border-radius:0;margin-left:6px;padding-left:18px}
+.rv-tabs #document-tab[aria-pressed=true]{border-radius:6px}
+.rv-tools{display:flex;align-items:center;gap:12px;margin-left:auto;white-space:nowrap;font-size:12px;color:var(--rv-muted);flex-wrap:wrap}
+.rv-tools label{cursor:pointer;display:flex;gap:5px;align-items:center}
+.rv-context{display:flex;gap:16px;align-items:center;padding:9px 24px;background:#fafbfc;border-bottom:1px solid var(--rv-line);flex-shrink:0;font-size:12px;flex-wrap:wrap}
+.rv-page-picker{display:flex;gap:8px;align-items:center;min-width:0;white-space:nowrap}
+.rv-page-picker select{max-width:320px;min-width:160px}
+.rv-context select,.rv-jump-label select{padding:6px 9px;border:1px solid var(--rv-line);background:#fff;border-radius:6px;color:var(--rv-ink);min-width:0}
+.rv-context-hint{color:var(--rv-muted);flex:1}
+.rv-mode,.rv-reading{display:flex;gap:3px;background:#eef0f4;padding:3px;border-radius:8px}
+.rv-mode button,.rv-reading button{background:transparent;border-color:transparent;padding:5px 11px;font-size:12px;color:#667181;white-space:nowrap}
+.rv-mode button[aria-pressed=true],.rv-reading button[aria-pressed=true]{background:#fff;color:#b44b16;box-shadow:0 1px 4px #0001;font-weight:bold}
+.rv-workspace{--rv-doc-width:440px;display:grid;grid-template-columns:minmax(0,1fr) 10px var(--rv-doc-width);flex:1;min-height:0;min-width:0}
+.rv-canvas{padding:22px 24px 48px;min-width:0;min-height:0;overscroll-behavior:contain;overflow:auto;scroll-behavior:smooth}
+.rv-docs{border-left:0;background:#fffbf2;padding:0;display:flex;flex-direction:column;min-width:0;min-height:0;overflow:hidden}
+.rv-doc-head{padding:16px 18px 12px;background:#fffbf2;border-bottom:1px solid #eddcc2;flex-shrink:0;z-index:3}
+.rv-doc-heading{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.rv-doc-heading h2{font-size:15px}.rv-kbd{font-size:11px;border:1px solid #e9dac4;border-radius:4px;color:#9b876d;padding:0 5px}
+.rv-search-row{display:flex;position:relative}
+.rv-search{width:100%;border:1px solid #ecd6bb;background:#fff;border-radius:7px;font-size:13px;padding:9px 36px 9px 10px;outline:none}
+.rv-search::-webkit-search-cancel-button{display:none}
+#clear-search{position:absolute;right:3px;top:3px;border:0;background:transparent;padding:2px 8px;font-size:20px;color:#967b5f}
+.rv-reading{margin-top:10px}.rv-reading button{flex:1;padding:5px 4px}
+.rv-jump-label{display:flex;gap:8px;align-items:center;font-size:11px;color:#917a61;margin-top:10px}
+.rv-jump-label select{flex:1;width:0;font-size:12px}
+.rv-progress{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px}
+.rv-count{margin:0;font-size:11px;color:#917a61}.rv-progress>div{display:flex;gap:4px}
+.rv-progress button{padding:2px 8px;font-size:11px}.rv-progress button:disabled{opacity:.4}
+.rv-selection-hint{color:#9a744d;font-size:11px;margin-top:7px;overflow-wrap:anywhere}
+.rv-doc-body{padding:16px 18px 28px;overflow:auto;min-height:0;overscroll-behavior:contain;scroll-behavior:smooth}
+.rv-intro{display:flex;justify-content:space-between;gap:16px;margin-bottom:18px;align-items:center}
+.rv-intro h2{font-size:16px}.rv-pill{font-size:11px;border-radius:4px;padding:3px 8px;background:#fff;color:#7b818c;border:1px solid var(--rv-line)}
+.rv-section{margin-bottom:28px;scroll-margin-top:20px}
+.rv-section-title{display:flex;align-items:center;gap:9px;font-weight:bold;margin-bottom:12px;font-size:13px}
+.rv-square{width:23px;height:23px;display:grid;place-items:center;background:var(--rv-brand);color:#fff;border-radius:5px;font-size:12px;flex-shrink:0}
+.rv-path{font-size:11px;font-weight:normal;color:var(--rv-muted)}
+.rv-stage{background:#fff;border:1px solid var(--rv-line);border-radius:12px;padding:18px;box-shadow:0 2px 6px #242e4008;overflow:visible}
+.rv-rule{border:1px solid #eddcc2;border-radius:10px;padding:16px;background:#fffdf8;margin-bottom:12px;scroll-margin:12px;transition:border-color .15s,box-shadow .15s;cursor:pointer}
+.rv-rule.selected{border-color:var(--rv-brand);box-shadow:0 0 0 2px #ff6b2022;background:#fff}
+.rv-rule-title{display:flex;align-items:flex-start;text-align:left;gap:8px;font-weight:bold;font-size:13.5px;line-height:1.55;color:var(--rv-ink);margin:0}
+.rv-rule-number{display:inline-grid;place-items:center;min-width:23px;height:23px;padding:0 5px;background:var(--rv-brand);color:#fff;border-radius:50%;font:600 12px/1 sans-serif;flex-shrink:0;margin-top:1px}
+.rv-rule-meta{font-size:11px;color:#8b735b;margin:7px 0 6px}
+.rv-rule p,.rv-rule li{font-size:12.5px;line-height:1.8;color:#5e564c}
+.rv-rule ul{margin:5px 0 10px;padding-left:20px}
+.rv-rule h3,.rv-rule summary{font-size:12px;color:#9d5523;font-weight:bold}
+.rv-rule summary{cursor:pointer;padding:7px 0}.rv-rule details{border-top:1px solid #f2e9db;margin-top:9px}
+.rv-rule-sections{display:flex;flex-direction:column}.rv-rule-sections>section,.rv-rule-sections>details{order:3}
+.rv-lens-qa .rv-acceptance{order:0;border:1px solid #c4decf;background:#f1faf4;border-radius:7px;padding:4px 10px}
+.rv-lens-dev .rv-rules{border-left:3px solid #c4d2ef;padding-left:10px;order:0}
+.rv-lens-note{font-size:11px;color:#88735e;margin:0 0 12px}
+.rv-rule-footer{display:flex;justify-content:space-between;align-items:center;margin-top:10px}
+.rv-no-target{font-size:11px;color:#8b8173}
+.rv-shared{margin-top:16px;padding:14px;border:1px dashed #e4c9a5;border-radius:8px;font-size:12px;color:#886849;background:#fffaf2}
+.rv-shared summary{cursor:pointer;font-weight:bold}.rv-shared p{margin-top:8px;line-height:1.75}
+.rv-empty{padding:25px 8px;color:#947b60;font-size:13px}.rv-empty button{font-size:12px;margin-top:12px}
+.rv-rule .md-table{margin:9px 0 12px;border:1px solid #e8dbc8;border-radius:6px;overflow-x:auto;background:#fff}
+.rv-rule .md-table table{border-collapse:collapse;width:100%;font-size:12px;line-height:1.6}
+.rv-rule .md-table th,.rv-rule .md-table td{border-bottom:1px solid #f0e6d6;border-right:1px solid #f0e6d6;padding:6px 8px;text-align:left;vertical-align:top}
+.rv-rule .md-table th{background:#fdf6ea;color:#8a6a3d;font-weight:700;white-space:nowrap}
+.rv-rule .md-table tbody tr:last-child td{border-bottom:0}.rv-rule .md-table th:last-child,.rv-rule .md-table td:last-child{border-right:0}
+.rv-hotspot{position:relative;border:1px dashed transparent;border-radius:8px;transition:background .15s,outline-color .15s;scroll-margin:24px}
+.rv-hotspot.rv-hover,.rv-rule.rv-hover{outline:2px solid #4077d6;outline-offset:2px;background:#f0f6ff}
+.rv-hotspot.rv-selected{outline:2px solid var(--rv-brand);outline-offset:2px;background:#fff6ee}
+.rv-marker{position:absolute;right:-11px;top:10px;width:24px;height:24px;border:2px solid #fff;border-radius:50%;padding:0;color:#fff;background:var(--rv-brand);font-size:12px;font-weight:700;display:grid;place-items:center;line-height:1;box-shadow:0 2px 6px #df6b2444;z-index:12}
+.rv-no-markers .rv-marker{display:none}.rv-no-markers .rv-hotspot{border-color:transparent}
+.rv-splitter{cursor:col-resize;background:#f4eada;position:relative;touch-action:none}
+.rv-splitter:before{content:'';position:absolute;left:3px;top:45%;width:4px;height:36px;border-radius:4px;background:#cfb99a}
+.rv-splitter:hover,.rv-splitter:focus-visible{background:#f2d3a8}
+.rv-resizing{cursor:col-resize;user-select:none}.rv-resizing .rv-canvas,.rv-resizing .rv-doc-body{scroll-behavior:auto}
+#review-lines{position:fixed;inset:0;width:100vw;height:100dvh;pointer-events:none;z-index:20;overflow:hidden}
+#review-lines path{fill:none;stroke:#4077d6;stroke-width:2;stroke-dasharray:5 4;filter:drop-shadow(0 1px 1px #fff)}
+#review-lines circle{fill:#4077d6;stroke:#fff;stroke-width:2}
+.rv-prototype-only .rv-workspace{grid-template-columns:minmax(0,1fr)}
+.rv-prototype-only .rv-docs,.rv-prototype-only .rv-splitter,.rv-prototype-only #review-lines,.rv-prototype-only .rv-marker{display:none}
+.rv-prototype-only .rv-hotspot{outline:0;background:transparent}
+.rv-toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#253041;color:#fff;border-radius:8px;padding:11px 22px;max-width:90vw;z-index:90;box-shadow:0 6px 25px #0003;font-size:13px}
+.rv-toast:empty{display:none}
+
+/* Markdown 文档全文阅读区 */
+.review-document{display:grid;grid-template-columns:235px minmax(0,1fr);flex:1;min-height:0;background:#f5f7fb;overflow:hidden;color:#253b56}
+.md-sidebar{background:#fff;border-right:1px solid #e2e8f0;padding:20px 14px;overflow:auto}
+.md-sidebar h2{font-size:18px;margin:0 8px 8px}.md-sidebar p{font-size:12px;color:#7c8fa8;margin:0 8px 18px}
+.md-sidebar nav{display:grid;gap:5px}
+.md-sidebar button{background:transparent;border:0;border-radius:6px;padding:10px 12px;text-align:left;color:#48627c;cursor:pointer;font-size:13px;width:100%}
+.md-sidebar button[aria-pressed=true]{background:#eaf3ff;color:#1677ff;font-weight:600}
+.md-main{min-width:0;min-height:0;display:flex;flex-direction:column;overflow:hidden}
+.md-tools{display:flex;align-items:center;gap:8px;padding:14px 20px;background:#fff;border-bottom:1px solid #e2e8f0;flex-wrap:wrap}
+.md-tools>div{margin-right:auto}.md-tools h2{font-size:17px;margin:0 0 2px}.md-tools p{font-size:12px;color:#8191a5;margin:0}
+.md-tools label{font-size:11px;color:#71829a}.md-tools input{display:block;border:1px solid #d9e2ed;border-radius:5px;padding:7px 9px;font-size:12px;width:210px}
+.md-tools button{background:#fff;border:1px solid #d8e1ed;border-radius:5px;padding:7px 11px;color:#3b5572;font-size:12px}
+.md-result{width:100%;font-size:11px;color:#8b7e6c}.md-mobile-toc{display:none}
+.md-reading{display:grid;grid-template-columns:190px minmax(0,1fr);gap:22px;overflow:auto;padding:22px;min-height:0}
+.md-reading>nav{display:flex;flex-direction:column;gap:5px;max-height:70vh;overflow:auto;position:sticky;top:0}
+.md-reading>nav button{border:0;background:transparent;text-align:left;font-size:11.5px;color:#6c7e93;padding:4px 6px;line-height:1.55}
+.md-reading>nav button:hover{color:#1677ff;background:#eef5ff;border-radius:4px}
+.md-reading>nav .level-h3{padding-left:14px}.md-reading>nav .level-h4{padding-left:24px;font-size:11px}
+.md-content{padding:26px 32px;background:#fff;border:1px solid #e3e9f0;border-radius:8px;min-width:0;line-height:1.85;font-size:14px;overflow-wrap:anywhere}
+.md-content h1{font-size:23px;margin:0 0 12px}.md-content h2{font-size:18px;border-bottom:1px solid #edf0f5;padding-bottom:10px;margin:26px 0 12px}
+.md-content h3{font-size:15.5px;margin:20px 0 8px}.md-content h4{font-size:14px;margin:14px 0 6px;color:#374151}
+.md-content h5{font-size:13.5px;margin:12px 0 5px;color:#4b5563}
+.md-content pre{white-space:pre-wrap;background:#f4f7fb;padding:14px;border-radius:6px;overflow-wrap:anywhere}
+.md-content code{font-size:12px;background:#f3f4f6;padding:1px 5px;border-radius:4px}
+.md-content blockquote{background:#eff6ff;border-left:3px solid #88baff;padding:10px 16px;margin:10px 0}
+.md-content .md-table{overflow:auto;margin:10px 0 14px}
+.md-content table{border-collapse:collapse;width:100%;font-size:12.5px}
+.md-content th,.md-content td{border:1px solid #e0e7f0;padding:8px 10px;text-align:left;vertical-align:top}
+.md-content th{background:#f5f8fc}
+.viewing-markdown #review-lines{display:none!important}
+
+/* ===== 总管理后台：开放平台管理 -> 账号管理（1:1 还原截图风格） ===== */
+.adm-shell{position:relative;border:1px solid #e2e8f0;border-radius:8px;overflow:hidden;background:#fff;display:grid;grid-template-columns:142px minmax(0,1fr);min-height:560px;font-size:12px}
+.adm-side{background:#181c24;color:#aeb6c2;padding:10px 0;user-select:none}
+.adm-brand{color:#fff;font-weight:700;font-size:14px;padding:6px 14px 14px;border-bottom:1px solid #262c38;margin-bottom:6px;display:flex;align-items:center;gap:8px}
+.adm-brand i{width:24px;height:24px;border-radius:50%;background:linear-gradient(135deg,#ff8026,#ff5714);display:grid;place-items:center;font-style:normal;font-size:12px;flex-shrink:0}
+.adm-nav-item{padding:8px 14px;color:#a0a9b8;white-space:nowrap;display:flex;align-items:center;justify-content:space-between;font-size:12px}
+.adm-nav-item.group{color:#fff;font-weight:600;margin-top:2px}
+.adm-nav-sub{padding:8px 14px 8px 26px;color:#9da6b5;font-size:12px;white-space:nowrap}
+.adm-nav-sub.active{background:#ff661b;color:#fff;font-weight:600}
+.adm-right{display:flex;flex-direction:column;min-width:0;background:#f5f7fa}
+.adm-topbar{background:#fff;border-bottom:1px solid #ebeef5;padding:8px 16px;font-size:12px;color:#606266;display:flex;align-items:center;justify-content:space-between}
+.adm-crumb{display:flex;align-items:center;gap:6px}
+.adm-crumb b{color:#303133;font-weight:600}
+.adm-user{display:flex;align-items:center;gap:8px;color:#606266;font-size:12px}
+.adm-avatar{width:22px;height:22px;border-radius:50%;background:#fed7aa;color:#c2410c;display:grid;place-items:center;font-weight:700;font-size:11px}
+.adm-tabstrip{background:#fff;border-bottom:1px solid #ebeef5;padding:6px 12px;display:flex;gap:6px;align-items:center;overflow-x:auto}
+.adm-tabchip{font-size:11px;color:#606266;padding:3px 9px;border-radius:3px;white-space:nowrap}
+.adm-tabchip.on{background:#ff661b;color:#fff;font-weight:600}
+.adm-main{padding:12px;display:flex;flex-direction:column;gap:10px;flex:1;min-width:0}
+.adm-card{background:#fff;border:1px solid #ebeef5;border-radius:6px;padding:12px 14px}
+.adm-filter{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.adm-filter label{display:flex;align-items:center;gap:7px;color:#606266;font-size:12px}
+.adm-input{border:1px solid #dcdfe6;border-radius:4px;padding:5px 9px;font-size:12px;background:#fff;color:#303133;min-width:0}
+.adm-input:disabled{background:#f5f7fa;color:#909399;cursor:not-allowed}
+.adm-input.err{border-color:#ef4444!important;background:#fef2f2!important}
+.adm-filter-acts{margin-left:auto;display:flex;gap:8px}
+.adm-btn{border:1px solid #dcdfe6;background:#fff;color:#606266;border-radius:4px;padding:5px 14px;font-size:12px}
+.adm-btn:hover{border-color:#ff661b;color:#ff661b}
+.adm-btn-primary{background:#ff661b;border-color:#ff661b;color:#fff;font-weight:600}
+.adm-btn-primary:hover{background:#f05a10;border-color:#f05a10;color:#fff}
+.adm-table-bar{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:10px;flex-wrap:wrap}
+.adm-table-tip{font-size:11.5px;color:#909399}
+.adm-table-wrap{overflow-x:auto}
+.adm-table{width:100%;border-collapse:collapse;min-width:740px;font-size:12px}
+.adm-table th,.adm-table td{padding:10px 8px;border-bottom:1px solid #ebeef5;text-align:center;white-space:nowrap}
+.adm-table th{background:#fafafa;color:#606266;font-weight:600}
+.adm-table tbody tr:hover{background:#fffaf6}
+.adm-switch{width:34px;height:18px;border-radius:10px;background:#ff661b;display:inline-flex;align-items:center;justify-content:flex-end;padding:2px;vertical-align:middle}
+.adm-switch i{width:14px;height:14px;border-radius:50%;background:#fff;display:block}
+.adm-badge{display:inline-block;font-size:10.5px;padding:1px 6px;border-radius:4px;margin-left:5px;vertical-align:middle}
+.adm-badge.ok{background:#ecfdf5;color:#059669;border:1px solid #a7f3d0}
+.adm-badge.none{background:#fef2f2;color:#dc2626;border:1px solid #fecaca}
+.adm-ops{display:inline-flex;align-items:center;gap:8px;justify-content:center;padding:3px 6px}
+.adm-op{border:0;background:transparent;padding:2px 4px;color:#ff661b;font-size:12px;display:inline-flex;align-items:center;gap:3px;border-radius:4px}
+.adm-op:hover{background:#fff3eb}
+.adm-op.is-new{background:#fff3eb;border:1px solid #fdba74;font-weight:600;padding:2px 7px}
+.adm-op-tag{font-size:10px;background:#ff661b;color:#fff;border-radius:3px;padding:0 4px;line-height:1.4}
+
+/* 后台模态弹窗（内置于总后台容器内，不遮挡右侧需求面板） */
+.adm-modal-mask{position:absolute;inset:0;background:rgba(15,23,42,.48);z-index:18;display:flex;align-items:center;justify-content:center;padding:18px}
+.adm-modal{background:#fff;border-radius:6px;box-shadow:0 16px 48px rgba(15,23,42,.26);width:min(660px,100%);max-height:94%;display:flex;flex-direction:column;overflow:hidden}
+.adm-modal.narrow{width:min(520px,100%)}
+.adm-modal-head{padding:13px 18px;border-bottom:1px solid #ebeef5;display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+.adm-modal-head h3{font-size:15px;color:#303133;display:flex;align-items:center;gap:8px}
+.adm-modal-sub{font-size:11.5px;font-weight:normal;color:#909399}
+.adm-modal-close{border:0;background:transparent;font-size:18px;color:#909399;padding:2px 6px;line-height:1}
+.adm-modal-close:hover{color:#303133}
+.adm-modal-body{padding:14px 18px 18px;overflow-y:auto;flex:1;min-height:0}
+.adm-modal-foot{padding:11px 18px;border-top:1px solid #ebeef5;display:flex;justify-content:flex-end;gap:10px;flex-shrink:0;background:#fff}
+
+/* 收费规则弹窗（1:1 复刻图 2） */
+.charge-alert{background:#fff8eb;border:1px solid #fde3b6;border-radius:4px;padding:11px 14px;margin-bottom:16px;font-size:12px;line-height:1.75;color:#a86a17}
+.charge-alert p{margin:0 0 5px}.charge-alert p:last-child{margin-bottom:0}
+.charge-alert b{color:#d97706}
+.charge-alert .upd{background:#fff1e6;border-left:3px solid #ff661b;padding:3px 7px;border-radius:0 4px 4px 0;margin:4px -4px}
+.charge-form{display:flex;flex-direction:column;gap:13px;padding:2px 10px 6px}
+.charge-row{display:grid;grid-template-columns:112px minmax(0,1fr);gap:12px;align-items:center}
+.charge-label{text-align:right;font-size:12.5px;color:#606266}
+.charge-label i{color:#ef4444;font-style:normal;margin-right:3px}
+.adm-input-group{display:flex;align-items:stretch;width:100%}
+.adm-input-group .adm-input{flex:1;border-radius:4px 0 0 4px;border-right:0}
+.adm-append{background:#f5f7fa;border:1px solid #dcdfe6;border-radius:0 4px 4px 0;padding:0 12px;display:grid;place-items:center;font-size:12px;color:#606266;white-space:nowrap}
+
+/* 配送费规则弹窗（三模块） */
+.field-err{font-size:11px;color:#ef4444;line-height:1.4;margin-top:3px}
+.dist-cell{display:flex;flex-direction:column;min-width:0}
+.adm-alert-mask{position:absolute;inset:0;background:rgba(15,23,42,.38);z-index:30;display:flex;align-items:center;justify-content:center;padding:20px}
+.adm-alert{background:#fff;border-radius:8px;box-shadow:0 16px 40px rgba(15,23,42,.26);width:min(380px,100%);padding:18px 20px}
+.adm-alert-title{font-size:14.5px;font-weight:700;color:#1f2937;display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.adm-alert-ico{width:20px;height:20px;border-radius:50%;background:#fef2f2;color:#ef4444;border:1px solid #fecaca;display:inline-grid;place-items:center;font-size:12px;font-weight:800;flex-shrink:0}
+.adm-alert-msg{font-size:12.5px;color:#4b5563;line-height:1.65;margin-bottom:14px}
+.adm-alert-foot{text-align:right}
+.fee-mod{border:1px solid #e5e7eb;border-radius:8px;padding:12px 14px;margin-bottom:12px;background:#fff}
+.fee-mod-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;gap:8px;flex-wrap:wrap}
+.fee-mod-title{font-size:13px;font-weight:700;color:#1f2937;display:flex;align-items:center;gap:6px}
+.fee-q{position:relative;display:inline-grid;place-items:center;width:16px;height:16px;border-radius:50%;border:1px solid #9ca3af;color:#6b7280;background:#fff;font-size:11px;font-weight:700;line-height:1;cursor:help;flex-shrink:0}
+.fee-q:hover,.fee-q:focus-visible{border-color:#ff661b;color:#ff661b;background:#fff7ed}
+.fee-q-pop{position:absolute;left:-8px;top:calc(100% + 8px);width:320px;max-width:62vw;background:#1f2937;color:#fff;font-size:11.5px;font-weight:400;line-height:1.6;padding:8px 11px;border-radius:6px;box-shadow:0 8px 22px rgba(15,23,42,.24);white-space:normal;z-index:45;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .15s ease}
+.fee-q-pop:before{content:'';position:absolute;left:11px;top:-5px;width:9px;height:9px;background:#1f2937;transform:rotate(45deg)}
+.fee-q:hover .fee-q-pop,.fee-q:focus-visible .fee-q-pop{opacity:1;visibility:visible}
+.fee-add-btn{border:1px dashed #ff661b;background:#fff8f3;color:#e05612;padding:3px 10px;border-radius:4px;font-size:11.5px;font-weight:600}
+.fee-add-btn:hover{background:#ffefe3}
+.fee-subtable{width:100%;border-collapse:collapse;font-size:12px;margin-bottom:10px}
+.fee-subtable th,.fee-subtable td{border:1px solid #ebeef5;padding:7px 8px;text-align:left;vertical-align:middle}
+.fee-subtable th{background:#f8fafc;color:#475569;font-weight:600;white-space:nowrap}
+.fee-subtable tr.fallback-row{background:#fffaf3}
+.fee-mini-inp{width:88px;border:1px solid #dcdfe6;border-radius:4px;padding:4px 7px;font-size:12px;text-align:right}
+.fee-mini-inp.time{width:96px;text-align:center}
+.fee-mini-inp:disabled{background:#f5f7fa;color:#909399}
+.fee-mini-inp.err{border-color:#ef4444;background:#fef2f2}
+.fee-del-btn{border:0;background:transparent;color:#ef4444;font-size:12px;padding:2px 6px}
+.fee-del-btn:hover{background:#fef2f2;border-radius:4px}
+.fee-lock{font-size:11px;color:#9ca3af}
+.fee-tag-cross{display:inline-block;font-size:10px;background:#eff6ff;color:#1d4ed8;border:1px solid #bfdbfe;border-radius:3px;padding:0 5px;margin-left:4px}
+.fee-tag-base{display:inline-block;font-size:10px;background:#fff3eb;color:#c2410c;border:1px solid #fdba74;border-radius:3px;padding:1px 6px;font-weight:600}
+.fee-over-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:#f8fafc;border:1px solid #e2e8f0;border-radius:6px;padding:9px 12px;font-size:12px;color:#334155}
+.fee-over-row .req{color:#ef4444;font-weight:700}
+.dist-list{display:flex;flex-direction:column;gap:8px;margin-bottom:10px}
+.dist-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 34px;gap:10px;align-items:start}
+.dist-row .adm-input-group .adm-input{padding:7px 10px;font-size:12.5px}
+.dist-row .adm-append{padding:0 14px;font-size:12px;color:#606266}
+.dist-del{border:0;border-radius:4px;background:#f56c6c;color:#fff;font-size:16px;line-height:1;display:grid;place-items:center;padding:0;height:35px}
+.dist-del:hover:not(:disabled){background:#e64545}
+.dist-del:disabled{background:#e5e7eb;color:#9ca3af;cursor:not-allowed}
+.dist-hint{font-size:11.5px;color:#64748b;margin:-2px 0 9px}
+.fee-sub-opts{display:flex;flex-direction:column;gap:8px}
+.fee-sub-opt{border:1px solid #e5e7eb;border-radius:6px;padding:9px 12px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;cursor:pointer;background:#fff}
+.fee-sub-opt.on{border-color:#ff661b;background:#fff8f3}
+.fee-sub-left{display:flex;align-items:center;gap:8px;font-size:12.5px;color:#1f2937}
+.fee-sub-left input{accent-color:#ff661b;margin:0}
+.fee-sub-right{display:flex;align-items:center;gap:6px;font-size:12px;color:#475569}
+
+/* ===== 推单计费实时试算器 ===== */
+.sim-card{margin-top:16px;background:#fff;border:1px solid #dce3ee;border-radius:10px;padding:14px 16px}
+.sim-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.sim-head h3{font-size:13.5px;color:#1e293b;display:flex;align-items:center;gap:7px}
+.sim-pills{display:flex;gap:6px;flex-wrap:wrap}
+.sim-pill{border:1px solid #e2e8f0;background:#f8fafc;color:#475569;border-radius:14px;padding:3px 10px;font-size:11.5px}
+.sim-pill:hover{border-color:#fdba74;background:#fff7ed;color:#c2410c}
+.sim-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-bottom:12px}
+.sim-field{background:#f8fafc;border:1px solid #e2e8f0;border-radius:6px;padding:8px 10px}
+.sim-field label{display:block;font-size:11px;color:#64748b;margin-bottom:4px}
+.sim-field select,.sim-field input{width:100%;border:1px solid #cbd5e1;border-radius:4px;padding:5px 7px;font-size:12px;background:#fff}
+.sim-res{border-radius:8px;padding:12px 14px;font-size:12.5px;line-height:1.7}
+.sim-res.ok{background:#f0fdf4;border:1px solid #bbf7d0;color:#166534}
+.sim-res.block{background:#fef2f2;border:1px solid #fecaca;color:#991b1b}
+.sim-res.legacy{background:#eff6ff;border:1px solid #bfdbfe;color:#1e40af}
+.sim-steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:8px;margin:10px 0}
+.sim-step{background:#fff;border:1px solid #d1fae5;border-radius:6px;padding:8px 10px;color:#334155}
+.sim-step small{display:block;font-size:11px;color:#64748b}
+.sim-step b{font-size:14px;color:#0f172a}
+.sim-final{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding-top:8px;border-top:1px dashed #86efac;margin-top:6px}
+.sim-final-price{font-size:19px;font-weight:800;color:#ea580c}
+.sim-boundary{margin-top:10px;padding:8px 12px;background:#fffbeb;border:1px dashed #fcd34d;border-radius:6px;font-size:11.5px;color:#92400e;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+
+@media(max-width:1150px){.rv-context-hint{display:none}.rv-canvas{padding:16px}.adm-shell{grid-template-columns:118px minmax(0,1fr)}}
+@media(max-width:860px){body{height:auto;min-height:100dvh;overflow:auto}.rv-top{padding:12px 16px}.rv-toolbar{padding:8px 12px}.rv-workspace{display:block;flex:none}.rv-canvas{overflow:visible;padding:14px 10px}.rv-docs{display:flex;border-top:1px solid #e5cfb0;overflow:visible}.rv-doc-body{overflow:visible;padding:14px 12px}.rv-splitter,#review-lines{display:none}.rv-prototype-only .rv-docs{display:none}.adm-shell{grid-template-columns:1fr}.adm-side{display:none}.review-document{display:flex;flex-direction:column;height:auto}.md-reading{display:block;padding:14px}.md-reading>nav{display:none}.md-mobile-toc{display:flex!important;gap:8px;align-items:center;width:100%}.md-mobile-toc select{flex:1;padding:6px}}
+@media print{body{display:block;height:auto;overflow:visible}.rv-workspace{display:block}.rv-canvas,.rv-docs,.rv-doc-body{display:block!important;overflow:visible}.rv-top{padding:0 0 16px}.rv-toolbar,.rv-context,.rv-splitter,.rv-doc-head,#review-lines,.rv-marker,.rv-toast{display:none!important}.rv-rule{break-inside:avoid}.rv-docs{border:0}}
+</style>
+</head>
+<body>
+<header class="rv-top">
+ <div class="rv-logo">开</div>
+ <div><h1 id="review-title"></h1><div class="rv-sub" id="review-sub"></div></div>
+ <span class="rv-status">V1.2 评审修订稿 · 正式系统待确认</span>
+</header>
+<div class="rv-toolbar">
+ <nav class="rv-tabs" id="end-nav" aria-label="按端查看"></nav>
+ <div class="rv-tools">
+  <label><input type="checkbox" id="markers" checked>标注</label>
+  <label><input type="checkbox" id="lines" checked>关联线</label>
+  <button id="reset" type="button">重置演示</button>
+ </div>
+</div>
+<div class="rv-context">
+ <label class="rv-page-picker">页面 <select id="page-filter" aria-label="按页面筛选"></select></label>
+ <span class="rv-context-hint">点击列表「配送费规则 / 收费规则」可真实体验校验；点击右侧需求卡片自动定位并展开对应弹窗</span>
+ <div class="rv-mode" role="group" aria-label="展示模式">
+  <button type="button" data-view="review" aria-pressed="true">联动评审</button>
+  <button type="button" data-view="prototype" aria-pressed="false">仅原型</button>
+ </div>
+</div>
+<div class="rv-workspace" id="workspace">
+ <main class="rv-canvas" id="canvas" aria-label="交互原型"></main>
+ <div id="splitter" class="rv-splitter" role="separator" tabindex="0" aria-label="调整需求面板宽度" aria-orientation="vertical" aria-valuemin="340" aria-valuemax="680" aria-valuenow="440" title="拖动调整宽度；方向键微调；双击还原"></div>
+ <aside class="rv-docs" aria-label="对应需求文档">
+  <div class="rv-doc-head">
+   <div class="rv-doc-heading"><h2>功能需求说明</h2><span class="rv-kbd">/ 搜索</span></div>
+   <div class="rv-search-row"><input type="search" id="search" class="rv-search" placeholder="搜索名称、规则、异常、验收…" aria-label="搜索当前范围需求"><button type="button" id="clear-search" aria-label="清除搜索" title="清除搜索">×</button></div>
+   <div class="rv-reading" role="group" aria-label="查阅重点">
+    <button type="button" data-lens="all" aria-pressed="true">完整需求</button>
+    <button type="button" data-lens="dev" aria-pressed="false">后端规则</button>
+    <button type="button" data-lens="frontend" aria-pressed="false">前端 UI</button>
+    <button type="button" data-lens="qa" aria-pressed="false">测试查阅</button>
+   </div>
+   <label class="rv-jump-label">需求目录 <select id="req-jump" aria-label="按需求目录跳转"></select></label>
+   <div class="rv-progress"><p id="doc-count" class="rv-count" role="status"></p><div><button id="prev-req" type="button" aria-label="上一条需求">↑</button><button id="next-req" type="button" aria-label="下一条需求">↓</button></div></div>
+   <p id="review-context" class="rv-selection-hint" role="status">点击原型标注或右侧需求卡片可双向联动定位。</p>
+  </div>
+  <div id="doc-body" class="rv-doc-body"><div id="requirements"></div><div id="shared"></div></div>
+ </aside>
+</div>
+<svg id="review-lines" aria-hidden="true"><path></path><circle r="4"></circle><circle r="4"></circle></svg>
+<div class="rv-toast" id="toast" role="status" aria-live="polite"></div>
+
+<section id="review-document" class="review-document" hidden aria-label="Markdown 文档阅读">
+ <aside class="md-sidebar"><h2>Markdown 文档</h2><p>与归档 PRD 100% 同源，按需查阅下载</p><nav id="md-categories" aria-label="文档分类"></nav></aside>
+ <main class="md-main">
+  <div class="md-tools">
+   <div><h2 id="md-title"></h2><p id="md-hint"></p></div>
+   <label>搜索当前分类<input id="md-search" type="search" placeholder="搜索规则或需求名称"></label>
+   <button id="md-clear" type="button">清除搜索</button>
+   <button id="md-source-toggle" type="button">查看 Markdown 源码</button>
+   <button id="md-download" type="button">下载当前分类 .md</button>
+   <button id="md-download-all" type="button">下载完整 PRD .md</button>
+   <button id="md-return" type="button">返回原型</button>
+   <p id="md-result" class="md-result" role="status"></p>
+   <label class="md-mobile-toc">章节 <select id="md-section-jump" aria-label="文档章节跳转"></select></label>
+  </div>
+  <div class="md-reading" id="md-reading"><nav id="md-toc" aria-label="文档目录"></nav><article id="md-content" class="md-content"></article></div>
+ </main>
+</section>
+
+<script>
+const PRD_FULL_MARKDOWN = "# 开放平台服务商独立配送费规则 PRD\n\n版本：V1.2（评审修订稿）\n\n## 1. 需求背景\n\n所属模块：总管理后台 → `开放平台管理 → 账号管理`。\n\n现网中，第三方服务商推送至开放平台的订单，系统根据经纬度等信息统一按照**小镇规则**计算基础配送费，再结合服务商账号的「收费规则」（附加抽成比例、单笔附加费、保底配送费）计算最终回传给第三方的费用。\n\n本次针对**外卖订单且需要小镇配送**的第三方推单，支持按每个服务商账号独立配置「配送费规则」（距离分段计价 + 时段加价 + 特殊补贴）计算基础配送费（未配置时自动兜底沿用原小镇规则），随后继续衔接原有「收费规则」计算最终回传费用，实现按服务商差异化定价与平滑兼容。\n\n## 2. 本次调整目标\n\n- 【新增】**总管理后台｜账号管理列表操作列**：新增「配送费规则」按钮并置于「收费规则」之前，调整后操作列顺序为 `编辑 | 配送费规则 | 收费规则 | 更多`。\n- 【修改】**总管理后台｜「收费规则」弹窗提示文案**：同步更新顶部提示框中「附加抽成比例」「单笔附加费」「保底配送费」三段说明，明确未配置独立规则时按小镇规则兜底，以及“先抽成比保底、再叠加单笔附加费”的计算顺序。\n- 【新增】**总管理后台｜「配送费规则」配置弹窗**：支持按服务商账号维度配置「距离分段计价（含超距每公里加价）」「时段加价（含固定不可删兜底行与自定义时段防重叠校验）」「特殊补贴（无补贴 / 恶劣天气补贴 / 节假日补贴三选一互斥）」，公里数（`> 0`）与所有金额/价格字段均最多保留 1 位小数。\n- 【修改】**服务端｜适用范围与计费公式**：仅限**外卖订单且需要小镇配送**的订单适用本次规则；已配置独立「配送费规则」按三部分叠加（按 1 位小数精确计算，避免浮点误差）得出基础配送费，未配置时**不拦截推单，自动兜底沿用原小镇规则**计算基础配送费；随后统一衔接原有「收费规则」（`max(F_抽成, 保底配送费) + 单笔附加费`）。\n- 【明确】**费用影响边界与实时生效口径**：本规则计算出的配送费仅用于第三方询价/回传及服务商账号余额扣款，不影响骑手收益与小镇原有结算；沿用现网实时计费机制（不做报价锁定），已成功推单的历史订单维持落库费用不变。\n\n## 3. 功能需求\n\n### 3.1 菜单与页面分工\n\n| 端 / 模块 | 页面 / 入口 | 业务职责 | 变更类型 |\n| --- | --- | --- | --- |\n| 总管理后台 | 开放平台管理 → 账号管理（列表） | 操作列新增「配送费规则」按钮并置于「收费规则」之前；其余筛选与列表列保持不变 | 【修改】 |\n| 总管理后台 | 账号管理 → 收费规则（弹窗） | 顶部提示框更新「附加抽成比例」「单笔附加费」「保底配送费」说明文案；表单字段与计费衔接逻辑保持不变 | 【修改】 |\n| 总管理后台 | 账号管理 → 配送费规则（弹窗） | 新增服务商独立配送费配置弹窗，包含距离分段计价、时段加价、特殊补贴三大模块及保存统一校验 | 【新增】 |\n| 服务端（开放平台） | 推单询价与计费服务 | 判断订单适用范围；已配置独立规则按三部分叠加计算基础配送费，未配置则自动兜底沿用原小镇规则计算基础配送费，再统一衔接原有「收费规则」 | 【修改】 |\n| 骑手 APP / 小镇运营商端 / 用户端 / 商家端 | 履约与收益结算 | 本次不改动展示与结算口径；新规则计算费用不影响骑手配送费收益与小镇原有结算 | 【原有/无影响】 |\n\n---\n\n### 3.2 总管理后台｜账号管理列表操作列调整\n\n- **入口路径**：总管理后台 → `开放平台管理 → 账号管理`。\n- **原有内容保持不变**：顶部筛选条件（账户名、创建时间、重置、查询）、【新增账号】按钮，以及列表既有列（ID、账户名、姓名、手机号、服务商名称、创建人、创建时间、更新时间、状态开关）均保持现网逻辑不变。\n- **操作列按钮调整**【修改】：\n  1. 在原操作列中新增「配送费规则」按钮；\n  2. 按钮位置放在「收费规则」前面；\n  3. 调整后操作列按钮顺序固定为：`编辑 | 配送费规则 | 收费规则 | 更多`。\n- **交互行为**：点击某服务商账号行的「配送费规则」，打开该服务商对应的「配送费规则」配置弹窗（已配置时回显当前保存的配置，未配置时按空/默认初始化状态展示）。\n- **权限说明**：不需要在角色权限中新增独立权限点，「配送费规则」按钮直接跟随总管理后台「开放平台管理 → 账号管理」菜单权限处理（拥有该菜单权限即可查看并操作）。\n\n---\n\n### 3.3 总管理后台｜「收费规则」弹窗文案更新\n\n- **入口路径**：账号管理列表 → 操作列点击「收费规则」。\n- **顶部提示区文案对照**【修改】：\n\n| 条目 | 调整后展示文案 | 变更说明 |\n| --- | --- | --- |\n| 账户余额 | `账户余额：仅用于展示当前账户余额，充值请在账号列表操作列点击“充值”` | 【原有/保持不变】 |\n| 附加抽成比例 | `附加抽成比例：第三方推送的订单，优先按该服务商配置的配送费规则计算基础配送费（未配置时按小镇规则计算），再按「基础配送费 × 附加抽成比例 + 基础配送费」计算抽成后费用。` | 【修改】明确独立规则优先、未配置按小镇规则兜底及抽成后费用公式 |\n| 单笔附加费 | `单笔附加费：在抽成与保底计算后的费用基础上，每单额外叠加的固定费用，最终合并回传给第三方。` | 【修改】明确单笔附加费在抽成与保底之后叠加 |\n| 保底配送费 | `保底配送费：用抽成后费用与保底配送费比对，若抽成后费用 ≥ 保底配送费，则按抽成后费用计算；若不足保底配送费，则按保底配送费计算。` | 【修改】明确与抽成后费用比对口径（不含单笔附加费） |\n\n- **表单字段与校验**【原有/保持不变】：账户余额（只读展示，单位：元）、附加抽成比例（必填，%）、单笔附加费（必填，元）、保底配送费（必填，元）及底部【取消】【确认】按钮均维持现网逻辑不变。\n\n---\n\n### 3.4 总管理后台｜「配送费规则」配置弹窗\n\n点击账号管理列表操作列【配送费规则】弹出配置弹窗，弹窗内包含**距离分段计价**、**时段加价**、**特殊补贴**三个独立配置模块，点击底部【保存/确认】时执行校验；校验全部通过后保存生效。\n\n- **校验反馈方式**：\n  1. **前端字段校验**（必填项、非负数及最多 1 位小数格式、公里数 `> 0` 且不可重复、单行 `结束时间 > 开始时间` 等）：直接在**对应输入框下方**标红并展示错误提示，不堆砌顶部汇总错误框；\n  2. **后端业务校验**（如自定义多时段交叉重叠等需服务端校验的规则）：点击保存提交后，以**弹窗提示**具体失败原因，关闭提示弹窗后保留当前表单已填内容便于修改。\n\n> **全局数值精度规则**【重点规则】：本次新增的「配送费规则」配置弹窗中，所有金额/价格字段均统一限制为**非负数，最多保留 1 位小数**（例如 `5.0`、`1.5`、`0`、`0.0`）；距离分段计价的**公里数**同样限制为**正数（> 0），最多保留 1 位小数**（例如 `1.0`、`3.5`）；输入负数或 2 位及以上小数时须拦截并提示。\n\n#### 3.4.1 模块一：距离分段计价\n\n##### ① 分段规则列表\n\n- **标题提示**：「① 距离分段计价」标题旁展示问号图标 `?`，鼠标悬停弹出气泡提示：`示例：第 1 条填 1 公里 / 5 元表示 0~1 公里内（含 1 公里）5 元；第 2 条填 2 公里 / 10 元表示 1~2 公里内（含 2 公里）10 元。`（界面不常驻展示冗长说明文案）。\n- **默认初始化态**：服务商尚未配置规则时，进入弹窗默认展示 **1 条**距离分段规则，结束距离与分段价格输入框**均为空**（不自动填入默认数值）。\n- **支持操作**：不限制分段条数，支持动态【新增分段】和行尾【×】删除（至少保留 1 条分段；仅剩 1 条时不可删除）。\n- **字段构成**（沿用现网单行拼接样式 `[ 输入框 | 公里 ]  [ 输入框 | 元 ]  [ × ]`）：每行只需输入 2 个必填项——`结束距离 (公里)` 与 `分段价格 (元)`，**无需单独输入起始距离**。\n- **区间含义**：\n  - 第 1 条规则输入 `X` 公里、`Y` 元，表示 `0 ~ X` 公里内（含 `X` 公里）收费 `Y` 元（例如输入 `1` 公里、`5` 元，表示 `0 ~ 1` 公里内含 1 公里收费 5 元）；\n  - 第 2 条及以后自动承接上一条结束公里数：输入 `X2` 公里、`Y2` 元，表示 `X1 ~ X2` 公里内（不含 `X1`、含 `X2` 公里）收费 `Y2` 元（例如第 2 条输入 `2` 公里、`10` 元，表示 `1 ~ 2` 公里内含 2 公里收费 10 元）。\n- **校验与排序规则**：\n  1. **大于 0 且保留 1 位小数**：每条规则的结束距离必填，须为大于 `0` 的数值，**最多保留 1 位小数**（如 `1.0`、`3.5`）。\n  2. **保存时自动按距离正序排列**【重点规则】：录入过程中不因输入框失焦自动重排行顺序（避免填写中途页面跳动）；点击底部【保存/确认】且校验通过后，系统**仅按照各行输入的距离（公里数）从小到大正序排列并入库，不按价格排序**（每行的分段价格作为该行绑定数据随之整行移动），再次打开弹窗时即按正序回显。例如：第 1 条输入 `5` 公里 / `10` 元、第 2 条输入 `3` 公里 / `5` 元，保存后自动存为第 1 条 `3` 公里 / `5` 元（`0~3` 公里）、第 2 条 `5` 公里 / `10` 元（`3~5` 公里）。\n  3. **公里数不可重复**：各条分段规则的结束距离不允许重复。\n  4. **价格校验**：分段价格必填，非负数，最多保留 1 位小数。\n\n##### ② 超距加价（必填）\n\n- **展示文案**：`超出最大分段距离后，每公里加价 [ 输入框 ] 元`\n- **校验规则**：必填，非负数（允许填 `0` 或 `0.0`，表示超距不再加价），最多保留 1 位小数。\n- **说明**：「最大分段距离」即当前距离分段列表中最后一条分段的结束距离。\n\n#### 3.4.2 模块二：时段加价\n\n##### ① 时段规则列表与固定兜底行\n\n- **标题提示**：「② 时段加价」标题旁展示问号图标 `?`，鼠标悬停弹出气泡提示：`第 1 条兜底不可删 · 不支持跨天（时间范围 00:00–24:00，须满足结束时间 > 开始时间）· 自定义时段不可交叉重叠`（界面不常驻展示该说明文案）。\n- **支持操作**：不限制时段条数，支持动态【新增时段】和【删除】自定义时段；点击【新增时段】时，新行的开始时间与结束时间默认均为 `00:00`，由用户自行选择，加价金额默认为空。\n- **字段构成**：`开始时间 (HH:mm)`、`结束时间 (HH:mm)`、`加价金额 (元)`。\n- **第 1 条兜底规则（固定不可删）**：\n  1. 固定位于列表第 1 行，**不允许删除**；\n  2. 用于兜底所有未命中第 2 条及以后自定义时段的时间，时间列固定展示为「其他未命中时段（兜底）」，无需选择起止时间；\n  3. 加价金额必填，默认可设为 `0.0` 元，非负数，最多保留 1 位小数。\n\n##### ② 自定义时段（第 2 条及以后）校验规则\n\n1. **必填与合法性**：开始时间与结束时间均必填，沿用总后台现网时间选择插件（格式 `HH:mm`，24 小时制，可选范围统一为 `00:00–24:00`，最晚支持选至 `24:00` 以完整覆盖当日末尾时段）。\n2. **不支持跨天时段**【重点规则】：自定义时段必须在同一自然日内，须严格满足 `结束时间 > 开始时间`（不允许结束时间早于或等于开始时间；若业务需覆盖夜间跨零点时段，须拆分为当日与次日两段配置，例如 `22:00 - 24:00` 与 `00:00 - 06:00`）。\n3. **时间不可交叉重叠**【重点规则】：第 2 条及以后的自定义时段两两之间不可存在时间交叉或重叠。\n4. **相邻边界开闭口径（已确认）**：统一采用**左闭右开 `[开始时间, 结束时间)`**——允许相邻时段无缝衔接（例如同时配置 `11:00 - 13:00` 与 `13:00 - 15:00`，或 `22:00 - 24:00` 与 `00:00 - 06:00` 均不判重叠）；当订单匹配时间正好落在衔接临界点（如 `13:00`、`00:00`）时，**取下一个时间段**的规则（当日 `23:59:59` 正常命中 `[22:00, 24:00)`，无 1 分钟盲区）。\n5. **加价金额校验**：必填，非负数，最多保留 1 位小数。\n\n#### 3.4.3 模块三：特殊补贴（恶劣天气 / 节假日二选一）\n\n- **交互形式**：三选一互斥单选项：\n  1. `无补贴`（默认选中）：不展示金额输入框；\n  2. `恶劣天气补贴`：选中后展开金额输入框，展示文案 `加价 [ 输入框 ] 元`；\n  3. `节假日补贴`：选中后展开金额输入框，展示文案 `加价 [ 输入框 ] 元`。\n- **校验规则**：\n  1. 恶劣天气补贴与节假日补贴严格互斥（最多只能选其一，或选择「无补贴」均不开启）；\n  2. 选中「恶劣天气补贴」或「节假日补贴」时，对应加价金额必填，非负数，最多保留 1 位小数；\n  3. 切换为「无补贴」时隐藏输入框且不校验金额，保存后按无补贴生效。\n\n---\n\n### 3.5 服务端｜计费触发范围、计算公式与收费规则衔接\n\n#### 3.5.1 触发前提与适用范围\n\n- **适用前提（沿用既有推单范围）**：本次服务商独立「配送费规则」仅适用于**外卖订单且需要小镇配送**的第三方推送订单；非外卖订单或无需小镇配送的订单不适用此规则，维持原有逻辑不变。\n- **规则命中优先级（已确认）**：\n  - 若该服务商**已配置**独立「配送费规则」，按 3.5.2 节独立规则计算基础配送费 `F_基础`；\n  - 若该服务商**未配置**独立「配送费规则」，不拦截推单，自动兜底沿用**原小镇规则**计算基础配送费 `F_基础`；\n  - 两种情形得出 `F_基础` 后，均统一按 3.5.3 节衔接该服务商的「收费规则」。\n- **费用影响边界（已确认）**：按服务商独立「配送费规则」及「收费规则」计算出的费用，**仅用于向第三方服务商询价/回传及服务商账号余额扣款，不影响骑手端配送费收益，也不影响小镇运营商原有结算口径**。\n\n#### 3.5.2 基础配送费计算（已配置独立规则时，三部分叠加）\n\n服务商已完成独立「配送费规则」配置时，先按以下三部分叠加计算基础配送费 `F_基础`：\n\n`F_基础 = 距离分段费用 + 时段加价费用 + 特殊补贴费用`\n\n1. **距离分段费用**：\n   - 根据订单下单时计算的配送距离 `D`（单位：km，**保留 2 位小数**；沿用现网口径：开启实际距离按实际距离计算，未开启按直线距离计算）。\n   - **区间匹配**：直接使用保留 2 位小数后的 `D` 进行区间判定——首段为 `[0, 结束距离]`，后续分段为 `(起始距离, 结束距离]`，命中对应区间即取该分段价格。\n   - **超距计算**：若 `D` 大于最大分段结束距离 `D_max`（最后一条分段的结束距离），扣除 `D_max` 后，剩余距离**不足 1 公里按 1 公里计费（向上取整）**：\n     `距离分段费用 = 最后一段价格 + 向上取整(D - D_max) × 超距每公里加价`\n   - **示例**：若距离分段为 `0~3 km: 4.0 元`、`3~5 km: 6.0 元`，超距每公里加价 `1.5 元`：\n     - 配送距离 `3.00 km`（落在 `[0, 3]`）：距离分段费用 = `4.0` 元；\n     - 配送距离 `3.01 km`（落在 `(3, 5]`）：距离分段费用 = `6.0` 元；\n     - 配送距离 `5.01 km`（超出 `5 km` 共 `0.01 km`，不足 1 km 按 1 km 计）：距离分段费用 = `6.0 + 1 × 1.5 = 7.5` 元；\n     - 配送距离 `6.20 km`（超出 `5 km` 共 `1.20 km`，向上取整为 `2 km`）：距离分段费用 = `6.0 + 2 × 1.5 = 9.0` 元。\n2. **时段加价费用**：\n   - **匹配时间取值（已确认）**：\n     - **立即配送订单**：按照**下单时间**计算匹配时段；\n     - **预订单（预约订单）**：按照**预计送出时间**计算匹配时段。\n   - 优先与第 2 条及以后的自定义时段按左闭右开 `[开始时间, 结束时间)` 逐一匹配，命中某一自定义时段时，取该时段配置的加价金额；\n   - 若所有自定义时段均未命中，自动采用第 1 条兜底规则配置的加价金额。\n3. **特殊补贴费用**：\n   - 选中「恶劣天气补贴」时，取恶劣天气补贴金额；\n   - 选中「节假日补贴」时，取节假日补贴金额；\n   - 选中「无补贴」时，取 `0.0` 元。\n4. **基础配送费精度处理**：\n   - 因各分段价格、超距加价、时段加价与特殊补贴均为 1 位小数且超距公里数向上取整为整数，三部分相加结果精确为 1 位小数；**按 1 位小数精确计算**（服务端采用高精度定点数/分单位计算，避免浮点数运算精度误差），作为基础配送费 `F_基础` 进入后续「收费规则」计算。\n\n#### 3.5.3 与原有「收费规则」衔接\n\n记根据订单距离和匹配时间按配送规则计算出的基础配送费为 `F_基础`（已配置独立规则按 3.5.2 节计算，未配置时自动沿用原小镇规则计算），依次衔接该服务商账号的「收费规则」计算最终回传/询价配送费：\n\n1. **计算抽成后费用**：\n   `F_抽成 = F_基础 × 附加抽成比例 + F_基础`（即 `F_基础 × (1 + 附加抽成比例)`）\n2. **保底费用比对（不含单笔附加费）**：\n   - 若 `F_抽成 ≥ 保底配送费`，取 `F_抽成`；\n   - 若 `F_抽成 \u003c 保底配送费`（即保底配送费更大），取 `保底配送费`。\n3. **最终回传/询价配送费（保底之后叠加单笔附加费）**：\n   `最终回传配送费 = max(F_抽成, 保底配送费) + 单笔附加费`\n   - 明确：触发保底时，最终回传费用为 **`保底配送费 + 单笔附加费`**。\n\n- **正反计算示例**（假设某服务商收费规则为：附加抽成比例 `10%`、保底配送费 `6.00 元`、单笔附加费 `1.00 元`）：\n  - **示例 A（抽成后费用高于保底）**：若算出 `F_基础 = 8.0 元`\n    1. `F_抽成 = 8.0 × 10% + 8.0 = 8.80 元`；\n    2. 与保底配送费 `6.00 元` 比对：`8.80 ≥ 6.00`，取 `8.80 元`；\n    3. 叠加单笔附加费：`8.80 + 1.00 = 9.80 元` → 最终回传配送费 **`9.80 元`**。\n  - **示例 B（抽成后费用不足保底，触发保底后再加单笔附加费）**：若算出 `F_基础 = 4.0 元`\n    1. `F_抽成 = 4.0 × 10% + 4.0 = 4.40 元`；\n    2. 与保底配送费 `6.00 元` 比对：`4.40 \u003c 6.00`，触发保底，取 `6.00 元`；\n    3. 在保底配送费基础上叠加单笔附加费：`6.00 + 1.00 = 7.00 元` → 最终回传配送费 **`7.00 元`**。\n\n---\n\n### 3.6 异常、边界与历史数据兼容\n\n1. **未配置「配送费规则」兜底兼容原小镇规则（已确认）**：\n   - 若服务商账号尚未配置独立「配送费规则」即推送适用范围内（外卖订单且需要小镇配送）的订单或发起配送费询价，系统**不拦截推单**，自动兜底沿用**原小镇规则**计算基础配送费 `F_基础`，随后统一按 3.5.3 节衔接原有「收费规则」。\n2. **历史数据兼容与渐进配置**：\n   - 存量老服务商账号上线后默认未配置独立「配送费规则」、无特殊补贴，无缝沿用原小镇规则正常接单，无需强制上线前全部配置完成，运营按需逐步配置即可。\n3. **询价与推单的规则实时生效口径（已确认）**：\n   - 沿用现网实时计费机制，不做报价锁定；每次询价与推单均以**接口请求到达时刻**的最新生效规则实时计算；\n   - 运营新增或修改并保存服务商的「配送费规则」后，立即对保存后新到达的询价/推单请求生效；已成功推单的历史订单维持推单时落库的费用不变，不受后续规则修改影响。\n4. **异常经纬度处理**：\n   - 推送订单经纬度缺失、无效或算距失败时，保持开放平台现网异常报错逻辑不变。\n\n---\n\n## 4. 验收清单（Checklist）\n\n- [ ] 列表操作列已新增「配送费规则」按钮，且位于「收费规则」之前（顺序：`编辑 | 配送费规则 | 收费规则 | 更多`）。\n- [ ] 「收费规则」弹窗顶部文案中「附加抽成比例」「单笔附加费」「保底配送费」三段文案与 3.3 节确认文案完全一致，「账户余额」文案保持不变。\n- [ ] 距离分段支持不限条数增删（至少保留 1 条），每行仅输入结束公里数与分段价格、自动承接上一档区间，校验每条公里数 `> 0` 且最多保留 1 位小数、公里数不可重复，点击保存时自动按公里数正序排列入库（录入中途不跳动），并配置必填的超距每公里加价。\n- [ ] 时段加价支持不限条数增删、第 1 条兜底规则固定不可删、第 2 条及以后自定义时段不支持跨天（沿用现网插件可选 `00:00–24:00`，须满足 `结束时间 > 开始时间`）且不可交叉重叠，按左闭右开 `[开始时间, 结束时间)` 无缝匹配。\n- [ ] 特殊补贴支持「无补贴 / 恶劣天气补贴 / 节假日补贴」严格三选一互斥，选中补贴时金额必填，选无补贴时隐藏输入框且不校验。\n- [ ] 「配送费规则」弹窗内所有金额/价格输入框均限制为非负数且最多保留 1 位小数。\n- [ ] 计费范围校验准确：仅外卖订单且需要小镇配送时适用本次规则，非外卖订单或无需小镇配送的订单不受影响。\n- [ ] 服务商未配置独立「配送费规则」推送适用订单时，不拦截推单，正常兜底按原小镇规则计算基础配送费并衔接「收费规则」。\n- [ ] 适用订单正确实现「距离分段 + 时段加价 + 特殊补贴」三部分叠加（按 1 位小数精确计算，无浮点误差），并正确衔接后续「收费规则」（含高于保底与触发保底后叠加单笔附加费两种场景）。\n- [ ] 询价与推单按接口请求到达时刻最新规则实时计算，历史已成功推单订单费用不受后续规则修改影响。\n- [ ] 新规则计算费用仅作用于第三方询价/回传与服务商账号余额扣款，不影响骑手收益与小镇原有结算。\n";
+
+const reviewData = {
+ title: '开放平台服务商独立配送费规则',
+ version: 'V1.2（评审修订稿）',
+ ends: [
+  { id: 'admin', name: '总管理后台', device: 'desktop' },
+  { id: 'server', name: '服务端计费与边界', device: 'desktop' }
+ ],
+ pages: [
+  { id: 'account-list', end: 'admin', name: '开放平台管理 · 账号管理与双弹窗', path: '总管理后台 → 开放平台管理 → 账号管理' },
+  { id: 'calc-sim', end: 'server', name: '开放平台推单计费试算与兜底衔接', path: '服务端 → 开放平台询价/推单计费逻辑' }
+ ],
+ documentMarkdown: PRD_FULL_MARKDOWN,
+ documentGroups: [
+  { id: 'ui-config', name: '总后台页面与弹窗配置', hint: '账号管理操作列、收费规则文案更新与配送费规则三模块校验', requirementIds: ['OPEN-LIST', 'OPEN-CHARGE', 'OPEN-DIST', 'OPEN-TIME', 'OPEN-SUBSIDY'] },
+  { id: 'billing-edge', name: '计费公式与兼容边界', hint: '独立规则与小镇兜底优先级、收费规则衔接公式及实时生效口径', requirementIds: ['OPEN-CALC', 'OPEN-EDGE'] }
+ ],
+ shared: [
+  { title: '适用范围与费用影响边界（已确认）', ends: ['admin', 'server'], text: '本次调整仅限「外卖订单」且「需要小镇配送」的第三方推送订单；非外卖订单或无需小镇配送的订单维持原有逻辑不变。按服务商独立配送费规则（或未配置兜底原小镇规则）与收费规则计算出的费用，仅用于第三方询价/回传及服务商账号余额扣款，不影响骑手配送费收益与小镇原有结算。' },
+  { title: '数值精度与未配置兜底（已确认）', ends: ['admin', 'server'], text: '「配送费规则」配置弹窗中公里数（> 0）与所有金额/价格字段均最多保留 1 位小数；三部分叠加结果精确为 1 位小数（服务端采用高精度定点数/分单位计算，避免浮点误差）。若服务商尚未配置独立「配送费规则」，不拦截推单，自动兜底沿用原小镇规则计算基础配送费，再统一衔接原有「收费规则」。' }
+ ],
+ requirements: [
+  {
+   id: 'OPEN-LIST',
+   end: 'admin',
+   page: 'account-list',
+   modal: '',
+   title: '3.2 账号管理列表操作列新增「配送费规则」',
+   summary: '在开放平台账号管理列表的操作列中新增「配送费规则」按钮，排在「收费规则」前面。',
+   frontend: {
+    rules: [
+     '【修改】操作列按钮顺序固定为：编辑 | 配送费规则 | 收费规则 | 更多。',
+     '【原有】顶部筛选（账户名、创建时间、重置、查询）、新增账号及既有列表列均保持不变。',
+     '点击某服务商行的「配送费规则」，弹出该服务商的「配送费规则」配置弹窗（已配置回显当前保存值，未配置展示默认初始化态）。'
+    ]
+   },
+   backend: {
+    rules: [
+     '按服务商账号 ID 独立存储与查询「配送费规则」配置，各服务商之间互不影响。',
+     '权限说明：不需要新增独立权限点，「配送费规则」按钮直接按照「账号管理」菜单权限处理。'
+    ]
+   }
+  },
+  {
+   id: 'OPEN-CHARGE',
+   end: 'admin',
+   page: 'account-list',
+   modal: 'charge',
+   title: '3.3 「收费规则」弹窗顶部提示文案更新',
+   summary: '更新「收费规则」弹窗顶部提示框中的「附加抽成比例」「单笔附加费」「保底配送费」三段说明，明确未配置兜底及保底后叠加单笔附加费。',
+   frontend: {
+    markdown: '| 条目 | 调整后文案 | 变更 |\n| --- | --- | --- |\n| 账户余额 | 仅用于展示当前账户余额，充值请在账号列表操作列点击“充值” | 保持不变 |\n| 附加抽成比例 | 第三方推送的订单，优先按该服务商配置的配送费规则计算基础配送费（未配置时按小镇规则计算），再按「基础配送费 × 附加抽成比例 + 基础配送费」计算抽成后费用。 | 【修改】 |\n| 单笔附加费 | 在抽成与保底计算后的费用基础上，每单额外叠加的固定费用，最终合并回传给第三方。 | 【修改】 |\n| 保底配送费 | 用抽成后费用与保底配送费比对，若抽成后费用 ≥ 保底配送费，则按抽成后费用计算；若不足保底配送费，则按保底配送费计算。 | 【修改】 |',
+    rules: [
+     '表单字段（账户余额[禁用]、附加抽成比例、单笔附加费、保底配送费）及保存交互保持不变。'
+    ]
+   }
+  },
+  {
+   id: 'OPEN-DIST',
+   end: 'admin',
+   page: 'account-list',
+   modal: 'delivery',
+   title: '3.4.1 配送费规则弹窗 · 距离分段计价与超距加价',
+   summary: '沿用现网单行拼接样式，每行仅输入结束公里数与价格（自动承接上一档），保存时按距离正序排列并配超距每公里加价。',
+   frontend: {
+    rules: [
+     '未配置时默认展示 1 条分段规则，结束距离与分段价格均为空（不自动预填数据）。',
+     '分段规则列表不限制条数，每行采用 [ 结束距离 | 公里 ] + [ 分段价格 | 元 ] + 红色 [ × ] 删除按钮，至少保留 1 条分段；标题旁提供「?」悬停气泡展示填写示例。',
+     '每行只需输入结束公里数（无需填起始距离）：第 1 条填 1 公里、5 元表示 0~1 公里内（含 1 公里）5 元；第 2 条填 2 公里、10 元表示 1~2 公里内（含 2 公里）10 元。',
+     '每条结束距离必填且 > 0、最多保留 1 位小数，各行公里数不可重复；录入过程中不因失焦自动重排（避免页面跳动），点击【保存/确认】且校验通过后，仅按照距离（公里数）从小到大正序排列并入库，不按价格排序（再次打开即按正序回显）。',
+     '分段价格必填、非负数、最多保留 1 位小数；超距加价（必填）：「超出最大分段距离后，每公里加价 [ 输入框 ] 元」，非负数、最多保留 1 位小数。'
+    ],
+    exceptions: [
+     '结束距离 ≤ 0、公里数重复、空值、负数或公里数/价格超过 1 位小数时，保存拦截并在对应输入框下方标红提示。'
+    ]
+   },
+   backend: {
+    rules: [
+     '保存时服务端同步校验至少 1 条分段、每条结束距离 > 0 且最多 1 位小数、公里数不可重复、按距离正序存储，以及金额非负最多 1 位小数。'
+    ]
+   }
+  },
+  {
+   id: 'OPEN-TIME',
+   end: 'admin',
+   page: 'account-list',
+   modal: 'delivery',
+   title: '3.4.2 配送费规则弹窗 · 时段加价与兜底防重叠',
+   summary: '第 1 条为不可删兜底规则，第 2 条起支持不限条数动态增删自定义时段，不支持跨天且不可交叉重叠。',
+   frontend: {
+    rules: [
+     '「② 时段加价」标题旁提供「?」悬停气泡展示说明（第 1 条兜底不可删 · 不支持跨天 · 时间范围 00:00–24:00 · 不可交叉重叠），界面不常驻显示。',
+     '第 1 条兜底规则固定在列表第一行，不可删除，用于兜底所有未命中自定义时段的时间（默认加价可设为 0.0 元）。',
+     '第 2 条及以后自定义时段包含开始时间、结束时间（沿用总后台现网插件，均支持选至 00:00–24:00）、加价金额（元），支持动态增删；点击【新增时段】时起止时间默认均为 00:00，由用户自行选择。',
+     '不支持跨天时段：须在同一自然日内满足结束时间 > 开始时间（夜间跨零点拆分为两段，如 22:00-24:00 与 00:00-06:00）。',
+     '相邻边界采用左闭右开 [开始时间, 结束时间) 口径：允许 11:00-13:00 与 13:00-15:00 或 22:00-24:00 与 00:00-06:00 无缝衔接，临界点取下一时段（当日 23:59:59 正常命中 [22:00, 24:00)，无 1 分钟盲区）。',
+     '所有加价金额必填、非负数、最多保留 1 位小数。'
+    ],
+    exceptions: [
+     '时间超出 00:00–24:00 合法格式或结束时间 ≤ 开始时间时在对应输入框下方标红报错；两两自定义时段存在交叉重叠时提交保存后弹窗提示。'
+    ]
+   },
+   backend: {
+    rules: [
+     '保存时服务端同步校验起止时间在 00:00–24:00 范围内、结束时间 > 开始时间（不支持跨天）以及两两时段不可交叉重叠。'
+    ]
+   }
+  },
+  {
+   id: 'OPEN-SUBSIDY',
+   end: 'admin',
+   page: 'account-list',
+   modal: 'delivery',
+   title: '3.4.3 配送费规则弹窗 · 特殊补贴三选一互斥',
+   summary: '无补贴（默认）、恶劣天气补贴、节假日补贴三选一互斥；选中任一补贴时必填加价金额。',
+   frontend: {
+    rules: [
+     '三选一互斥单选：无补贴（默认）/ 恶劣天气补贴 / 节假日补贴。',
+     '选中「恶劣天气补贴」或「节假日补贴」后显示对应金额输入框：加价 [ 输入框 ] 元。',
+     '选中「无补贴」时隐藏输入框，不校验补贴金额。'
+    ],
+    exceptions: [
+     '选中任一补贴时，加价金额必填、非负数、最多保留 1 位小数；未填或格式非法时阻止保存。'
+    ]
+   },
+   backend: {
+    rules: [
+     '同一服务商账号同一时刻仅允许生效一种特殊补贴或无补贴，严格互斥存储。'
+    ]
+   }
+  },
+  {
+   id: 'OPEN-CALC',
+   end: 'server',
+   page: 'calc-sim',
+   modal: '',
+   title: '3.5 计费适用前提、基础配送费与收费规则衔接',
+   summary: '已配置按独立规则三部分叠加（未配置自动兜底原小镇规则），得出 F_基础 后按 max(F_抽成, 保底配送费) + 单笔附加费计算最终回传费用。',
+   backend: {
+    markdown: '| 步骤 | 计算口径 |\n| --- | --- |\n| 1. 适用与优先级 | 仅限外卖且需小镇配送的第三方订单；已配置独立规则按独立规则算 F_基础，未配置不拦截，兜底沿用原小镇规则算 F_基础 |\n| 2. 距离分段费用 | 配送距离 D（下单时沿用现网计算：开启实际距离按实际距离，未开启按直线距离；保留 2 位小数）直接匹配：首段 [0, end]，后续 (prevEnd, end]；超 D_max 剩余不足 1 公里按 1 公里向上取整：`最后一段价格 + 向上取整(D - D_max) × 超距每公里加价` |\n| 3. 时段加价费用 | 立即配送订单按**下单时间**、预订单按**预计送出时间**按左闭右开 [开始, 结束) 匹配自定义时段（衔接点取下一时段，结束支持 24:00 无盲区），未命中走第 1 条兜底规则 |\n| 4. 特殊补贴费用 | 恶劣天气 / 节假日二选一取对应金额，无补贴取 0.0 |\n| 5. 基础配送费 F_基础 | 三部分相加按 1 位小数精确计算（采用定点数/分单位避免浮点误差） |\n| 6. 衔接收费规则 | `F_抽成 = F_基础 × 附加抽成比例 + F_基础` → 保底比对 `max(F_抽成, 保底配送费)`（不含单笔附加费） → `最终回传配送费 = max(F_抽成, 保底配送费) + 单笔附加费` |'
+   }
+  },
+  {
+   id: 'OPEN-EDGE',
+   end: 'server',
+   page: 'calc-sim',
+   modal: '',
+   title: '3.6 未配置兜底原小镇规则、实时生效与结算边界',
+   summary: '未配置独立规则不拦截推单，自动兜底沿用原小镇规则；实时计费不做报价锁定；费用不影响骑手收益与小镇结算。',
+   backend: {
+    rules: [
+     '【已确认】服务商尚未配置独立「配送费规则」即推送外卖且需小镇配送的订单或询价时，不拦截推单，自动兜底沿用原小镇规则计算基础配送费，随后统一衔接原有「收费规则」。',
+     '【已确认】存量老账号上线后默认未配置独立规则、无特殊补贴，无缝沿用原小镇规则，无需强制上线前全部配置，运营按需逐步配置即可。',
+     '【已确认】询价与推单沿用现网实时计费机制（不做报价锁定），以接口请求到达时刻最新生效规则实时计算；已成功推单的历史订单维持落库费用不变。',
+     '【已确认】本规则算出的配送费仅用于第三方询价/回传及服务商账号余额扣款，不影响骑手配送费收益与小镇原有结算。'
+    ],
+    exceptions: [
+     '经纬度缺失或算距失败时沿用开放平台现网异常处理逻辑。'
+    ]
+   }
+  }
+ ]
+};
+
+// ===== 业务演示数据与状态（1:1 复刻图 1 服务商列表） =====
+const DEFAULT_ACCOUNTS = () => ([
+ {
+  id: 7, username: 'wkl123', name: '王可可', phone: '138****2769', provider: '管理员', creator: '测试',
+  createdAt: '2026-07-21 10:15:24', updatedAt: '2026-08-18 11:19:24', enabled: true,
+  charge: { balance: '2.00', rate: '10.00', extra: '1.00', minFee: '5.00' },
+  delivery: null
+ },
+ {
+  id: 6, username: 'canzan2026', name: '岳伟志', phone: '139****8812', provider: '善赞', creator: '测试',
+  createdAt: '2026-06-24 11:49:58', updatedAt: '2026-12-05 16:38:50', enabled: true,
+  charge: { balance: '358.50', rate: '5.00', extra: '0.50', minFee: '4.50' },
+  delivery: {
+   configured: true,
+   distances: [
+    { end: '2.0', price: '3.5' },
+    { end: '4.0', price: '5.0' },
+    { end: '6.0', price: '7.5' }
+   ],
+   overPrice: '2.0',
+   fallbackTimePrice: '0.5',
+   times: [
+    { start: '11:30', end: '13:30', price: '1.0' }
+   ],
+   subsidyType: 'weather',
+   weatherPrice: '2.0',
+   holidayPrice: ''
+  }
+ },
+ {
+  id: 5, username: 'yycs001', name: '悦顺', phone: '137****5501', provider: '守秒测试', creator: '测试',
+  createdAt: '2026-05-15 14:46:05', updatedAt: '2026-11-20 10:25:03', enabled: true,
+  charge: { balance: '100.00', rate: '0.00', extra: '0.00', minFee: '3.00' },
+  delivery: null
+ },
+ {
+  id: 4, username: 'xiliuhu123', name: '', phone: '', provider: '西流湖测试', creator: '测试',
+  createdAt: '2026-03-17 10:11:55', updatedAt: '2026-08-18 11:18:14', enabled: true,
+  charge: { balance: '50.00', rate: '8.00', extra: '1.00', minFee: '6.00' },
+  delivery: {
+   configured: true,
+   distances: [{ end: '3.0', price: '5.0' }],
+   overPrice: '1.0',
+   fallbackTimePrice: '0.0',
+   times: [],
+   subsidyType: 'holiday',
+   weatherPrice: '',
+   holidayPrice: '3.0'
+  }
+ },
+ {
+  id: 3, username: 'huiyixuan26', name: '', phone: '', provider: '惠益选', creator: '测试',
+  createdAt: '2026-01-14 11:07:32', updatedAt: '2026-02-04 11:49:22', enabled: true,
+  charge: { balance: '0.00', rate: '0.00', extra: '0.00', minFee: '0.00' },
+  delivery: null
+ },
+ {
+  id: 2, username: 'candao2025', name: '餐道', phone: '', provider: '餐道', creator: '测试',
+  createdAt: '2025-12-16 10:33:04', updatedAt: '2026-03-23 10:53:19', enabled: true,
+  charge: { balance: '1280.00', rate: '6.00', extra: '0.80', minFee: '5.00' },
+  delivery: {
+   configured: true,
+   distances: [
+    { end: '3.0', price: '4.5' },
+    { end: '6.0', price: '7.0' }
+   ],
+   overPrice: '1.5',
+   fallbackTimePrice: '0.0',
+   times: [{ start: '21:00', end: '24:00', price: '2.5' }],
+   subsidyType: 'none',
+   weatherPrice: '',
+   holidayPrice: ''
+  }
+ },
+ {
+  id: 1, username: 'Tim00', name: '张三', phone: '', provider: '夺秒网络', creator: '测试',
+  createdAt: '2025-12-15 15:14:47', updatedAt: '2026-10-19 11:41:25', enabled: true,
+  charge: { balance: '520.00', rate: '0.00', extra: '0.50', minFee: '4.00' },
+  delivery: {
+   configured: true,
+   distances: [{ end: '3.0', price: '4.0' }],
+   overPrice: '1.0',
+   fallbackTimePrice: '0.0',
+   times: [],
+   subsidyType: 'none',
+   weatherPrice: '',
+   holidayPrice: ''
+  }
+ }
+]);
+
+let accounts = DEFAULT_ACCOUNTS();
+let filterAccount = '';
+let activeModal = null; // null | { type: 'charge' | 'delivery', accountId: number }
+let chargeDraft = null;
+let deliveryDraft = null;
+let deliveryFieldErrs = {};
+let backendAlertMsg = '';
+
+let sim = {
+ accountId: 2,
+ distance: '7.2',
+ pushTime: '22:30'
+};
+
+function clone(o) { return JSON.parse(JSON.stringify(o)); }
+function getAcc(id) { return accounts.find(a => a.id === Number(id)) || accounts[0]; }
+function oneDecimalValid(v) {
+ const s = String(v ?? '').trim();
+ if (s === '') return false;
+ return /^\d+(\.\d)?$/.test(s);
+}
+function posNumValid(v) {
+ const s = String(v ?? '').trim();
+ if (s === '') return false;
+ return /^\d+(\.\d{1,2})?$/.test(s) && Number(s) >= 0;
+}
+function timeToMin(t, allow24 = false) {
+ const m = /^(\d{2}):(\d{2})$/.exec(String(t || '').trim());
+ if (!m) return -1;
+ const hh = Number(m[1]), mm = Number(m[2]);
+ if (allow24 && hh === 24 && mm === 0) return 1440;
+ if (hh < 0 || hh > 23 || mm < 0 || mm > 59) return -1;
+ return hh * 60 + mm;
+}
+function timeSegments(startStr, endStr) {
+ const s = timeToMin(startStr, true), e = timeToMin(endStr, true);
+ if (s < 0 || e < 0 || e <= s) return null; // 起止时间均支持 00:00-24:00，不支持跨天，须满足结束时间 > 开始时间
+ return [[s, e]];
+}
+function segsOverlap(segsA, segsB) {
+ for (const [a1, a2] of segsA) {
+  for (const [b1, b2] of segsB) {
+   if (a1 < b2 && b1 < a2) return true;
+  }
+ }
+ return false;
+}
+function round1(n) { return Math.round(n * 10) / 10; }
+function round2(n) { return Math.round(n * 100) / 100; }
+
+function openChargeModal(accountId) {
+ const acc = getAcc(accountId);
+ activeModal = { type: 'charge', accountId: acc.id };
+ chargeDraft = clone(acc.charge);
+ renderCanvas();
+}
+function openDeliveryModal(accountId) {
+ const acc = getAcc(accountId);
+ activeModal = { type: 'delivery', accountId: acc.id };
+ deliveryFieldErrs = {};
+ backendAlertMsg = '';
+ if (acc.delivery && acc.delivery.configured) {
+  deliveryDraft = clone(acc.delivery);
+ } else {
+  deliveryDraft = {
+   configured: false,
+   distances: [{ end: '', price: '' }],
+   overPrice: '',
+   fallbackTimePrice: '0.0',
+   times: [],
+   subsidyType: 'none',
+   weatherPrice: '',
+   holidayPrice: ''
+  };
+ }
+ renderCanvas();
+}
+function closeModal() {
+ activeModal = null;
+ deliveryFieldErrs = {};
+ backendAlertMsg = '';
+ renderCanvas();
+}
+
+function sortDraftDistances() {
+ if (!deliveryDraft || deliveryDraft.distances.length <= 1) return false;
+ const tagged = deliveryDraft.distances.map((row, idx) => {
+  const s = String(row.end ?? '').trim();
+  const num = oneDecimalValid(s) && Number(s) > 0 ? Number(s) : null;
+  return { row, idx, num };
+ });
+ const sorted = [...tagged].sort((a, b) => {
+  if (a.num !== null && b.num !== null) return a.num !== b.num ? a.num - b.num : a.idx - b.idx;
+  if (a.num !== null) return -1;
+  if (b.num !== null) return 1;
+  return a.idx - b.idx;
+ });
+ const changed = sorted.some((item, i) => item.idx !== i);
+ if (changed) {
+  deliveryDraft.distances = sorted.map(item => item.row);
+  Object.keys(deliveryFieldErrs).forEach(k => { if (k.startsWith('dist-')) delete deliveryFieldErrs[k]; });
+ }
+ return changed;
+}
+
+function validateAndSaveDelivery() {
+ const d = deliveryDraft;
+ const fErrs = {};
+ backendAlertMsg = '';
+
+ // 1. 前端字段级校验：就近展示在对应输入框下方（校验前不重排，避免出错行位置跳动）
+ const seenEnds = new Map();
+ d.distances.forEach((row, idx) => {
+  const eStr = String(row.end ?? '').trim();
+  const pStr = String(row.price ?? '').trim();
+  const eNum = Number(eStr);
+  if (!oneDecimalValid(eStr) || !(eNum > 0)) {
+   fErrs[`dist-end-${idx}`] = '须大于 0，且最多保留 1 位小数';
+  } else {
+   const key = eNum.toFixed(1);
+   if (seenEnds.has(key)) {
+    fErrs[`dist-end-${seenEnds.get(key)}`] = '公里数不可重复';
+    fErrs[`dist-end-${idx}`] = '公里数不可重复';
+   } else {
+    seenEnds.set(key, idx);
+   }
+  }
+  if (!oneDecimalValid(pStr)) {
+   fErrs[`dist-price-${idx}`] = '必填，非负数且最多 1 位小数';
+  }
+ });
+ if (!oneDecimalValid(d.overPrice)) {
+  fErrs['over-price'] = '必填，非负数且最多 1 位小数';
+ }
+
+ if (!oneDecimalValid(d.fallbackTimePrice)) {
+  fErrs['time-fallback'] = '必填，非负数且最多 1 位小数';
+ }
+ const parsedSegs = [];
+ d.times.forEach((t, idx) => {
+  const n = idx + 2;
+  const sM = timeToMin(t.start, true), eM = timeToMin(t.end, true);
+  if (sM < 0) fErrs[`time-start-${idx}`] = '须为 00:00–24:00';
+  if (eM < 0) fErrs[`time-end-${idx}`] = '须为 00:00–24:00';
+  if (sM >= 0 && eM >= 0 && eM <= sM) {
+   fErrs[`time-end-${idx}`] = '须大于开始时间（不支持跨天）';
+  } else if (sM >= 0 && eM >= 0) {
+   const segs = timeSegments(t.start, t.end);
+   parsedSegs.push({ idx, n, label: `${t.start}-${t.end}`, segs });
+  }
+  if (!oneDecimalValid(t.price)) {
+   fErrs[`time-price-${idx}`] = '必填，非负数且最多 1 位小数';
+  }
+ });
+
+ if (d.subsidyType === 'weather' && !oneDecimalValid(d.weatherPrice)) {
+  fErrs['sub-weather'] = '必填，非负数且最多 1 位小数';
+ }
+ if (d.subsidyType === 'holiday' && !oneDecimalValid(d.holidayPrice)) {
+  fErrs['sub-holiday'] = '必填，非负数且最多 1 位小数';
+ }
+
+ deliveryFieldErrs = fErrs;
+ if (Object.keys(fErrs).length) {
+  renderCanvas();
+  const firstErr = document.querySelector('.adm-modal .err');
+  if (firstErr) firstErr.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  return;
+ }
+
+ // 2. 后端业务校验（如自定义多时段交叉重叠）：提交保存后弹窗提示
+ for (let i = 0; i < parsedSegs.length; i++) {
+  for (let j = i + 1; j < parsedSegs.length; j++) {
+   if (segsOverlap(parsedSegs[i].segs, parsedSegs[j].segs)) {
+    backendAlertMsg = `自定义时段第 ${parsedSegs[i].n} 条（${parsedSegs[i].label}）与第 ${parsedSegs[j].n} 条（${parsedSegs[j].label}）存在时间交叉重叠，请调整后重新保存。`;
+    renderCanvas();
+    return;
+   }
+  }
+ }
+
+ // 3. 校验全部通过后，保存时仅按距离（公里数）从小到大正序排列并入库
+ const sortedOnSave = sortDraftDistances();
+ const acc = getAcc(activeModal.accountId);
+ const saved = clone(deliveryDraft);
+ saved.configured = true;
+ saved.distances.forEach(r => { r.end = Number(r.end).toFixed(1); r.price = Number(r.price).toFixed(1); });
+ saved.overPrice = Number(saved.overPrice).toFixed(1);
+ saved.fallbackTimePrice = Number(saved.fallbackTimePrice).toFixed(1);
+ saved.times.forEach(t => { t.price = Number(t.price).toFixed(1); });
+ if (saved.subsidyType === 'weather') saved.weatherPrice = Number(saved.weatherPrice).toFixed(1);
+ if (saved.subsidyType === 'holiday') saved.holidayPrice = Number(saved.holidayPrice).toFixed(1);
+ acc.delivery = saved;
+ sim.accountId = acc.id;
+ activeModal = null;
+ deliveryFieldErrs = {};
+ backendAlertMsg = '';
+ renderCanvas();
+ notify(sortedOnSave ? `已按距离正序排列并保存「${acc.username}（${acc.provider}）」的配送费规则` : `已保存「${acc.username}（${acc.provider}）」的独立配送费规则，下方试算器已同步生效`);
+}
+
+function saveChargeModal() {
+ const c = chargeDraft;
+ if (!posNumValid(c.rate) || !posNumValid(c.extra) || !posNumValid(c.minFee)) {
+  notify('收费规则各项须填写有效非负数');
+  return;
+ }
+ const acc = getAcc(activeModal.accountId);
+ acc.charge = {
+  balance: acc.charge.balance,
+  rate: Number(c.rate).toFixed(2),
+  extra: Number(c.extra).toFixed(2),
+  minFee: Number(c.minFee).toFixed(2)
+ };
+ sim.accountId = acc.id;
+ activeModal = null;
+ renderCanvas();
+ notify(`已保存「${acc.username}（${acc.provider}）」的收费规则`);
+}
+
+function calcSimulation() {
+ const acc = getAcc(sim.accountId);
+ const D = round2(Math.max(0, Number(sim.distance) || 0));
+ const ratePct = Number(acc.charge.rate) || 0;
+ const minFee = Number(acc.charge.minFee) || 0;
+ const singleExtra = Number(acc.charge.extra) || 0;
+
+ // 未配置独立「配送费规则」：不拦截，自动兜底沿用原小镇规则计算基础配送费，再统一衔接「收费规则」
+ if (!acc.delivery || !acc.delivery.configured) {
+  const townOverKm = D > 3 ? Math.ceil(round2(D - 3) - 1e-9) : 0;
+  const townBase = (30 + townOverKm * 10) / 10; // 演示用模拟原小镇规则：3km 内 3.0 元，超 3km 每 km +1.0 元
+  const townDesc = D <= 3
+   ? `模拟原小镇规则（≤ 3.00 km 起步价）→ ¥ ${townBase.toFixed(1)}`
+   : `模拟原小镇规则（3.00 km 起步 3.0 元 + 超距 ${townOverKm} km × 1.0 元）→ ¥ ${townBase.toFixed(1)}`;
+  const afterRate = round2(townBase * ratePct / 100 + townBase);
+  const finalBase = Math.max(afterRate, minFee);
+  const hitMin = minFee > afterRate;
+  const finalTotal = round2(finalBase + singleExtra);
+  return {
+   status: 'fallback',
+   acc, D, baseFee: townBase, townDesc,
+   ratePct, minFee, singleExtra, afterRate, finalBase, hitMin, finalTotal
+  };
+ }
+
+ const rule = acc.delivery;
+ // 1. 距离分段费用（D 保留 2 位小数直判：首段 [0, end]，后续 (prevEnd, end]）
+ let distFee = 0, distDesc = '';
+ let matched = false;
+ for (let i = 0; i < rule.distances.length; i++) {
+  const s = i === 0 ? 0 : Number(rule.distances[i - 1].end);
+  const e = Number(rule.distances[i].end), p = Number(rule.distances[i].price);
+  const inRange = i === 0 ? (D >= 0 && D <= e) : (D > s && D <= e);
+  if (inRange) {
+   distFee = p;
+   distDesc = `命中第 ${i + 1} 段 ${i === 0 ? `[0, ${e}]` : `(${s}, ${e}]`} 公里 → ${p.toFixed(1)} 元`;
+   matched = true;
+   break;
+  }
+ }
+ if (!matched) {
+  const last = rule.distances[rule.distances.length - 1];
+  const dMax = Number(last.end), lastPrice = Number(last.price), overUnit = Number(rule.overPrice);
+  const overKm = Math.ceil(round2(Math.max(0, D - dMax)) - 1e-9);
+  distFee = (Math.round(lastPrice * 10) + overKm * Math.round(overUnit * 10)) / 10;
+  distDesc = `超出最大分段 ${dMax} km（超 ${(D - dMax).toFixed(2)} km，向上取整 ${overKm} km）：${lastPrice.toFixed(1)} + ${overKm} × ${overUnit.toFixed(1)} = ${distFee.toFixed(1)} 元`;
+ }
+
+ // 2. 时段加价费用
+ const tMin = timeToMin(sim.pushTime);
+ let timeFee = Number(rule.fallbackTimePrice), timeDesc = `未命中自定义时段 → 走第 1 条兜底规则 +${timeFee.toFixed(1)} 元`;
+ if (tMin >= 0) {
+  for (let i = 0; i < rule.times.length; i++) {
+   const segs = timeSegments(rule.times[i].start, rule.times[i].end);
+   if (segs && segs.some(([a, b]) => tMin >= a && tMin < b)) {
+    timeFee = Number(rule.times[i].price);
+    timeDesc = `命中自定义时段 ${rule.times[i].start}-${rule.times[i].end} → +${timeFee.toFixed(1)} 元`;
+    break;
+   }
+  }
+ }
+
+ // 3. 特殊补贴费用
+ let subFee = 0, subDesc = '无补贴 → +0.0 元';
+ if (rule.subsidyType === 'weather') {
+  subFee = Number(rule.weatherPrice);
+  subDesc = `恶劣天气补贴 → +${subFee.toFixed(1)} 元`;
+ } else if (rule.subsidyType === 'holiday') {
+  subFee = Number(rule.holidayPrice);
+  subDesc = `节假日补贴 → +${subFee.toFixed(1)} 元`;
+ }
+
+ // 按 1 位小数精确计算（采用十分位整数运算避免浮点误差）
+ const baseFee = (Math.round(distFee * 10) + Math.round(timeFee * 10) + Math.round(subFee * 10)) / 10;
+ const afterRate = round2(baseFee * ratePct / 100 + baseFee);
+ const finalBase = Math.max(afterRate, minFee);
+ const hitMin = minFee > afterRate;
+ const finalTotal = round2(finalBase + singleExtra);
+
+ return {
+  status: 'ok',
+  acc, D, distFee, distDesc, timeFee, timeDesc, subFee, subDesc,
+  baseFee, ratePct, minFee, singleExtra, afterRate, finalBase, hitMin, finalTotal
+ };
+}
+
+function renderChargeModalHtml() {
+ const acc = getAcc(activeModal.accountId);
+ const c = chargeDraft;
+ return `
+  <div class="adm-modal-mask" data-modal-mask>
+   <div class="adm-modal narrow" role="dialog" aria-modal="true" aria-label="收费规则">
+    <div class="adm-modal-head">
+     <h3>收费规则 <span class="adm-modal-sub">${esc(acc.username)} · ${esc(acc.provider)}</span></h3>
+     <button type="button" class="adm-modal-close" data-action="closeModal" aria-label="关闭">×</button>
+    </div>
+    <div class="adm-modal-body">
+     <div class="charge-alert rv-hotspot" data-req="OPEN-CHARGE">
+      <p><b>账户余额：</b>仅用于展示当前账户余额，充值请在账号列表操作列点击“充值”</p>
+      <p class="upd"><b>附加抽成比例：</b>第三方推送的订单，优先按该服务商配置的配送费规则计算基础配送费（未配置时按小镇规则计算），再按「基础配送费 × 附加抽成比例 + 基础配送费」计算抽成后费用。</p>
+      <p class="upd"><b>单笔附加费：</b>在抽成与保底计算后的费用基础上，每单额外叠加的固定费用，最终合并回传给第三方。</p>
+      <p class="upd"><b>保底配送费：</b>用抽成后费用与保底配送费比对，若抽成后费用 ≥ 保底配送费，则按抽成后费用计算；若不足保底配送费，则按保底配送费计算。</p>
+     </div>
+     <div class="charge-form">
+      <div class="charge-row">
+       <div class="charge-label"><i>*</i>账户余额</div>
+       <div class="adm-input-group"><input class="adm-input" value="${esc(c.balance)}" disabled><span class="adm-append">元</span></div>
+      </div>
+      <div class="charge-row">
+       <div class="charge-label"><i>*</i>附加抽成比例</div>
+       <div class="adm-input-group"><input class="adm-input" data-charge="rate" value="${esc(c.rate)}" placeholder="0.00"><span class="adm-append">%</span></div>
+      </div>
+      <div class="charge-row">
+       <div class="charge-label"><i>*</i>单笔附加费</div>
+       <div class="adm-input-group"><input class="adm-input" data-charge="extra" value="${esc(c.extra)}" placeholder="0.00"><span class="adm-append">元</span></div>
+      </div>
+      <div class="charge-row">
+       <div class="charge-label"><i>*</i>保底配送费</div>
+       <div class="adm-input-group"><input class="adm-input" data-charge="minFee" value="${esc(c.minFee)}" placeholder="0.00"><span class="adm-append">元</span></div>
+      </div>
+     </div>
+    </div>
+    <div class="adm-modal-foot">
+     <button type="button" class="adm-btn" data-action="closeModal">取消</button>
+     <button type="button" class="adm-btn adm-btn-primary" data-action="saveCharge">确认</button>
+    </div>
+   </div>
+  </div>`;
+}
+
+function renderDeliveryModalHtml() {
+ const d = deliveryDraft;
+ const fe = deliveryFieldErrs;
+ const errTip = key => fe[key] ? `<div class="field-err">${esc(fe[key])}</div>` : '';
+ const validEnds = d.distances.map(r => Number(String(r.end ?? '').trim())).filter(n => Number.isFinite(n) && n > 0);
+ const maxDist = validEnds.length ? String(Math.max(...validEnds)) : '?';
+ const alertHtml = backendAlertMsg ? `
+  <div class="adm-alert-mask">
+   <div class="adm-alert" role="alertdialog" aria-modal="true" aria-label="保存校验提示">
+    <div class="adm-alert-title"><span class="adm-alert-ico">!</span>保存失败</div>
+    <div class="adm-alert-msg">${esc(backendAlertMsg)}</div>
+    <div class="adm-alert-foot"><button type="button" class="adm-btn adm-btn-primary" data-action="closeBackendAlert">我知道了</button></div>
+   </div>
+  </div>` : '';
+ return `
+  <div class="adm-modal-mask" data-modal-mask>
+   <div class="adm-modal" role="dialog" aria-modal="true" aria-label="配送费规则">
+    <div class="adm-modal-head">
+     <h3>配送费规则</h3>
+     <button type="button" class="adm-modal-close" data-action="closeModal" aria-label="关闭">×</button>
+    </div>
+    <div class="adm-modal-body">
+     <div style="font-size:11.5px;color:#64748b;margin-bottom:10px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:6px;padding:7px 10px">
+      仅适用于 <b>外卖订单且需要小镇配送</b> 的第三方推单；距离分段公里数（&gt; 0）与所有金额/价格字段均最多保留 <b>1 位小数</b>（如 3.5、5.0）。
+     </div>
+
+     <!-- 模块一：距离分段计价 -->
+     <div class="fee-mod rv-hotspot" data-req="OPEN-DIST">
+      <div class="fee-mod-head">
+       <div class="fee-mod-title">① 距离分段计价 <span class="fee-q" tabindex="0" aria-label="距离分段计价说明">?<span class="fee-q-pop">示例：第 1 条填 1 公里 / 5 元表示 0~1 公里内（含 1 公里）5 元；第 2 条填 2 公里 / 10 元表示 1~2 公里内（含 2 公里）10 元。</span></span></div>
+       <button type="button" class="fee-add-btn" data-action="addDistRow">+ 新增分段</button>
+      </div>
+      <div class="dist-list">
+       ${d.distances.map((r, i) => `
+        <div class="dist-row">
+         <div class="dist-cell">
+          <div class="adm-input-group">
+           <input class="adm-input ${fe['dist-end-' + i] ? 'err' : ''}" data-dist-idx="${i}" data-dist-field="end" value="${esc(r.end)}" placeholder="${i === 0 ? '如 3.0（0~3公里内）' : '输入结束公里数（保存时自动排序）'}">
+           <span class="adm-append">公里</span>
+          </div>
+          ${errTip('dist-end-' + i)}
+         </div>
+         <div class="dist-cell">
+          <div class="adm-input-group">
+           <input class="adm-input ${fe['dist-price-' + i] ? 'err' : ''}" data-dist-idx="${i}" data-dist-field="price" value="${esc(r.price)}" placeholder="如 5.0">
+           <span class="adm-append">元</span>
+          </div>
+          ${errTip('dist-price-' + i)}
+         </div>
+         <button type="button" class="dist-del" data-action="delDistRow" data-idx="${i}" ${d.distances.length <= 1 ? 'disabled' : ''} title="${d.distances.length <= 1 ? '至少保留 1 条分段' : '删除此分段'}" aria-label="删除分段">×</button>
+        </div>`).join('')}
+      </div>
+      <div class="fee-over-row">
+       <span class="req">*</span>
+       <span>超出最大分段距离（当前 <b id="max-dist-val">${esc(maxDist)}</b> <b>公里</b>）后，每公里加价</span>
+       <div style="display:inline-flex;flex-direction:column">
+        <div style="display:inline-flex;align-items:center;gap:6px">
+         <input class="fee-mini-inp ${fe['over-price'] ? 'err' : ''}" data-delivery="overPrice" value="${esc(d.overPrice)}" placeholder="如 1.5">
+         <span>元</span>
+        </div>
+        ${errTip('over-price')}
+       </div>
+      </div>
+     </div>
+
+     <!-- 模块二：时段加价 -->
+     <div class="fee-mod rv-hotspot" data-req="OPEN-TIME">
+      <div class="fee-mod-head">
+       <div class="fee-mod-title">② 时段加价 <span class="fee-q" tabindex="0" aria-label="时段加价说明">?<span class="fee-q-pop">第 1 条兜底不可删 · 不支持跨天（时间范围 00:00–24:00，须满足结束时间 &gt; 开始时间）· 自定义时段不可交叉重叠</span></span></div>
+       <button type="button" class="fee-add-btn" data-action="addTimeRow">+ 新增时段</button>
+      </div>
+      <datalist id="time-all-opts">${Array.from({ length: 48 }, (_, k) => `<option value="${String(Math.floor(k / 2)).padStart(2, '0')}:${k % 2 ? '30' : '00'}"></option>`).join('')}<option value="24:00"></option></datalist>
+      <table class="fee-subtable">
+       <thead><tr><th style="width:62px">序号</th><th>开始时间 (00:00–24:00)</th><th>结束时间 (00:00–24:00)</th><th>加价金额 (元)</th><th style="width:68px">操作</th></tr></thead>
+       <tbody>
+        <tr class="fallback-row">
+         <td><span class="fee-tag-base">兜底</span></td>
+         <td colspan="2" style="color:#9a5b13">其他未命中自定义时段的所有时间（默认兜底）</td>
+         <td><input class="fee-mini-inp ${fe['time-fallback'] ? 'err' : ''}" data-delivery="fallbackTimePrice" value="${esc(d.fallbackTimePrice)}" placeholder="0.0">${errTip('time-fallback')}</td>
+         <td><span class="fee-lock">不可删</span></td>
+        </tr>
+        ${d.times.map((t, i) => `
+          <tr>
+           <td>第 ${i + 2} 条</td>
+           <td><input type="text" maxlength="5" list="time-all-opts" class="fee-mini-inp time ${fe['time-start-' + i] ? 'err' : ''}" data-time-idx="${i}" data-time-field="start" value="${esc(t.start)}" placeholder="00:00">${errTip('time-start-' + i)}</td>
+           <td><input type="text" maxlength="5" list="time-all-opts" class="fee-mini-inp time ${fe['time-end-' + i] ? 'err' : ''}" data-time-idx="${i}" data-time-field="end" value="${esc(t.end)}" placeholder="24:00">${errTip('time-end-' + i)}</td>
+           <td><input class="fee-mini-inp ${fe['time-price-' + i] ? 'err' : ''}" data-time-idx="${i}" data-time-field="price" value="${esc(t.price)}" placeholder="如 1.5">${errTip('time-price-' + i)}</td>
+           <td><button type="button" class="fee-del-btn" data-action="delTimeRow" data-idx="${i}">删除</button></td>
+          </tr>`).join('')}
+       </tbody>
+      </table>
+     </div>
+
+     <!-- 模块三：特殊补贴 -->
+     <div class="fee-mod rv-hotspot" data-req="OPEN-SUBSIDY">
+      <div class="fee-mod-head">
+       <div class="fee-mod-title">③ 特殊补贴</div>
+      </div>
+      <div class="fee-sub-opts">
+       <label class="fee-sub-opt ${d.subsidyType === 'none' ? 'on' : ''}">
+        <span class="fee-sub-left"><input type="radio" name="subType" data-delivery-sub="none" ${d.subsidyType === 'none' ? 'checked' : ''}> <b>无补贴</b>（默认）</span>
+        <span style="font-size:11.5px;color:#94a3b8">不收取特殊补贴</span>
+       </label>
+       <label class="fee-sub-opt ${d.subsidyType === 'weather' ? 'on' : ''}">
+        <span class="fee-sub-left"><input type="radio" name="subType" data-delivery-sub="weather" ${d.subsidyType === 'weather' ? 'checked' : ''}> <b>恶劣天气补贴</b></span>
+        ${d.subsidyType === 'weather' ? `<span class="fee-sub-right" style="flex-direction:column;align-items:flex-end"><span>加价 <input class="fee-mini-inp ${fe['sub-weather'] ? 'err' : ''}" data-delivery="weatherPrice" value="${esc(d.weatherPrice)}" placeholder="如 2.0"> 元</span>${errTip('sub-weather')}</span>` : '<span style="font-size:11.5px;color:#94a3b8">选中后填写加价金额</span>'}
+       </label>
+       <label class="fee-sub-opt ${d.subsidyType === 'holiday' ? 'on' : ''}">
+        <span class="fee-sub-left"><input type="radio" name="subType" data-delivery-sub="holiday" ${d.subsidyType === 'holiday' ? 'checked' : ''}> <b>节假日补贴</b></span>
+        ${d.subsidyType === 'holiday' ? `<span class="fee-sub-right" style="flex-direction:column;align-items:flex-end"><span>加价 <input class="fee-mini-inp ${fe['sub-holiday'] ? 'err' : ''}" data-delivery="holidayPrice" value="${esc(d.holidayPrice)}" placeholder="如 3.0"> 元</span>${errTip('sub-holiday')}</span>` : '<span style="font-size:11.5px;color:#94a3b8">选中后填写加价金额</span>'}
+       </label>
+      </div>
+     </div>
+    </div>
+    <div class="adm-modal-foot">
+     <button type="button" class="adm-btn" data-action="closeModal">取消</button>
+     <button type="button" class="adm-btn adm-btn-primary" data-action="saveDelivery">确认保存</button>
+    </div>
+   </div>
+   ${alertHtml}
+  </div>`;
+}
+
+const pageMarkup = {
+ 'account-list': () => {
+  const kw = filterAccount.trim().toLowerCase();
+  const rows = accounts.filter(a => !kw || a.username.toLowerCase().includes(kw) || a.provider.toLowerCase().includes(kw) || a.name.toLowerCase().includes(kw));
+  const modalHtml = !activeModal ? '' : (activeModal.type === 'charge' ? renderChargeModalHtml() : renderDeliveryModalHtml());
+  return `
+   <div class="adm-shell">
+    <aside class="adm-side">
+     <div class="adm-brand"><i>镇</i><span>小镇外卖</span></div>
+     <div class="adm-nav-item">用户管理</div>
+     <div class="adm-nav-item">意见反馈</div>
+     <div class="adm-nav-item">消息通知管理</div>
+     <div class="adm-nav-item">评论管理</div>
+     <div class="adm-nav-item">内容管理</div>
+     <div class="adm-nav-item group">开放平台管理 <span>^</span></div>
+     <div class="adm-nav-sub active">账号管理</div>
+     <div class="adm-nav-sub">充值记录</div>
+     <div class="adm-nav-sub">导航管理</div>
+     <div class="adm-nav-sub">接口管理</div>
+     <div class="adm-nav-sub">文章管理</div>
+     <div class="adm-nav-sub">系统级参数</div>
+     <div class="adm-nav-sub">平台门店管理</div>
+     <div class="adm-nav-sub">消息通知</div>
+    </aside>
+    <div class="adm-right">
+     <div class="adm-topbar">
+      <div class="adm-crumb"><span>开放平台管理</span> / <b>账号管理</b></div>
+      <div class="adm-user"><span class="adm-avatar">张</span><span>张露</span></div>
+     </div>
+     <div class="adm-tabstrip">
+      <span class="adm-tabchip">首页</span><span class="adm-tabchip">角色管理</span><span class="adm-tabchip">订单管理</span>
+      <span class="adm-tabchip">小镇管理</span><span class="adm-tabchip">外卖配置</span><span class="adm-tabchip">门店管理</span>
+      <span class="adm-tabchip">一口价活动</span><span class="adm-tabchip on">账号管理 ×</span><span class="adm-tabchip">公共配置</span>
+     </div>
+     <div class="adm-main">
+      <div class="adm-card adm-filter">
+       <label>账户名 <input class="adm-input" style="width:155px" data-filter="account" value="${esc(filterAccount)}" placeholder="请输入账户名/服务商"></label>
+       <label>创建时间 <input class="adm-input" style="width:185px" value="开始日期  →  结束日期" disabled></label>
+       <div class="adm-filter-acts">
+        <button type="button" class="adm-btn" data-action="resetFilter">重置</button>
+        <button type="button" class="adm-btn adm-btn-primary" data-action="doFilter">查询</button>
+       </div>
+      </div>
+      <div class="adm-card">
+       <div class="adm-table-bar">
+        <button type="button" class="adm-btn adm-btn-primary" data-action="mockAdd">新增账号</button>
+        <span class="adm-table-tip">提示：点击任意服务商的「配送费规则」或「收费规则」即可体验完整表单校验，并实时联动下方推单计费试算。</span>
+       </div>
+       <div class="adm-table-wrap">
+        <table class="adm-table">
+         <thead>
+          <tr><th>ID</th><th>账户名</th><th>姓名</th><th>服务商名称</th><th>创建人</th><th>更新时间</th><th>状态</th><th>操作</th></tr>
+         </thead>
+         <tbody>
+          ${rows.map((a, idx) => `
+           <tr>
+            <td>${a.id}</td>
+            <td><b>${esc(a.username)}</b></td>
+            <td>${esc(a.name || '-')}</td>
+            <td>${esc(a.provider)}</td>
+            <td>${esc(a.creator)}</td>
+            <td style="color:#64748b">${esc(a.updatedAt)}</td>
+            <td><span class="adm-switch"><i></i></span></td>
+            <td>
+             <div class="adm-ops ${idx === 0 ? 'rv-hotspot' : ''}" ${idx === 0 ? 'data-req="OPEN-LIST"' : ''}>
+              <button type="button" class="adm-op" data-action="mockEdit" data-id="${a.id}">编辑</button>
+              <button type="button" class="adm-op is-new" data-action="openDelivery" data-id="${a.id}">配送费规则<span class="adm-op-tag">新</span></button>
+              <button type="button" class="adm-op" data-action="openCharge" data-id="${a.id}">收费规则</button>
+              <button type="button" class="adm-op" data-action="mockMore" data-id="${a.id}">更多</button>
+             </div>
+            </td>
+           </tr>`).join('')}
+         </tbody>
+        </table>
+       </div>
+      </div>
+     </div>
+    </div>
+    ${modalHtml}
+   </div>`;
+ },
+ 'calc-sim': () => {
+  const res = calcSimulation();
+  let resHtml = '';
+  if (res.status === 'fallback') {
+   resHtml = `
+    <div class="sim-res legacy">
+     <b>未配置独立配送费规则 · 自动兜底沿用原小镇规则（不拦截推单 · ${esc(res.acc.username)} / ${esc(res.acc.provider)}）</b>
+     <div style="font-size:12px;color:#1e3a8a;background:#fff;border:1px solid #bfdbfe;border-radius:6px;padding:8px 10px;line-height:1.8;margin-top:8px">
+      <div><b>基础配送费 F_基础（原小镇规则兜底）</b>：${esc(res.townDesc)}</div>
+      <div><b>衔接「收费规则」</b>：F_抽成 = ${res.baseFee.toFixed(1)} × ${res.ratePct}% + ${res.baseFee.toFixed(1)} = <b>¥ ${res.afterRate.toFixed(2)}</b>；保底比对 max(${res.afterRate.toFixed(2)}, ${res.minFee.toFixed(2)}) = <b>¥ ${res.finalBase.toFixed(2)}</b>${res.hitMin ? '（触发保底）' : ''}；保底后叠加单笔附加费 +¥ ${res.singleExtra.toFixed(2)}</div>
+     </div>
+     <div class="sim-final" style="border-top-color:#93c5fd">
+      <span>最终回传第三方配送费（并用于服务商余额扣款）：</span>
+      <span class="sim-final-price">¥ ${res.finalTotal.toFixed(2)}</span>
+     </div>
+     <div style="margin-top:8px"><button type="button" class="adm-btn adm-btn-primary" data-action="openDeliveryFromSim" data-id="${sim.accountId}">按需为该服务商配置独立配送费规则</button></div>
+    </div>`;
+  } else {
+   resHtml = `
+    <div class="sim-res ok">
+     <b>已命中服务商独立配送费规则 · 计费明细拆解（${esc(res.acc.username)} / ${esc(res.acc.provider)}）</b>
+     <div class="sim-steps">
+      <div class="sim-step"><small>① 距离分段费用（D = ${res.D.toFixed(2)} km）</small><b>¥ ${res.distFee.toFixed(1)}</b><small style="margin-top:3px">${esc(res.distDesc)}</small></div>
+      <div class="sim-step"><small>② 时段加价费用（${esc(sim.pushTime)}）</small><b>¥ ${res.timeFee.toFixed(1)}</b><small style="margin-top:3px">${esc(res.timeDesc)}</small></div>
+      <div class="sim-step"><small>③ 特殊补贴费用</small><b>¥ ${res.subFee.toFixed(1)}</b><small style="margin-top:3px">${esc(res.subDesc)}</small></div>
+     </div>
+     <div style="font-size:12px;color:#14532d;background:#fff;border:1px solid #bbf7d0;border-radius:6px;padding:8px 10px;line-height:1.8">
+      <div><b>基础配送费 F_基础（按 1 位小数精确计算）</b>：${res.distFee.toFixed(1)} + ${res.timeFee.toFixed(1)} + ${res.subFee.toFixed(1)} = <b>¥ ${res.baseFee.toFixed(1)}</b></div>
+      <div><b>衔接「收费规则」</b>：F_抽成 = ${res.baseFee.toFixed(1)} × ${res.ratePct}% + ${res.baseFee.toFixed(1)} = <b>¥ ${res.afterRate.toFixed(2)}</b>；保底比对 max(${res.afterRate.toFixed(2)}, ${res.minFee.toFixed(2)}) = <b>¥ ${res.finalBase.toFixed(2)}</b>${res.hitMin ? '（触发保底）' : ''}；保底后叠加单笔附加费 +¥ ${res.singleExtra.toFixed(2)}</div>
+     </div>
+     <div class="sim-final">
+      <span>最终回传第三方配送费（并用于服务商余额扣款）：</span>
+      <span class="sim-final-price">¥ ${res.finalTotal.toFixed(2)}</span>
+     </div>
+    </div>`;
+  }
+  return `
+   <div class="sim-card rv-hotspot" data-req="OPEN-CALC">
+    <div class="sim-head">
+     <h3>开放平台推单计费实时试算台</h3>
+     <div class="sim-pills">
+      <button type="button" class="sim-pill" data-action="simPreset" data-preset="over-night">场景1：超距 + 夜间(高于保底)</button>
+      <button type="button" class="sim-pill" data-action="simPreset" data-preset="hit-min">场景2：触发保底 + 单笔附加费</button>
+      <button type="button" class="sim-pill" data-action="simPreset" data-preset="weather">场景3：恶劣天气补贴</button>
+      <button type="button" class="sim-pill" data-action="simPreset" data-preset="unconfigured">场景4：未配置兜底原小镇规则</button>
+     </div>
+    </div>
+    <div style="font-size:11.5px;color:#64748b;margin:-4px 0 10px">适用前提：仅限开放平台推送的外卖订单且需要小镇配送的订单（该过滤为既有规则，非外卖或无需小镇配送订单维持原逻辑）。</div>
+    <div class="sim-grid">
+     <div class="sim-field">
+      <label>推送服务商账号</label>
+      <select data-sim="accountId">
+       ${accounts.map(a => `<option value="${a.id}" ${Number(sim.accountId) === a.id ? 'selected' : ''}>${esc(a.username)} · ${esc(a.provider)}（${a.delivery?.configured ? '已配置' : '未配置'}）</option>`).join('')}
+      </select>
+     </div>
+     <div class="sim-field">
+      <label>配送距离 D (km · 保留 2 位小数)</label>
+      <input type="number" step="0.01" min="0" data-sim="distance" value="${esc(sim.distance)}">
+     </div>
+     <div class="sim-field">
+      <label>计算时间 (HH:mm) · 立即单=下单时间 / 预订单=预计送出时间</label>
+      <input type="time" data-sim="pushTime" value="${esc(sim.pushTime)}">
+     </div>
+    </div>
+    ${resHtml}
+   </div>
+   <div class="sim-boundary rv-hotspot" data-req="OPEN-EDGE">
+    <span><b>兜底兼容与生效边界：</b>① 未配置独立配送费规则时不拦截推单，自动兜底沿用原小镇规则计算基础配送费并衔接「收费规则」；② 沿用现网实时计费机制（不做报价锁定），已推单历史订单费用不变；③ 计算费用仅用于第三方询价/回传及服务商账号余额扣款，<b>不影响骑手配送费收益与小镇原有结算</b>。</span>
+   </div>`;
+ }
+};
+
+const appActions = {
+ openDelivery: el => openDeliveryModal(el.dataset.id),
+ openCharge: el => openChargeModal(el.dataset.id),
+ closeModal: () => closeModal(),
+ closeBackendAlert: () => { backendAlertMsg = ''; renderCanvas(); },
+ saveCharge: () => saveChargeModal(),
+ saveDelivery: () => validateAndSaveDelivery(),
+ resetFilter: () => { filterAccount = ''; renderCanvas(); },
+ doFilter: () => renderCanvas(),
+ mockAdd: () => notify('「新增账号」沿用现网逻辑，不在本次改造范围内'),
+ mockEdit: el => notify(`「编辑」沿用现网逻辑（账号 ID: ${el.dataset.id}）`),
+ mockMore: el => notify(`「更多（充值等）」沿用现网逻辑（账号 ID: ${el.dataset.id}）`),
+ addDistRow: () => {
+  deliveryDraft.distances.push({ end: '', price: '' });
+  renderCanvas();
+ },
+ delDistRow: el => {
+  const idx = Number(el.dataset.idx);
+  if (deliveryDraft.distances.length > 1) {
+   deliveryDraft.distances.splice(idx, 1);
+   renderCanvas();
+  }
+ },
+ addTimeRow: () => {
+  deliveryDraft.times.push({ start: '00:00', end: '00:00', price: '' });
+  renderCanvas();
+ },
+ delTimeRow: el => {
+  deliveryDraft.times.splice(Number(el.dataset.idx), 1);
+  renderCanvas();
+ },
+ openDeliveryFromSim: el => {
+  currentEnd = 'all'; currentPage = 'all'; renderNav();
+  openDeliveryModal(el.dataset.id);
+  const target = document.querySelector('#page-account-list');
+  if (target) scrollTarget($('canvas'), target);
+ },
+ simPreset: el => {
+  const p = el.dataset.preset;
+  if (p === 'over-night') { sim = { accountId: 2, distance: '7.20', pushTime: '22:30' }; }
+  if (p === 'hit-min') { sim = { accountId: 2, distance: '2.00', pushTime: '14:00' }; }
+  if (p === 'weather') { sim = { accountId: 6, distance: '3.50', pushTime: '12:00' }; }
+  if (p === 'unconfigured') { sim = { accountId: 7, distance: '2.50', pushTime: '14:00' }; }
+  renderCanvas();
+ }
+};
+
+// ===== 内置轻量 Markdown 渲染器 =====
+const ReviewDocument = {
+ esc: s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])),
+ inline(s) {
+  let out = this.esc(s);
+  out = out.replace(/`([^`]+)`/g, '<code>$1</code>');
+  out = out.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+  return out;
+ },
+ render(md) {
+  const lines = String(md || '').replace(/\r\n/g, '\n').split('\n');
+  let html = '', i = 0;
+  while (i < lines.length) {
+   const line = lines[i];
+   if (!line.trim()) { i++; continue; }
+   if (/^---+$/.test(line.trim())) { html += '<hr>'; i++; continue; }
+   const hm = line.match(/^(#{1,6})\s+(.*)$/);
+   if (hm) { const lvl = hm[1].length; html += `<h${lvl}>${this.inline(hm[2])}</h${lvl}>`; i++; continue; }
+   if (line.trim().startsWith('|') && i + 1 < lines.length && /^\|[\s:|-]+\|?$/.test(lines[i + 1].trim())) {
+    const parseRow = r => r.trim().replace(/^\|/, '').replace(/\|$/, '').split('|').map(c => c.trim());
+    const headers = parseRow(line);
+    i += 2;
+    const rows = [];
+    while (i < lines.length && lines[i].trim().startsWith('|')) { rows.push(parseRow(lines[i])); i++; }
+    html += `<div class="md-table"><table><thead><tr>${headers.map(h => `<th>${this.inline(h)}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr>${headers.map((_, ci) => `<td>${this.inline(r[ci] || '')}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+    continue;
+   }
+   if (/^\s*[-*]\s+/.test(line)) {
+    const items = [];
+    while (i < lines.length && /^\s*[-*]\s+/.test(lines[i])) { items.push(lines[i].replace(/^\s*[-*]\s+/, '')); i++; }
+    html += `<ul>${items.map(it => `<li>${this.inline(it)}</li>`).join('')}</ul>`;
+    continue;
+   }
+   if (/^\s*\d+\.\s+/.test(line)) {
+    const items = [];
+    while (i < lines.length && /^\s*\d+\.\s+/.test(lines[i])) { items.push(lines[i].replace(/^\s*\d+\.\s+/, '')); i++; }
+    html += `<ol>${items.map(it => `<li>${this.inline(it)}</li>`).join('')}</ol>`;
+    continue;
+   }
+   if (line.startsWith('>')) {
+    const q = [];
+    while (i < lines.length && lines[i].startsWith('>')) { q.push(lines[i].replace(/^>\s?/, '')); i++; }
+    html += `<blockquote>${q.map(x => this.inline(x)).join('<br>')}</blockquote>`;
+    continue;
+   }
+   const p = [line]; i++;
+   while (i < lines.length && lines[i].trim() && !/^(#{1,6}\s|[-*]\s|\d+\.\s|\||>|---+$)/.test(lines[i])) { p.push(lines[i]); i++; }
+   html += `<p>${p.map(x => this.inline(x)).join('<br>')}</p>`;
+  }
+  return html;
+ }
+};
+
+// ===== 评审壳核心引擎（双向反向定位 + Markdown 同源全文阅读与下载） =====
+let currentEnd = 'all', currentPage = 'all', selectedId = '', hoverId = '', lens = 'all', view = 'review', toastTimer, lineFrame;
+const documentState = { on: false, category: 'all', source: false };
+const $ = id => document.getElementById(id);
+const esc = s => ReviewDocument.esc(s);
+const reqById = id => reviewData.requirements.find(r => r.id === id);
+const endName = id => reviewData.ends.find(e => e.id === id)?.name || id;
+const pageName = id => reviewData.pages.find(p => p.id === id)?.name || id;
+const narrow = () => matchMedia('(max-width:860px)').matches;
+const motion = () => matchMedia('(prefers-reduced-motion:reduce)').matches ? 'instant' : 'smooth';
+function notify(msg) { clearTimeout(toastTimer); $('toast').textContent = msg; toastTimer = setTimeout(() => $('toast').textContent = '', 3500); }
+function scopedRequirements() { return reviewData.requirements.filter(r => (currentEnd === 'all' || r.end === currentEnd) && (currentPage === 'all' || r.page === currentPage)); }
+function matchesSearch(r, q) {
+ if (!q) return true;
+ return [r.title, r.summary, ...['common', 'backend', 'frontend'].flatMap(k => [r[k]?.markdown || '', ...['rules', 'exceptions', 'acceptance'].flatMap(f => r[k]?.[f] || [])])].join(' ').toLowerCase().includes(q);
+}
+function filteredRequirements() { const q = $('search').value.trim().toLowerCase(); return scopedRequirements().filter(r => matchesSearch(r, q)); }
+function pushHash(h) { if (location.hash !== h) history.pushState(null, '', h); }
+
+function documentGroups() {
+ return [
+  { id: 'all', name: '完整 PRD', hint: '与归档 Markdown 文件 100% 同源的完整需求文档' },
+  { id: 'backend', name: '后端规则', hint: '仅汇总各功能后端业务判断、校验、计费公式与异常拦截规则' },
+  { id: 'frontend', name: '前端 UI 与交互', hint: '仅汇总总管理后台界面入口、弹窗交互与提示文案' },
+  ...reviewData.documentGroups
+ ];
+}
+function renderReqMd(r, audience = 'all') {
+ const parts = [];
+ const fmt = (label, obj) => {
+  if (!obj) return '';
+  let s = obj.markdown ? obj.markdown.trim() + '\n\n' : '';
+  for (const [k, t] of [['rules', '规则'], ['exceptions', '异常与边界']]) {
+   if (obj[k]?.length) s += (k === 'rules' ? '' : `**${t}**\n\n`) + obj[k].map(x => `- ${x}`).join('\n') + '\n\n';
+  }
+  return s ? (audience === 'all' ? `#### ${label}\n\n${s}` : s) : '';
+ };
+ if (audience === 'all') {
+  parts.push(fmt('共用规则', r.common), fmt('后端功能规则', r.backend), fmt('前端 UI 与交互', r.frontend));
+ } else {
+  parts.push(fmt(audience === 'backend' ? '后端功能规则' : '前端 UI 与交互', r[audience]));
+ }
+ const body = parts.filter(Boolean).join('');
+ return body ? `### ${r.title}\n\n${body}` : '';
+}
+function documentMarkdown(cat = documentState.category) {
+ if (cat === 'all') return reviewData.documentMarkdown;
+ const head = `# ${reviewData.title} · ${documentGroups().find(g => g.id === cat)?.name || cat}\n\n版本：${reviewData.version}\n\n`;
+ const shared = `## 公共说明\n\n` + reviewData.shared.map(s => `### ${s.title}\n\n${s.text}\n`).join('\n');
+ if (cat === 'backend' || cat === 'frontend') {
+  return head + shared + '\n## 功能规则\n\n' + reviewData.requirements.map(r => renderReqMd(r, cat)).filter(Boolean).join('\n');
+ }
+ const grp = reviewData.documentGroups.find(g => g.id === cat);
+ if (!grp) return reviewData.documentMarkdown;
+ return head + shared + '\n## 模块需求\n\n' + reviewData.requirements.filter(r => grp.requirementIds.includes(r.id)).map(r => renderReqMd(r, 'all')).join('\n');
+}
+function refreshDocument() {
+ const groups = documentGroups(), g = groups.find(x => x.id === documentState.category) || groups[0];
+ documentState.category = g.id;
+ $('md-title').textContent = g.name; $('md-hint').textContent = g.hint || '';
+ $('md-categories').innerHTML = groups.map(x => `<button type="button" data-category="${esc(x.id)}" aria-pressed="${x.id === g.id}">${esc(x.name)}</button>`).join('');
+ const md = documentMarkdown(), q = $('md-search').value.trim().toLowerCase();
+ const shown = q ? (md.split(/(?=^## )/m).filter(b => b.toLowerCase().includes(q)).join('\n') || '未找到符合条件的内容。') : md;
+ $('md-content').innerHTML = documentState.source ? `<pre class="md-source">${esc(shown)}</pre>` : ReviewDocument.render(shown);
+ $('md-source-toggle').textContent = documentState.source ? '阅读文档' : '查看 Markdown 源码';
+ const heads = [...$('md-content').querySelectorAll('h1,h2,h3,h4')];
+ heads.forEach((h, i) => h.id = 'md-section-' + i);
+ $('md-toc').innerHTML = documentState.source ? '' : heads.map((h, i) => `<button type="button" data-md-section="${i}" class="level-${h.tagName.toLowerCase()}">${esc(h.textContent)}</button>`).join('');
+ $('md-section-jump').innerHTML = '<option value="">跳转章节…</option>' + heads.map((h, i) => `<option value="${i}">${esc(h.textContent)}</option>`).join('');
+ $('md-result').textContent = q ? `当前关键词：${$('md-search').value}；下载保留本分类全部内容。` : '下载保留当前分类完整内容。';
+}
+function showReviewDocument(on) {
+ documentState.on = on;
+ document.body.classList.toggle('viewing-markdown', on);
+ $('review-document').hidden = !on;
+ $('workspace').hidden = on;
+ document.querySelector('.rv-context').hidden = on;
+ document.querySelector('.rv-tools').hidden = on;
+ if (on) { hoverId = ''; refreshDocument(); }
+ renderNav(); scheduleLine();
+}
+function downloadDocument(cat) {
+ const g = documentGroups().find(x => x.id === cat); if (!g) return;
+ const blob = new Blob([documentMarkdown(cat)], { type: 'text/markdown;charset=utf-8' });
+ const url = URL.createObjectURL(blob), a = document.createElement('a');
+ a.href = url; a.download = (cat === 'all' ? `${reviewData.title}_PRD_V1.2` : `${reviewData.title}_${g.name}`).replace(/[<>:"/\\|?*]/g, '_') + '.md';
+ a.click(); setTimeout(() => URL.revokeObjectURL(url), 1500);
+}
+
+function renderNav() {
+ const items = [{ id: 'all', name: '全部端' }, ...reviewData.ends];
+ $('end-nav').innerHTML = items.map(e => `<button type="button" data-end="${esc(e.id)}" aria-pressed="${!documentState.on && currentEnd === e.id}">${esc(e.name)}</button>`).join('') + `<button type="button" id="document-tab" aria-pressed="${documentState.on}">Markdown 文档</button>`;
+ const pages = reviewData.pages.filter(p => currentEnd === 'all' || p.end === currentEnd);
+ $('page-filter').innerHTML = '<option value="all">全部页面</option>' + pages.map(p => `<option value="${esc(p.id)}">${esc(currentEnd === 'all' ? endName(p.end) + ' · ' : '')}${esc(p.name)}</option>`).join('');
+ $('page-filter').value = currentPage;
+}
+function renderCanvas() {
+ const scroll = $('canvas').scrollTop;
+ const modalScroll = document.querySelector('.adm-modal-body')?.scrollTop || 0;
+ const pages = reviewData.pages.filter(p => (currentEnd === 'all' || p.end === currentEnd) && (currentPage === 'all' || p.id === currentPage));
+ $('canvas').innerHTML = `<div class="rv-intro"><div><h2>${currentEnd === 'all' ? '全流程功能评审' : esc(endName(currentEnd)) + ' · 功能原型'}</h2><div class="rv-sub">操作业务控件体验真实规则校验与实时算费，点击橙色标注查阅对应需求</div></div><span class="rv-pill">${pages.length} 个页面分组</span></div>` +
+  pages.map(p => `<section class="rv-section" id="page-${esc(p.id)}"><div class="rv-section-title"><span class="rv-square">${reviewData.pages.indexOf(p) + 1}</span>${esc(endName(p.end))} · ${esc(p.name)}<span class="rv-path">${esc(p.path)}</span></div><div class="rv-stage">${pageMarkup[p.id]()}</div></section>`).join('');
+ $('canvas').querySelectorAll('[data-req]').forEach(el => {
+  const r = reqById(el.dataset.req); if (!r) return;
+  const marker = document.createElement('button');
+  marker.type = 'button'; marker.className = 'rv-marker';
+  marker.textContent = String(reviewData.requirements.indexOf(r) + 1);
+  marker.setAttribute('aria-label', '查看需求：' + r.title);
+  marker.title = '查看需求：' + r.title;
+  el.append(marker);
+ });
+ $('canvas').scrollTop = scroll;
+ const mb = document.querySelector('.adm-modal-body');
+ if (mb) mb.scrollTop = modalScroll;
+ highlight();
+}
+function roleSections(r) {
+ const list = arr => `<ul>${arr.map(t => `<li>${esc(t)}</li>`).join('')}</ul>`;
+ const sec = (name, part, role) => {
+  if (!part) return '';
+  const body = (part.markdown?.trim() ? ReviewDocument.render(part.markdown) : '') + [['rules', '规则'], ['exceptions', '异常与边界']].filter(([k]) => part[k]?.length).map(([k, lbl]) => `<h3>${lbl}</h3>${list(part[k])}`).join('');
+  if (!body) return '';
+  const open = role === 'common' || lens === 'all' || lens === 'qa' || (role === 'backend' && lens === 'dev') || role === lens;
+  return `<details class="rv-role" ${open ? 'open' : ''}><summary>${name}</summary>${body}</details>`;
+ };
+ return sec('共用规则', r.common, 'common') + sec('后端功能规则', r.backend, 'backend') + sec('前端 UI 与交互', r.frontend, 'frontend');
+}
+function renderDocs() {
+ const scroll = $('doc-body').scrollTop, rows = filteredRequirements();
+ const lensNote = lens === 'qa' ? '测试查阅：展开规则与异常边界。' : lens === 'dev' ? '后端规则：展开业务判断，前端 UI 可按需展开。' : lens === 'frontend' ? '前端 UI：展开界面交互，后端规则可按需展开。' : '完整需求：点击任意卡片或标题可自动定位左侧原型并展开对应弹窗。';
+ $('requirements').innerHTML = `<p class="rv-lens-note">${lensNote}</p>` + (rows.length ? rows.map(r => `<article class="rv-rule" id="req-${esc(r.id)}" data-doc="${esc(r.id)}"><h3 class="rv-rule-title"><span class="rv-rule-number">${reviewData.requirements.indexOf(r) + 1}</span>${esc(r.title)}</h3><div class="rv-rule-meta">${esc(endName(r.end))} / ${esc(pageName(r.page))}</div><p>${esc(r.summary)}</p><div class="rv-rule-sections">${roleSections(r)}</div></article>`).join('') : '<div class="rv-empty">未找到匹配需求。<br><button type="button" data-clear>清除关键词</button></div>');
+ $('shared').innerHTML = reviewData.shared.filter(s => currentEnd === 'all' || s.ends.includes(currentEnd)).map(s => `<details class="rv-shared" open><summary>${esc(s.title)}</summary><p>${esc(s.text)}</p></details>`).join('');
+ $('doc-body').scrollTop = scroll;
+ updateNavigation(); highlight();
+}
+function updateNavigation() {
+ const rows = filteredRequirements(), idx = rows.findIndex(r => r.id === selectedId);
+ $('doc-count').textContent = `${rows.length} / ${scopedRequirements().length} 条${idx >= 0 ? ' · 当前 ' + (idx + 1) : ''}`;
+ $('req-jump').innerHTML = '<option value="">跳转到需求…</option>' + rows.map(r => `<option value="${esc(r.id)}">${esc(r.title)}</option>`).join('');
+ $('req-jump').value = idx >= 0 ? selectedId : '';
+ $('prev-req').disabled = !rows.length || idx === 0;
+ $('next-req').disabled = !rows.length || idx === rows.length - 1;
+ const r = reqById(selectedId);
+ $('review-context').textContent = r ? `${endName(r.end)} / ${r.title}` : '点击原型标注或右侧需求卡片可双向联动定位。';
+}
+function highlight() {
+ document.querySelectorAll('[data-req]').forEach(el => { el.classList.toggle('rv-selected', el.dataset.req === selectedId); el.classList.toggle('rv-hover', el.dataset.req === hoverId); });
+ document.querySelectorAll('[data-doc]').forEach(el => { el.classList.toggle('selected', el.dataset.doc === selectedId); el.classList.toggle('rv-hover', el.dataset.doc === hoverId); });
+ scheduleLine();
+}
+function setView(v) { view = v; document.body.classList.toggle('rv-prototype-only', v === 'prototype'); document.querySelectorAll('[data-view]').forEach(b => b.setAttribute('aria-pressed', b.dataset.view === v)); scheduleLine(); }
+function setScope(end, page, { push = true } = {}) {
+ currentEnd = end; currentPage = page; selectedId = ''; hoverId = ''; $('search').value = '';
+ if (push) pushHash('#end=' + encodeURIComponent(end) + (page === 'all' ? '' : '&page=' + encodeURIComponent(page)));
+ renderNav(); renderCanvas(); renderDocs(); $('canvas').scrollTop = 0; $('doc-body').scrollTop = 0;
+}
+function activateRequirement(req) {
+ if (req.modal === 'charge') {
+  if (!activeModal || activeModal.type !== 'charge') openChargeModal(7);
+ } else if (req.modal === 'delivery') {
+  if (!activeModal || activeModal.type !== 'delivery') openDeliveryModal(7);
+ } else if (activeModal) {
+  closeModal();
+ }
+}
+function scrollTarget(container, target) {
+ if (!target) return;
+ if (narrow()) { target.scrollIntoView({ behavior: motion(), block: 'center' }); return; }
+ const rect = target.getBoundingClientRect(), bounds = container.getBoundingClientRect();
+ container.scrollTo({ top: container.scrollTop + rect.top - bounds.top - Math.max(16, (bounds.height - Math.min(rect.height, bounds.height - 32)) / 2), behavior: motion() });
+}
+function choose(id, source, { push = true, keepSearch = false } = {}) {
+ const r = reqById(id); if (!r) return;
+ let rerender = false;
+ if (currentEnd !== 'all' && currentEnd !== r.end) { currentEnd = r.end; rerender = true; }
+ if (currentPage !== 'all' && currentPage !== r.page) { currentPage = r.page; rerender = true; }
+ if (rerender) { renderNav(); renderCanvas(); }
+ if (!keepSearch && $('search').value) { $('search').value = ''; renderDocs(); }
+ if (!document.getElementById('req-' + id)) renderDocs();
+ selectedId = id; hoverId = '';
+ if (source === 'reverse') {
+  activateRequirement(r);
+  const target = [...$('canvas').querySelectorAll('[data-req]')].find(el => el.dataset.req === id);
+  if (target) {
+   const mb = target.closest('.adm-modal-body');
+   if (mb) scrollTarget(mb, target);
+   const sec = target.closest('.rv-section');
+   if (sec) scrollTarget($('canvas'), sec);
+   else scrollTarget($('canvas'), target);
+  }
+ }
+ const card = document.getElementById('req-' + id);
+ highlight(); updateNavigation();
+ if (push) pushHash('#req=' + encodeURIComponent(id));
+ if (source === 'canvas' || source === 'reverse') scrollTarget($('doc-body'), card);
+ scheduleLine();
+}
+function scheduleLine() { if (lineFrame) return; lineFrame = requestAnimationFrame(() => { lineFrame = 0; drawLine(); }); }
+function visibleIn(el, panel) { const r = el.getBoundingClientRect(), p = panel.getBoundingClientRect(); return r.width > 0 && r.height > 0 && r.right > p.left && r.left < p.right && r.bottom > p.top && r.top < p.bottom; }
+function drawLine() {
+ const svg = $('review-lines'); svg.style.display = 'none';
+ if (documentState.on || narrow() || view !== 'review' || !$('lines').checked) return;
+ const id = hoverId || selectedId; if (!id) return;
+ const card = document.getElementById('req-' + id);
+ const target = [...$('canvas').querySelectorAll('[data-req]')].find(el => el.dataset.req === id && visibleIn(el, $('canvas')));
+ if (!card || !target || !visibleIn(card, $('doc-body'))) return;
+ const a = target.getBoundingClientRect(), b = card.getBoundingClientRect(), ca = $('canvas').getBoundingClientRect(), cb = $('doc-body').getBoundingClientRect();
+ const x1 = Math.min(a.right, ca.right - 4), y1 = Math.max(ca.top + 8, Math.min(ca.bottom - 8, a.top + Math.min(a.height / 2, 48)));
+ const x2 = b.left, y2 = Math.max(cb.top + 8, Math.min(cb.bottom - 8, b.top + Math.min(b.height / 2, 56)));
+ const dx = Math.max(35, (x2 - x1) / 2);
+ svg.querySelector('path').setAttribute('d', `M${x1},${y1} C${x1 + dx},${y1} ${x2 - dx},${y2} ${x2},${y2}`);
+ const dots = svg.querySelectorAll('circle');
+ dots[0].setAttribute('cx', x1); dots[0].setAttribute('cy', y1); dots[1].setAttribute('cx', x2); dots[1].setAttribute('cy', y2);
+ svg.style.display = 'block';
+}
+function adjustWidth(w) {
+ const max = Math.max(340, Math.min(680, window.innerWidth - 420)), actual = Math.min(max, Math.max(340, w));
+ $('workspace').style.setProperty('--rv-doc-width', actual + 'px');
+ $('splitter').setAttribute('aria-valuemax', max); $('splitter').setAttribute('aria-valuenow', Math.round(actual));
+ scheduleLine();
+}
+
+// 绑定事件
+$('splitter').addEventListener('pointerdown', e => { if (e.button !== 0) return; e.preventDefault(); $('splitter').setPointerCapture(e.pointerId); document.body.classList.add('rv-resizing'); });
+$('splitter').addEventListener('pointermove', e => { if ($('splitter').hasPointerCapture(e.pointerId)) adjustWidth(window.innerWidth - e.clientX); });
+const stopResize = () => document.body.classList.remove('rv-resizing');
+$('splitter').addEventListener('pointerup', stopResize); $('splitter').addEventListener('lostpointercapture', stopResize);
+$('splitter').addEventListener('dblclick', () => adjustWidth(440));
+
+document.title = reviewData.title + ' · 原型与需求联动评审';
+$('review-title').textContent = reviewData.title;
+$('review-sub').textContent = reviewData.version + ' · 双向联动评审 · 支持研发与测试查阅';
+$('end-nav').addEventListener('click', e => {
+ if (e.target.closest('#document-tab')) { documentState.category = 'all'; showReviewDocument(true); pushHash('#document=all'); return; }
+ const b = e.target.closest('[data-end]'); if (b) { if (documentState.on) showReviewDocument(false); setScope(b.dataset.end, 'all'); }
+});
+$('page-filter').addEventListener('change', e => setScope(currentEnd, e.target.value));
+$('search').addEventListener('input', renderDocs);
+$('clear-search').addEventListener('click', () => { $('search').value = ''; renderDocs(); $('search').focus(); });
+$('markers').addEventListener('change', e => { document.body.classList.toggle('rv-no-markers', !e.target.checked); scheduleLine(); });
+$('lines').addEventListener('change', scheduleLine);
+document.querySelectorAll('[data-view]').forEach(b => b.addEventListener('click', () => setView(b.dataset.view)));
+document.querySelectorAll('[data-lens]').forEach(b => b.addEventListener('click', () => {
+ lens = b.dataset.lens;
+ document.body.classList.remove('rv-lens-qa', 'rv-lens-dev', 'rv-lens-frontend');
+ if (lens !== 'all') document.body.classList.add('rv-lens-' + lens);
+ document.querySelectorAll('[data-lens]').forEach(btn => btn.setAttribute('aria-pressed', btn === b));
+ renderDocs();
+}));
+$('req-jump').addEventListener('change', e => { if (e.target.value) choose(e.target.value, 'reverse', { keepSearch: true }); });
+function stepReq(d) { const rows = filteredRequirements(), i = rows.findIndex(r => r.id === selectedId), n = i < 0 ? (d > 0 ? 0 : rows.length - 1) : i + d; if (rows[n]) choose(rows[n].id, 'reverse', { keepSearch: true }); }
+$('prev-req').addEventListener('click', () => stepReq(-1));
+$('next-req').addEventListener('click', () => stepReq(1));
+
+$('requirements').addEventListener('click', e => {
+ if (e.target.closest('[data-clear]')) { $('search').value = ''; renderDocs(); return; }
+ if (e.target.closest('summary')) return;
+ const card = e.target.closest('[data-doc]');
+ if (card) choose(card.dataset.doc, 'reverse', { keepSearch: true });
+});
+
+$('canvas').addEventListener('click', e => {
+ const marker = e.target.closest('.rv-marker');
+ if (marker) { e.preventDefault(); e.stopPropagation(); const host = marker.closest('[data-req]'); if (host) choose(host.dataset.req, 'canvas'); return; }
+ const act = e.target.closest('[data-action]');
+ if (act) { const fn = appActions[act.dataset.action]; if (fn) fn(act); return; }
+ const hot = e.target.closest('[data-req]'), interactive = e.target.closest('button,input,select,textarea,label,a');
+ if (view === 'review' && hot && !interactive) choose(hot.dataset.req, 'canvas');
+}, true);
+
+$('canvas').addEventListener('input', e => {
+ const t = e.target;
+ if (t.dataset.filter === 'account') { filterAccount = t.value; return; }
+ if (t.dataset.charge && chargeDraft) { chargeDraft[t.dataset.charge] = t.value; return; }
+ if (t.dataset.delivery && deliveryDraft) {
+  deliveryDraft[t.dataset.delivery] = t.value;
+  const kMap = { overPrice: 'over-price', fallbackTimePrice: 'time-fallback', weatherPrice: 'sub-weather', holidayPrice: 'sub-holiday' };
+  const ek = kMap[t.dataset.delivery];
+  if (ek && deliveryFieldErrs[ek]) { delete deliveryFieldErrs[ek]; t.classList.remove('err'); const tip = t.closest('div,td,span')?.parentElement?.querySelector('.field-err') || t.parentElement?.querySelector('.field-err'); if (tip) tip.remove(); }
+  return;
+ }
+ if (t.dataset.distIdx !== undefined && deliveryDraft) {
+  const idx = Number(t.dataset.distIdx), f = t.dataset.distField;
+  deliveryDraft.distances[idx][f] = t.value;
+  const ek = `dist-${f}-${idx}`;
+  if (deliveryFieldErrs[ek]) { delete deliveryFieldErrs[ek]; t.classList.remove('err'); t.closest('.dist-cell')?.querySelector('.field-err')?.remove(); }
+  return;
+ }
+ if (t.dataset.timeIdx !== undefined && deliveryDraft) {
+  const idx = Number(t.dataset.timeIdx), f = t.dataset.timeField;
+  deliveryDraft.times[idx][f] = t.value;
+  const ek = `time-${f}-${idx}`;
+  if (deliveryFieldErrs[ek]) { delete deliveryFieldErrs[ek]; t.classList.remove('err'); t.parentElement?.querySelector('.field-err')?.remove(); }
+  return;
+ }
+ if (t.dataset.sim === 'distance') { sim.distance = t.value; renderCanvas(); return; }
+});
+$('canvas').addEventListener('change', e => {
+ const t = e.target;
+ if (t.dataset.deliverySub && deliveryDraft) {
+  deliveryDraft.subsidyType = t.dataset.deliverySub;
+  renderCanvas();
+  return;
+ }
+ if (t.dataset.timeIdx !== undefined && deliveryDraft && (t.dataset.timeField === 'start' || t.dataset.timeField === 'end')) {
+  deliveryDraft.times[Number(t.dataset.timeIdx)][t.dataset.timeField] = t.value;
+  renderCanvas();
+  return;
+ }
+ if (t.dataset.distIdx !== undefined && deliveryDraft && t.dataset.distField === 'end') {
+  const validEnds = deliveryDraft.distances.map(r => Number(String(r.end ?? '').trim())).filter(n => Number.isFinite(n) && n > 0);
+  const el = document.getElementById('max-dist-val');
+  if (el) el.textContent = validEnds.length ? String(Math.max(...validEnds)) : '?';
+  return;
+ }
+ if (t.dataset.sim) {
+  sim[t.dataset.sim] = t.dataset.sim === 'accountId' ? Number(t.value) : t.value;
+  renderCanvas();
+ }
+});
+
+function bindHover(container, attr) {
+ container.addEventListener('pointerover', e => { const el = e.target.closest('[' + attr + ']'); if (el) { hoverId = el.getAttribute(attr); highlight(); } });
+ container.addEventListener('pointerout', e => { const el = e.target.closest('[' + attr + ']'); if (el && !el.contains(e.relatedTarget)) { hoverId = ''; highlight(); } });
+}
+bindHover($('canvas'), 'data-req'); bindHover($('requirements'), 'data-doc');
+
+$('md-categories').addEventListener('click', e => { const b = e.target.closest('[data-category]'); if (!b) return; documentState.category = b.dataset.category; $('md-search').value = ''; refreshDocument(); pushHash('#document=' + encodeURIComponent(documentState.category)); $('md-reading').scrollTop = 0; });
+$('md-toc').addEventListener('click', e => { const b = e.target.closest('[data-md-section]'); if (b) $('md-section-' + b.dataset.mdSection)?.scrollIntoView({ block: 'start', behavior: motion() }); });
+$('md-section-jump').addEventListener('change', e => { if (e.target.value !== '') $('md-section-' + e.target.value)?.scrollIntoView({ block: 'start', behavior: motion() }); });
+$('md-search').addEventListener('input', refreshDocument);
+$('md-clear').addEventListener('click', () => { $('md-search').value = ''; refreshDocument(); $('md-search').focus(); });
+$('md-source-toggle').addEventListener('click', () => { documentState.source = !documentState.source; refreshDocument(); });
+$('md-download').addEventListener('click', () => downloadDocument(documentState.category));
+$('md-download-all').addEventListener('click', () => downloadDocument('all'));
+$('md-return').addEventListener('click', () => { showReviewDocument(false); pushHash(selectedId ? '#req=' + encodeURIComponent(selectedId) : '#end=' + encodeURIComponent(currentEnd)); });
+
+$('reset').addEventListener('click', () => {
+ accounts = DEFAULT_ACCOUNTS();
+ filterAccount = '';
+ activeModal = null;
+ deliveryFieldErrs = {};
+ backendAlertMsg = '';
+ sim = { accountId: 2, distance: '7.2', pushTime: '22:30' };
+ setScope('all', 'all');
+ notify('演示数据已重置为默认状态');
+});
+
+document.addEventListener('keydown', e => {
+ if (e.key === '/' && !e.ctrlKey && !e.metaKey && !e.altKey && !e.target.closest('input,textarea,select')) {
+  e.preventDefault();
+  if (documentState.on) $('md-search').focus(); else { setView('review'); $('search').focus(); }
+ }
+ if (e.key === 'Escape' && activeModal) { closeModal(); }
+});
+document.addEventListener('scroll', scheduleLine, true);
+document.addEventListener('toggle', scheduleLine, true);
+window.addEventListener('resize', () => { adjustWidth(Number($('splitter').getAttribute('aria-valuenow'))); scheduleLine(); });
+new ResizeObserver(scheduleLine).observe($('workspace'));
+
+renderNav(); renderCanvas(); renderDocs(); adjustWidth(440);
+</script>
+</body>
+</html>
