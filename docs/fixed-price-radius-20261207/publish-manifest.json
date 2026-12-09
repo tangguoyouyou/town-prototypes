@@ -7,14 +7,14 @@
     "version":  "V1.0",
     "source_version":  "V1.0（2026-12-09 修订）",
     "mode":  "read-only",
-    "generated_at":  "2026-12-09T13:52:59+08:00",
+    "generated_at":  "2026-12-09T14:14:44+08:00",
     "files_sha256":  {
-                         "index.html":  "9b7f7ed8b18fe440dd055dec484b3ad80f45e8f40dc3cd5e8141a436ab0a3caf",
-                         "一口价配送半径与超距计费_联动评审.html":  "9b7f7ed8b18fe440dd055dec484b3ad80f45e8f40dc3cd5e8141a436ab0a3caf",
-                         "一口价配送半径与超距计费_PRD_V1.0.md":  "a21d7a091e62e0fbda960e6ba87fd5b3207f0b19b79002f9d270f457c1912155"
+                         "index.html":  "30545d8ccd4e001161729b15aab4d89c066a507af7554e90ac409511a39184fc",
+                         "一口价配送半径与超距计费_联动评审.html":  "30545d8ccd4e001161729b15aab4d89c066a507af7554e90ac409511a39184fc",
+                         "一口价配送半径与超距计费_PRD_V1.0.md":  "3771393f8c1ffc258552cea18f80feedec805d05dba5fb8926d6b0552397bd91"
                      },
     "source_files_sha256":  {
-                                "一口价配送半径与超距计费_联动评审.html":  "9b7f7ed8b18fe440dd055dec484b3ad80f45e8f40dc3cd5e8141a436ab0a3caf",
-                                "一口价配送半径与超距计费_PRD_V1.0.md":  "a21d7a091e62e0fbda960e6ba87fd5b3207f0b19b79002f9d270f457c1912155"
+                                "一口价配送半径与超距计费_联动评审.html":  "30545d8ccd4e001161729b15aab4d89c066a507af7554e90ac409511a39184fc",
+                                "一口价配送半径与超距计费_PRD_V1.0.md":  "3771393f8c1ffc258552cea18f80feedec805d05dba5fb8926d6b0552397bd91"
                             }
 }
