@@ -267,16 +267,24 @@ h1,h2,h3,p{margin:0}[hidden]{display:none!important}
 .m-fee-left{display:flex;align-items:center;gap:5px;flex-wrap:wrap;font-size:13px}
 .m-qbtn{width:17px;height:17px;border-radius:50%;border:1px solid #9ca3af;background:#fff;color:#6b7280;font-size:11px;padding:0;display:inline-grid;place-items:center;line-height:1}
 .m-tag-free{background:#fff3eb;color:#ea580c;font-size:10.5px;padding:1px 6px;border-radius:4px;font-weight:600}
-.m-tag-over{background:#f3f4f6;color:#64748b;font-size:10.5px;padding:1px 6px;border-radius:4px}
 .m-fee-right{text-align:right;white-space:nowrap}
 .m-fee-right s{font-size:11.5px;color:#9ca3af;margin-right:5px}.m-fee-right b{font-size:15px;color:#111}
-.m-sub-tip{background:#fff4ec;color:#ea580c;font-size:11px;padding:4px 8px;border-radius:5px;margin:-4px 0 8px;display:inline-block;font-weight:600}
+.m-fee-wrap{border-bottom:1px solid #f3f4f6;padding-bottom:8px}
+.m-fee-wrap .m-fee-row{border-bottom:0;padding-bottom:6px}
+.m-act-discount{position:relative;display:inline-block;line-height:20px;padding:0 8px;border-radius:3px;white-space:nowrap;font-size:11px;font-weight:600;color:#ff6726;background:rgba(255,103,38,.1);margin-top:2px}
+.m-act-discount:before{content:"";position:absolute;top:-8px;left:20%;border:4px solid transparent;border-bottom-color:rgba(255,103,38,.1)}
 .m-weather-note{font-size:11px;color:#94a3b8;background:#f8fafc;border-radius:5px;padding:5px 8px;margin:4px 0 8px;border:1px dashed #cbd5e1}
-.m-coupon-row{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid #f3f4f6;cursor:pointer}
+.m-coupon-wrap{border-bottom:1px solid #f3f4f6;padding:10px 0}
+.m-coupon-row{display:flex;justify-content:space-between;align-items:center;cursor:pointer}
 .m-coupon-left{display:flex;align-items:center;gap:6px;font-size:13px}
 .m-cbadge{width:18px;height:18px;border-radius:4px;background:linear-gradient(135deg,#fc7f2b,#ff512b);color:#fff;font-size:10.5px;display:grid;place-items:center;font-weight:700}
-.m-coupon-val{font-size:12.5px;color:#ef4444;font-weight:600}
-.m-coupon-val.none{color:#94a3b8;font-weight:normal}
+.m-coupon-right{display:flex;align-items:center;gap:4px}
+.m-coupon-val{font-size:13px;color:#f35150;font-weight:600}
+.m-coupon-enable{display:inline-block;padding:1px 6px;border-radius:4px;font-size:11px;line-height:18px;color:#fff;background:linear-gradient(135deg,#fc7f2b,#ff512b)}
+.m-coupon-unused{font-size:12.5px;color:#888}
+.m-coupon-arrow{color:#ccc;font-size:14px;line-height:1}
+.m-coupon-tip{display:flex;align-items:center;gap:4px;margin-top:4px;font-size:11px;color:#ff6726}
+.m-coupon-tip i{width:13px;height:13px;border-radius:50%;border:1px solid #ff6726;display:inline-grid;place-items:center;font-style:normal;font-size:9px;line-height:1;flex-shrink:0}
 .m-subtotal{display:flex;justify-content:flex-end;align-items:baseline;gap:6px;padding-top:10px}
 .m-subtotal span{font-size:12px;color:#666}.m-subtotal b{font-size:18px;color:#111}
 .m-paybar{height:54px;flex:none;background:#fff;display:flex;align-items:center;justify-content:flex-end;gap:14px;padding:0 14px 4px}
@@ -395,13 +403,13 @@ h1,h2,h3,p{margin:0}[hidden]{display:none!important}
  </main>
 </section>
 
-<script type="application/json" id="prd-markdown-source">"# 一口价配送半径与超距计费 PRD\n\n版本：V1.0（2026-12-08 修订 · 本地评审稿）\n\n## 1. 需求背景\n\n现网总管理后台 `小镇管理 → 一口价活动` 中已存在必填项「一口价配送半径（须大于 0）」，原规则超出该半径即不可下单。\n\n本次将「一口价配送半径」调整为**免配送费半径**：半径内继续免配送费，超出半径但在商家有效配送范围内的收货地址，按小镇【超过基础配送距离增加】标准加收超距配送费；同时将一口价可下单范围接入小镇时间分段配送半径，补齐用户端确认订单页配送费/优惠展示及订单修改地址、修改配送时间的校验规则。\n\n## 2. 本次调整目标\n\n- 【修改】**总管理后台**（`小镇管理 → 一口价活动`）：沿用现有必填字段「一口价配送半径（须大于 0）」，更新说明文案为免配送费半径。\n- 【修改】**可下单范围与时间分段校验**：最大可下单上限改由商家自定义配送区域（优先）或小镇外卖配送半径（固定 / 时间分段）控制，按预计送出时间（立即 / 预约）核验，不在范围内不可下单；预约单修改配送时间需重新核对配送半径（商家已画圈优先用门店区域），不在范围内不可修改。\n- 【新增】**超距配送费计费与优惠**：半径内免运费（0 元），超出部分不足 1 公里向上取整按 1 公里计，统一按小镇【超过基础配送距离增加】单价加价；小镇配送与商家自配送均参与；超距不叠加恶劣天气/节假日补贴，小镇配送可用运费补贴或运费券（二选一、补贴优先），满免/满减运费不可用；到店自取免配送费。\n- 【新增】**用户端确认订单页改造与旧版兼容**：新增配送费行（含 `?` 说明弹窗）、运费补贴与运费券展示，切换地址实时更新金额；旧版用户端仅限一口价配送半径内下单，并明确旧版查看/修改新版超距订单的兼容口径。\n- 【修改】**订单「更多 → 修改信息」改地址校验**：开启实际距离按实际距离测距；新地址须在配送范围内且扣除一口价配送半径后重算的超距配送费原价**小于等于**原订单超距配送费原价（优惠抵扣前）方可修改（改近不退差价），高于原价或超范围均不可修改。\n- 【新增】**收益归属**：用户实付的一口价超距配送费按履约方归属——**小镇配送订单计入小镇收益，商家自配送订单计入商家收益**。\n\n## 3. 功能需求\n\n### 3.1 菜单与页面分工\n\n| 端 | 页面 / 入口 | 业务职责 | 变更 |\n| --- | --- | --- | --- |\n| 总管理后台 | 小镇管理 → 一口价活动 | 沿用必填项「一口价配送半径（\u003e 0）」，调整语义与说明文案 | 【修改】 |\n| 小镇外卖用户端（安卓 / 微信 / 支付宝；快手仍关闭） | 一口价列表 / 下单选址页 | 超出配送范围按商家自定义区域 / 小镇配送半径（含时间分段）判定 | 【修改】 |\n| 小镇外卖用户端 | 一口价确认订单页 | 新增配送费行（含 `?` 说明弹窗）、运费补贴、运费券展示及切换地址重算；提交按预计送出时间核验范围 | 【新增/修改】 |\n| 小镇外卖用户端 | 订单详情 → 更多 → 修改信息 | 改地址校验范围与超距配送费原价（新地址须 ≤ 原订单超距配送费原价，降费不退差价）；高于原价或超范围的地址统一归入「超出配送范围」不可选，页面不展示配送费信息 | 【修改】 |\n| 小镇外卖用户端 | 订单详情 → 修改配送时间 | 预约单修改送出时间时（仅复用小镇半径时）按新时间重核配送半径，超范围禁止修改；商家已画圈优先用门店区域 | 【新增】 |\n| 商家 APP / 骑手 APP / 小镇运营商端 | 既有履约与结算 | 商家自配送同步参与超距加价；超 20 公里维持现网「用户可下单、商家接不了单」；用户实付超距配送费按履约方分别计入小镇收益（小镇配送）或商家收益（商家自配送） | 【原有/联动】 |\n\n---\n\n### 3.2 总管理后台｜小镇管理 → 一口价活动\n\n- **字段与校验**【原有/复用】：「一口价配送半径」为必填项，数值必须大于 `0`（不允许留空、填 `0` 或负数）。\n- **说明文案**【修改】：`半径内收货地址免配送费；超过该半径（且在商家可配送范围内）按小镇「超过基础配送距离增加」标准收取超距配送费（不足1公里按1公里计）；可以输入小数点后1位数值`\n- **生效范围**：修改保存后对新订单生效，不影响已下单订单。\n- **关联小镇配置**：\n  - 超距单价统一读取小镇外卖配送设置【超过基础配送距离增加】（固定价格、时间分段价格、距离分段价格三种方式下均为全局单一字段、不区分时段）；该值为 `0.00` 时超距加价为 `0.00` 元（具体前端免运费展示见 3.3 节与 3.4.1 节）。\n  - 测距随小镇配置：开启实际距离按实际导航距离计算，未开启按直线距离计算。\n  - **免运费覆盖边界**：仅在**商家未设置自定义配送区域**，且一口价配送半径 ≥ 小镇当前时段生效配送半径时，可配送范围内全部免运费；若商家已设置自定义配送区域，则以画圈区域为可配送边界，画圈内距离 ≤ 一口价配送半径免运费，画圈内距离 \u003e 一口价配送半径仍按超距公式加价。\n\n---\n\n### 3.3 小镇外卖用户端｜配送范围与时间分段校验\n\n1. **最大可下单上限优先级**（外卖配送订单）：\n   - 商家已设自定义配送区域 → 按商家自定义区域判断；\n   - 否则按小镇固定半径或时间分段半径判断（时间分段按预计送出时间匹配：立即配送取下单时间，预约配送取所选预约送出时间）。\n2. **下单选址页展示与拦截**：\n   - 顶部提示文案：`一口价商品的免费配送半径：X 公里`（`X` 取当前小镇一口价配送半径）；\n   - 可选收货地址列表不展示实际距离：计算出的超距配送费原价 `= 0`（含在免费配送半径内，或小镇超距单价为 `0.00` 元）的地址统一展示 `免运费`；超距配送费原价 `\u003e 0` 的地址仅展示 `超距离 ￥*.**`（如 `超距离 ￥1.00`），不出现 `超距离 ￥0.00`；\n   - 收货地址不在对应时段生效配送半径内，不可下单；选址页归入「`超出配送范围`」置灰不可选（不展示实际距离）；\n   - 确认订单页停留跨时段或预约时间对应的半径不含当前地址时，点击提交订单弹窗拦截：`你的收货地址不在配送范围`。\n3. **特殊边界**：\n   - 到店自取不校验配送半径；\n   - 超 20 公里维持现网「用户可下单、商家接不了单」机制不动（20 公里测距口径随小镇配置：开启实际距离按实际导航距离计算，未开启按直线距离计算；本次不新增用户端 20 公里下单拦截）。\n\n---\n\n### 3.4 小镇外卖用户端｜确认订单页计费与优惠\n\n#### 3.4.1 超距配送费计算与展示\n\n- **计费规则**：\n  - **到店自取**：不收配送费，页面不展示配送费字段；\n  - **外卖配送（小镇配送 / 商家自配送）**：\n    - **在免费配送半径内**：免配送费（`¥0.00`）；\n    - **超出免费配送半径**：按超出公里数加收超距配送费，**每超出 1 公里加收小镇【超过基础配送距离增加】对应的金额，不足 1 公里按 1 公里算**（若小镇超距单价配置为 `0.00` 元，则不收费，仍为 `¥0.00`）。\n  - **举例**：假设一口价免费配送半径为 3 公里、小镇超距单价为 1 元/公里：\n    - 距离 3 公里以内（含 3 公里）：配送费 `0` 元；\n    - 距离 3.2 公里（超出 0.2 公里，不足 1 公里按 1 公里算）：配送费 `1` 元；\n    - 距离 5 公里（超出 2 公里）：配送费 `2` 元。\n- **页面展示**【新增】（按计算出的**超距配送费原价**区分，不再仅按是否超出半径区分）：\n\n| 场景 | 配送费行展示 | 优惠区表现 |\n| --- | --- | --- |\n| 到店自取 | 不展示配送费字段 | 不展示运费补贴与运费券 |\n| 配送费原价为 `0` 元（在免费半径内，或小镇超距单价为 `0.00` 元） | `配送费 ?` + `活动免配送费` / `¥0.00` | 不展示运费补贴与运费券 |\n| 超距无优惠（超距配送费原价 `\u003e 0`） | `配送费 ?` + `超出活动配送范围` / `¥X.XX` | 小镇配送展示运费券入口；商家自配送不展示 |\n| 超距命中运费补贴（仅小镇配送且原价 `\u003e 0`） | `配送费 ?` + `配送补贴已减¥X.XX` / 划线原价 + 实付 | 自动抵扣，同单不再用运费券 |\n| 超距使用运费券（仅小镇配送且原价 `\u003e 0`） | `配送费 ?` + 划线原价 + 实付 | `券 运费券` 行支持选择/取消 |\n\n- **配送费 `?` 说明弹窗**【新增】：\n  - 标题：`一口价配送费说明`\n  - 正文（按小镇超距单价分态展示）：\n    - 当小镇超距单价大于 `0` 元：\n      1. `1. 收货地址在 X 公里内免收配送费；`\n      2. `2. 超出 X 公里后，超出部分每公里加收 Y 元（不足 1 公里按 1 公里计算）；`\n      3. `3. 超距配送费不叠加恶劣天气及节假日补贴，小镇配送订单可使用运费补贴或运费券抵扣。`\n    - 当小镇超距单价为 `0.00` 元：`当前小镇一口价活动可配送范围内免收配送费。`（不展示「每公里加收 0 元」及超距优惠条款）\n  - 按钮：`我知道了`\n- **重算与合计**：切换收货地址或配送方式时实时更新配送费、优惠及实付总额（商品一口价 + 配送费实付）。\n\n#### 3.4.2 补贴与运费优惠规则\n\n| 项目 | 一口价超距订单规则 |\n| --- | --- |\n| 恶劣天气补贴 / 节假日补贴 | **不可用（不叠加）** |\n| 运费补贴 / 运费券 | **可用**（仅限小镇配送且超距配送费原价 `\u003e 0` 时；**商家自配送不可用**）；同单二选一，运费补贴优先于运费券 |\n| 满多少免运费 / 门店满减运费 / 小镇满减运费 | **不可用** |\n\n---\n\n### 3.5 小镇外卖用户端｜订单修改地址与修改配送时间\n\n#### 3.5.1 订单详情「更多 → 修改信息」修改收货地址\n\n- **前提**：一口价外卖订单处于允许修改信息状态且剩余可修改次数 `\u003e 0`。\n- **页面结构（沿用现网「修改信息」样式）**：顶部提示 `该订单信息可修改N次，请仔细确认！`，正文仅展示「当前使用地址信息」「可选收货地址」「超出配送范围」三块，**不新增额外分组，页面不展示配送费及距离信息**；底部提供「新增地址」「确认修改」按钮。\n- **判定逻辑**：\n  1. **测距**：若小镇开启实际距离，须按**实际距离**计算（未开启按直线距离）；\n  2. **范围与配送费双重校验**：新地址须同时满足① 在原订单预计送出时间对应的配送范围内（商家已设画圈区域时优先用门店区域）；② 将新地址距离扣除原订单下单时的一口价配送半径后，剩余超距部分按原下单超距单价算出的配送费原价（优惠抵扣前）**≤ 原订单超距配送费原价（优惠抵扣前）**；\n  3. **分组归属**：同时满足两项条件的地址归入「`可选收货地址`」可点选修改；**只要超出配送范围或重算配送费原价高于原订单超距配送费原价，均统一归入「`超出配送范围`」置灰不可选**。\n  4. **降费差价与用券口径**：修改到超距配送费原价更低的收货地址时，**不退还运费差价，维持原订单实付金额与原结算口径不变**；原单已核销的运费补贴/运费券不退回、不重算；后续若发生全额退款，仍按原实付金额退还。\n- **交互取舍说明**：为沿用现网「修改信息」页面结构、不新增分组与费用展示，新地址在配送范围内但重算超距配送费原价高于原订单时，**刻意统一归入「超出配送范围」置灰不可选**，不拆分新栏目、不在地址卡片展示金额差异（研发与测试按此口径验收，不视为交互缺陷）。\n\n#### 3.5.2 订单详情修改配送时间\n\n- **前提**：一口价预约订单在推送骑手端前，经订单详情（订单状态卡片与商家卡片之间）入口「`如果需要修改预约订单的配送时间，点此修改`」进入「修改配送时间」页。\n- **页面与选项**：顶部提示 `该订单信息可修改1次，请仔细确认`，提供「**立即配送**」与「**预约配送**（选择时间）」两种配送时间二选一，下方提供「**确认修改**」按钮。\n- **判定逻辑**：\n  1. **门店画圈区域优先**：若该商家已设置画圈自定义配送区域，**优先使用门店画圈区域，不按照小镇配送半径规则处理**；\n  2. **复用小镇配送半径时**：按修改后的预计送出时间（改「立即配送」取当前时间，改「预约配送」取所选预约时间点）重新核对小镇生效配送半径（开启实际距离按实际距离计算）：\n     - **超出半径 → 不允许修改**：点击「确认修改」弹出居中模态弹窗（样式与提交订单页拦截弹窗一致）——标题 `提示`、正文 `该配送时间下你的收货地址将超出配送范围，请选择其他时间`、按钮 `确定`；点击「确定」关闭弹窗，停留当前页，可换其他时间重试；\n     - **未超出半径 → 修改成功**：订单按新的预计送出时间流转（因超距单价为全局单一字段、不随时间段变化，修改配送时间后配送费保持原订单不变）。\n\n---\n\n### 3.6 收益归属、退款与旧版兼容\n\n- **收益归属**：用户实付的一口价超距配送费按履约方归属——**小镇配送订单计入小镇收益，商家自配送订单计入商家收益**。\n- **退款与改址差价规则**：\n  - 全额退款时按原订单实付金额原路退还配送费；部分退款不退配送费；\n  - 改地址导致新地址超距配送费原价低于原订单时，不退差价，原补贴/运费券不退回、不重算。\n- **旧版用户端兼容**：\n  - **下单限制**：未升级的旧版用户端仅允许在「一口价配送半径」内下单，超出半径按原逻辑拦截，不放开超距加价；\n  - **跨版本查看与改址**：新版用户端下完带超距配送费的订单后，在旧版用户端打开订单详情可正常展示接口返回的实付配送费金额；在旧版进入「修改信息」改地址时，直接沿用服务端返回的「可选收货地址 / 超出配送范围」双分组结果（执行新校验规则），无需旧版发版即可兼容。\n\n---\n\n## 4. 待确认事项\n\n| 编号 | 待确认项 | 说明 |\n| --- | --- | --- |\n| 1 | 运营商端联动提示 | 运营商端【超过基础配送距离增加】字段旁是否同步补充一句提示「同时用于一口价超距加价」 |\n| 2 | 开发与上线状态 | 当前为 V1.0 本地评审稿，正式开发与上线时间待确认 |\n"</script>
+<script type="application/json" id="prd-markdown-source">"# 一口价配送半径与超距计费 PRD\n\n版本：V1.0（2026-12-09 修订 · 本地评审稿）\n\n## 1. 需求背景\n\n现网总管理后台 `小镇管理 → 一口价活动` 中已存在必填项「一口价配送半径（须大于 0）」，原规则超出该半径即不可下单。\n\n本次将「一口价配送半径」调整为**免配送费半径**：半径内继续免配送费，超出半径但在商家有效配送范围内的收货地址，按小镇【超过基础配送距离增加】标准加收超距配送费；同时将一口价可下单范围接入小镇时间分段配送半径，补齐用户端确认订单页配送费/优惠展示及订单修改地址、修改配送时间的校验规则。\n\n## 2. 本次调整目标\n\n- 【修改】**总管理后台**（`小镇管理 → 一口价活动`）：沿用现有必填字段「一口价配送半径（须大于 0）」，更新说明文案为免配送费半径。\n- 【修改】**可下单范围与时间分段校验**：最大可下单上限改由商家自定义配送区域（优先）或小镇外卖配送半径（固定 / 时间分段）控制，按预计送出时间（立即 / 预约）核验，不在范围内不可下单；预约单修改配送时间需重新核对配送半径（商家已画圈优先用门店区域），不在范围内不可修改。\n- 【新增】**超距配送费计费与优惠**：半径内免运费（0 元），超出部分不足 1 公里向上取整按 1 公里计，统一按小镇【超过基础配送距离增加】单价加价；小镇配送与商家自配送均参与；超距不叠加恶劣天气/节假日补贴，小镇配送可用运费补贴或运费券（二选一、补贴优先），满免/满减运费不可用；到店自取免配送费。\n- 【新增】**用户端确认订单页改造与旧版兼容**：新增配送费行（含 `?` 说明弹窗）、运费补贴与运费券展示，切换地址实时更新金额；旧版用户端仅限一口价配送半径内下单，并明确旧版查看/修改新版超距订单的兼容口径。\n- 【修改】**订单「更多 → 修改信息」改地址校验**：开启实际距离按实际距离测距；新地址须在配送范围内且扣除一口价配送半径后重算的超距配送费原价**小于等于**原订单超距配送费原价（优惠抵扣前）方可修改（改近不退差价），高于原价或超范围均不可修改。\n- 【新增】**收益归属**：用户实付的一口价超距配送费按履约方归属——**小镇配送订单计入小镇收益，商家自配送订单计入商家收益**。\n\n## 3. 功能需求\n\n### 3.1 菜单与页面分工\n\n| 端 | 页面 / 入口 | 业务职责 | 变更 |\n| --- | --- | --- | --- |\n| 总管理后台 | 小镇管理 → 一口价活动 | 沿用必填项「一口价配送半径（\u003e 0）」，调整语义与说明文案 | 【修改】 |\n| 小镇外卖用户端（安卓 / 微信 / 支付宝；快手仍关闭） | 一口价列表 / 下单选址页 | 超出配送范围按商家自定义区域 / 小镇配送半径（含时间分段）判定 | 【修改】 |\n| 小镇外卖用户端 | 一口价确认订单页 | 新增配送费行（含 `?` 说明弹窗）、运费补贴、运费券展示及切换地址重算；提交按预计送出时间核验范围 | 【新增/修改】 |\n| 小镇外卖用户端 | 订单详情 → 更多 → 修改信息 | 改地址校验范围与超距配送费原价（新地址须 ≤ 原订单超距配送费原价，降费不退差价）；高于原价或超范围的地址统一归入「超出配送范围」不可选，页面不展示配送费信息 | 【修改】 |\n| 小镇外卖用户端 | 订单详情 → 修改配送时间 | 预约单修改送出时间时（仅复用小镇半径时）按新时间重核配送半径，超范围禁止修改；商家已画圈优先用门店区域 | 【新增】 |\n| 商家 APP / 骑手 APP / 小镇运营商端 | 既有履约与结算 | 商家自配送同步参与超距加价；超 20 公里维持现网「用户可下单、商家接不了单」；用户实付超距配送费按履约方分别计入小镇收益（小镇配送）或商家收益（商家自配送） | 【原有/联动】 |\n\n---\n\n### 3.2 总管理后台｜小镇管理 → 一口价活动\n\n- **字段与校验**【原有/复用】：「一口价配送半径」为必填项，数值必须大于 `0`（不允许留空、填 `0` 或负数）。\n- **说明文案**【修改】：`半径内收货地址免配送费；超过该半径（且在商家可配送范围内）按小镇「超过基础配送距离增加」标准收取超距配送费（不足1公里按1公里计）；可以输入小数点后1位数值`\n- **生效范围**：修改保存后对新订单生效，不影响已下单订单。\n- **关联小镇配置**：\n  - 超距单价统一读取小镇外卖配送设置【超过基础配送距离增加】（固定价格、时间分段价格、距离分段价格三种方式下均为全局单一字段、不区分时段）；该值为 `0.00` 时超距加价为 `0.00` 元（具体前端免运费展示见 3.3 节与 3.4.1 节）。\n  - 测距随小镇配置：开启实际距离按实际导航距离计算，未开启按直线距离计算。\n  - **免运费覆盖边界**：仅在**商家未设置自定义配送区域**，且一口价配送半径 ≥ 小镇当前时段生效配送半径时，可配送范围内全部免运费；若商家已设置自定义配送区域，则以画圈区域为可配送边界，画圈内距离 ≤ 一口价配送半径免运费，画圈内距离 \u003e 一口价配送半径仍按超距公式加价。\n\n---\n\n### 3.3 小镇外卖用户端｜配送范围与时间分段校验\n\n1. **最大可下单上限优先级**（外卖配送订单）：\n   - 商家已设自定义配送区域 → 按商家自定义区域判断；\n   - 否则按小镇固定半径或时间分段半径判断（时间分段按预计送出时间匹配：立即配送取下单时间，预约配送取所选预约送出时间）。\n2. **下单选址页展示与拦截**：\n   - 顶部提示文案：`一口价商品的免费配送半径：X 公里`（`X` 取当前小镇一口价配送半径）；\n   - 可选收货地址列表不展示实际距离：计算出的超距配送费原价 `= 0`（含在免费配送半径内，或小镇超距单价为 `0.00` 元）的地址统一展示 `免运费`；超距配送费原价 `\u003e 0` 的地址仅展示 `超距离 ￥*.**`（如 `超距离 ￥1.00`），不出现 `超距离 ￥0.00`；\n   - 收货地址不在对应时段生效配送半径内，不可下单；选址页归入「`超出配送范围`」置灰不可选（不展示实际距离）；\n   - 确认订单页停留跨时段或预约时间对应的半径不含当前地址时，点击提交订单弹窗拦截：`你的收货地址不在配送范围`。\n3. **特殊边界**：\n   - 到店自取不校验配送半径；\n   - 超 20 公里维持现网「用户可下单、商家接不了单」机制不动（20 公里测距口径随小镇配置：开启实际距离按实际导航距离计算，未开启按直线距离计算；本次不新增用户端 20 公里下单拦截）。\n\n---\n\n### 3.4 小镇外卖用户端｜确认订单页计费与优惠\n\n#### 3.4.1 超距配送费计算与展示\n\n- **计费规则**：\n  - **到店自取**：不收配送费，页面不展示配送费字段；\n  - **外卖配送（小镇配送 / 商家自配送）**：\n    - **在免费配送半径内**：免配送费（`¥0.00`）；\n    - **超出免费配送半径**：按超出公里数加收超距配送费，**每超出 1 公里加收小镇【超过基础配送距离增加】对应的金额，不足 1 公里按 1 公里算**（若小镇超距单价配置为 `0.00` 元，则不收费，仍为 `¥0.00`）。\n  - **举例**：假设一口价免费配送半径为 3 公里、小镇超距单价为 1 元/公里：\n    - 距离 3 公里以内（含 3 公里）：配送费 `0` 元；\n    - 距离 3.2 公里（超出 0.2 公里，不足 1 公里按 1 公里算）：配送费 `1` 元；\n    - 距离 5 公里（超出 2 公里）：配送费 `2` 元。\n- **页面展示**【新增】（按计算出的**超距配送费原价**区分，不再仅按是否超出半径区分）：\n\n| 场景 | 配送费行展示 | 优惠区表现 |\n| --- | --- | --- |\n| 到店自取 | 不展示配送费字段 | 不展示运费补贴与运费券 |\n| 配送费原价为 `0` 元（在免费半径内，或小镇超距单价为 `0.00` 元） | `配送费 ?` + `活动免配送费` / `¥0.00` | 不展示运费补贴与运费券 |\n| 超距无优惠（超距配送费原价 `\u003e 0`） | `配送费 ?` / `¥X.XX`（不展示「超出活动配送范围」文案） | 小镇配送按现网逻辑展示 `运 运费券` 入口；商家自配送不展示 |\n| 超距命中运费补贴（仅小镇配送且原价 `\u003e 0`） | `配送费 ?` / 划线原价 + 实付；配送费下方按现网配送费补贴样式展示 `活动抵扣X.XX元` | 自动抵扣，同单不再使用运费券（持有运费券时按现网展示 `运 运费券` `暂无可用`） |\n| 超距使用运费券（仅小镇配送且原价 `\u003e 0`） | `配送费 ?` / 划线原价 + 实付（不展示「超出活动配送范围」文案） | 保持现网运费券使用逻辑与展示样式：`运 运费券` 行支持默认最优/手动选改或取消，选中展示 `-￥X.XX` 及下方提示 `抵扣金额不超过运费` |\n\n- **配送费 `?` 说明弹窗**【新增】：\n  - 标题：`一口价配送费说明`\n  - 正文（按小镇超距单价分态展示）：\n    - 当小镇超距单价大于 `0` 元：\n      1. `1. 收货地址在 X 公里内免收配送费；`\n      2. `2. 超出 X 公里后，超出部分每公里加收 Y 元（不足 1 公里按 1 公里计算）；`\n      3. `3. 超距配送费不叠加恶劣天气及节假日补贴，小镇配送订单可使用运费补贴或运费券抵扣。`\n    - 当小镇超距单价为 `0.00` 元：`当前小镇一口价活动可配送范围内免收配送费。`（不展示「每公里加收 0 元」及超距优惠条款）\n  - 按钮：`我知道了`\n- **重算与合计**：切换收货地址或配送方式时实时更新配送费、优惠及实付总额（商品一口价 + 配送费实付）。\n\n#### 3.4.2 补贴与运费优惠规则\n\n| 项目 | 一口价超距订单规则 |\n| --- | --- |\n| 恶劣天气补贴 / 节假日补贴 | **不可用（不叠加）** |\n| 运费补贴 / 运费券 | **可用**（仅限小镇配送且超距配送费原价 `\u003e 0` 时；**商家自配送不可用**）；同单二选一，运费补贴优先于运费券；运费补贴保持现网展示样式（配送费下方展示 `活动抵扣X.XX元`），运费券保持现有使用逻辑与展示样式 |\n| 满多少免运费 / 门店满减运费 / 小镇满减运费 | **不可用** |\n\n---\n\n### 3.5 小镇外卖用户端｜订单修改地址与修改配送时间\n\n#### 3.5.1 订单详情「更多 → 修改信息」修改收货地址\n\n- **前提**：一口价外卖订单处于允许修改信息状态且剩余可修改次数 `\u003e 0`。\n- **页面结构（沿用现网「修改信息」样式）**：顶部提示 `该订单信息可修改N次，请仔细确认！`，正文仅展示「当前使用地址信息」「可选收货地址」「超出配送范围」三块，**不新增额外分组，页面不展示配送费及距离信息**；底部提供「新增地址」「确认修改」按钮。\n- **判定逻辑**：\n  1. **测距**：若小镇开启实际距离，须按**实际距离**计算（未开启按直线距离）；\n  2. **范围与配送费双重校验**：新地址须同时满足① 在原订单预计送出时间对应的配送范围内（商家已设画圈区域时优先用门店区域）；② 将新地址距离扣除原订单下单时的一口价配送半径后，剩余超距部分按原下单超距单价算出的配送费原价（优惠抵扣前）**≤ 原订单超距配送费原价（优惠抵扣前）**；\n  3. **分组归属**：同时满足两项条件的地址归入「`可选收货地址`」可点选修改；**只要超出配送范围或重算配送费原价高于原订单超距配送费原价，均统一归入「`超出配送范围`」置灰不可选**。\n  4. **降费差价与用券口径**：修改到超距配送费原价更低的收货地址时，**不退还运费差价，维持原订单实付金额与原结算口径不变**；原单已核销的运费补贴/运费券不退回、不重算；后续若发生全额退款，仍按原实付金额退还。\n- **交互取舍说明**：为沿用现网「修改信息」页面结构、不新增分组与费用展示，新地址在配送范围内但重算超距配送费原价高于原订单时，**刻意统一归入「超出配送范围」置灰不可选**，不拆分新栏目、不在地址卡片展示金额差异（研发与测试按此口径验收，不视为交互缺陷）。\n\n#### 3.5.2 订单详情修改配送时间\n\n- **前提**：一口价预约订单在推送骑手端前，经订单详情（订单状态卡片与商家卡片之间）入口「`如果需要修改预约订单的配送时间，点此修改`」进入「修改配送时间」页。\n- **页面与选项**：顶部提示 `该订单信息可修改1次，请仔细确认`，提供「**立即配送**」与「**预约配送**（选择时间）」两种配送时间二选一，下方提供「**确认修改**」按钮。\n- **判定逻辑**：\n  1. **门店画圈区域优先**：若该商家已设置画圈自定义配送区域，**优先使用门店画圈区域，不按照小镇配送半径规则处理**；\n  2. **复用小镇配送半径时**：按修改后的预计送出时间（改「立即配送」取当前时间，改「预约配送」取所选预约时间点）重新核对小镇生效配送半径（开启实际距离按实际距离计算）：\n     - **超出半径 → 不允许修改**：点击「确认修改」弹出居中模态弹窗（样式与提交订单页拦截弹窗一致）——标题 `提示`、正文 `该配送时间下你的收货地址将超出配送范围，请选择其他时间`、按钮 `确定`；点击「确定」关闭弹窗，停留当前页，可换其他时间重试；\n     - **未超出半径 → 修改成功**：订单按新的预计送出时间流转（因超距单价为全局单一字段、不随时间段变化，修改配送时间后配送费保持原订单不变）。\n\n---\n\n### 3.6 收益归属、退款与旧版兼容\n\n- **收益归属**：用户实付的一口价超距配送费按履约方归属——**小镇配送订单计入小镇收益，商家自配送订单计入商家收益**。\n- **退款与改址差价规则**：\n  - 全额退款时按原订单实付金额原路退还配送费；部分退款不退配送费；\n  - 改地址导致新地址超距配送费原价低于原订单时，不退差价，原补贴/运费券不退回、不重算。\n- **旧版用户端兼容**：\n  - **下单限制**：未升级的旧版用户端仅允许在「一口价配送半径」内下单，超出半径按原逻辑拦截，不放开超距加价；\n  - **跨版本查看与改址**：新版用户端下完带超距配送费的订单后，在旧版用户端打开订单详情可正常展示接口返回的实付配送费金额；在旧版进入「修改信息」改地址时，直接沿用服务端返回的「可选收货地址 / 超出配送范围」双分组结果（执行新校验规则），无需旧版发版即可兼容。\n\n---\n\n## 4. 待确认事项\n\n| 编号 | 待确认项 | 说明 |\n| --- | --- | --- |\n| 1 | 运营商端联动提示 | 运营商端【超过基础配送距离增加】字段旁是否同步补充一句提示「同时用于一口价超距加价」 |\n| 2 | 开发与上线状态 | 当前为 V1.0 本地评审稿，正式开发与上线时间待确认 |\n"</script>
 <script>
 const embeddedPrdMarkdown = JSON.parse(document.getElementById('prd-markdown-source').textContent || '""');
 
 const reviewData = {
  title: '一口价配送半径与超距计费',
- version: 'V1.0（2026-12-07 本地评审稿）',
+ version: 'V1.0（2026-12-09 修订 · 本地评审稿）',
  documentMarkdown: embeddedPrdMarkdown,
  ends: [
   { id: 'admin', name: '总管理后台', device: 'desktop' },
@@ -461,7 +469,7 @@ const reviewData = {
    title: '3.4.1 确认订单页超距配送费计算与说明弹窗',
    summary: '确认订单页新增配送费行与说明弹窗；半径内 0 元，超出部分不足 1 公里向上取整按 1 公里加价。',
    common: {
-    markdown: '- **计费**：到店自取不收配送费且不展示配送费字段；外卖配送（小镇配送 / 商家自配送）在免费配送半径内 `¥0.00`，超出部分按每公里加收小镇超距单价（不足 1 公里按 1 公里算；单价为 `0.00` 元时不收费）。例：3 公里内 0 元、每超 1 公里 1 元，3.2 公里收 1 元、5 公里收 2 元。\n- **展示**：到店自取不展示配送费行与优惠区；外卖配送在免费半径内**或小镇超距单价为 `0.00` 元时**统一按免运态展示 `活动免配送费 ¥0.00`（不透出补贴/运费券）；仅超距费原价 `> 0` 时展示 `超出活动配送范围` 与金额，切换地址实时重算。\n- **说明弹窗**：点击 `?` 弹出「`一口价配送费说明`」；当超距单价大于 `0` 元时动态带入半径 X 公里与加价 Y 元，当超距单价为 `0.00` 元时仅展示「`当前小镇一口价活动可配送范围内免收配送费。`」。'
+    markdown: '- **计费**：到店自取不收配送费且不展示配送费字段；外卖配送（小镇配送 / 商家自配送）在免费配送半径内 `¥0.00`，超出部分按每公里加收小镇超距单价（不足 1 公里按 1 公里算；单价为 `0.00` 元时不收费）。例：3 公里内 0 元、每超 1 公里 1 元，3.2 公里收 1 元、5 公里收 2 元。\n- **展示**：到店自取不展示配送费行与优惠区；外卖配送在免费半径内**或小镇超距单价为 `0.00` 元时**统一按免运态展示 `活动免配送费 ¥0.00`（不透出补贴/运费券）；超距费原价 `> 0` 时直接展示 `配送费 ?` 与金额（不展示「超出活动配送范围」文案）；若命中配送补贴，配送费下方按现网配送费补贴样式展示 `活动抵扣X.XX元`（划线原价 + 实付）；运费券保持现网使用逻辑与展示样式（`运 运费券`），切换地址实时重算。\n- **说明弹窗**：点击 `?` 弹出「`一口价配送费说明`」；当超距单价大于 `0` 元时动态带入半径 X 公里与加价 Y 元，当超距单价为 `0.00` 元时仅展示「`当前小镇一口价活动可配送范围内免收配送费。`」。'
    }
   },
   {
@@ -472,7 +480,7 @@ const reviewData = {
    title: '3.4.2 超距附加补贴与运费优惠边界',
    summary: '超距不叠加恶劣天气/节假日补贴；小镇配送可用运费补贴或运费券（二选一），商家自配送不可用。',
    common: {
-    markdown: '| 项目 | 一口价超距订单规则（超距配送费原价 > 0） |\n| --- | --- |\n| 恶劣天气 / 节假日补贴 | **不可用（不叠加）** |\n| 运费补贴 / 运费券 | **可用**（仅限小镇配送；**商家自配送不可用**）；同单二选一，运费补贴优先 |\n| 满免 / 门店满减 / 小镇满减运费 | **不可用** |'
+    markdown: '| 项目 | 一口价超距订单规则（超距配送费原价 > 0） |\n| --- | --- |\n| 恶劣天气 / 节假日补贴 | **不可用（不叠加）** |\n| 运费补贴 / 运费券 | **可用**（仅限小镇配送；**商家自配送不可用**）；同单二选一，运费补贴优先；运费补贴保持现网展示样式（配送费下方展示 `活动抵扣X.XX元`），运费券保持现有使用逻辑与展示样式 |\n| 满免 / 门店满减 / 小镇满减运费 | **不可用** |'
    }
   },
   {
@@ -571,7 +579,9 @@ let mob = {
   snapExtraPrice: 1.0,
   snapOrigFee: 2.0,
   snapPaidFee: 1.0,
-  snapDiscountText: '运费补贴减 ¥1.00',
+  snapDiscountType: 'subsidy',
+  snapDiscountAmt: 1.0,
+  snapDiscountText: '活动抵扣1.00元',
   snapDeliveryParty: 'town',
   goodsPrice: 9.9
  }
@@ -791,20 +801,27 @@ const pageMarkup = {
    } else if (pricing.origFee === 0) {
     feeBlock = `<div class="m-fee-row"><div class="m-fee-left"><span>配送费</span><button type="button" class="m-qbtn" data-action="openModal" data-val="fee-rule" title="查看说明">?</button><span class="m-tag-free">活动免配送费</span></div><div class="m-fee-right"><b>¥0.00</b></div></div>`;
    } else if (pricing.discountType === 'subsidy') {
-    feeBlock = `<div class="m-fee-row" style="border-bottom:0;padding-bottom:6px"><div class="m-fee-left"><span>配送费</span><button type="button" class="m-qbtn" data-action="openModal" data-val="fee-rule" title="查看说明">?</button><span class="m-tag-over">超出活动配送范围</span></div><div class="m-fee-right"><s>¥${fmtMoney(pricing.origFee)}</s><b>¥${fmtMoney(pricing.paidFee)}</b></div></div><div class="m-sub-tip">配送补贴已减¥${fmtMoney(pricing.discount)}</div>`;
+    feeBlock = `<div class="m-fee-wrap"><div class="m-fee-row"><div class="m-fee-left"><span>配送费</span><button type="button" class="m-qbtn" data-action="openModal" data-val="fee-rule" title="查看说明">?</button></div><div class="m-fee-right"><s>¥${fmtMoney(pricing.origFee)}</s><b>¥${fmtMoney(pricing.paidFee)}</b></div></div><div class="m-act-discount">活动抵扣${fmtMoney(pricing.discount)}元</div></div>`;
    } else if (pricing.discountType === 'coupon') {
-    feeBlock = `<div class="m-fee-row"><div class="m-fee-left"><span>配送费</span><button type="button" class="m-qbtn" data-action="openModal" data-val="fee-rule" title="查看说明">?</button><span class="m-tag-over">超出活动配送范围</span></div><div class="m-fee-right"><s>¥${fmtMoney(pricing.origFee)}</s><b>¥${fmtMoney(pricing.paidFee)}</b></div></div>`;
+    feeBlock = `<div class="m-fee-row"><div class="m-fee-left"><span>配送费</span><button type="button" class="m-qbtn" data-action="openModal" data-val="fee-rule" title="查看说明">?</button></div><div class="m-fee-right"><s>¥${fmtMoney(pricing.origFee)}</s><b>¥${fmtMoney(pricing.paidFee)}</b></div></div>`;
    } else {
-    feeBlock = `<div class="m-fee-row"><div class="m-fee-left"><span>配送费</span><button type="button" class="m-qbtn" data-action="openModal" data-val="fee-rule" title="查看说明">?</button><span class="m-tag-over">超出活动配送范围</span></div><div class="m-fee-right"><b>¥${fmtMoney(pricing.origFee)}</b></div></div>`;
+    feeBlock = `<div class="m-fee-row"><div class="m-fee-left"><span>配送费</span><button type="button" class="m-qbtn" data-action="openModal" data-val="fee-rule" title="查看说明">?</button></div><div class="m-fee-right"><b>¥${fmtMoney(pricing.origFee)}</b></div></div>`;
    }
 
    let couponRow = '';
-   if (isDelivery && !mob.oldClient && pricing.origFee > 0 && mob.deliveryParty === 'town' && pricing.discountType !== 'subsidy') {
-    const cp = COUPONS.find(c => c.id === mob.couponId);
-    couponRow = `<div class="m-coupon-row" data-action="openModal" data-val="coupon-sheet">
-     <div class="m-coupon-left"><span class="m-cbadge">券</span><span>运费券</span></div>
-     <div class="m-coupon-val ${cp ? '' : 'none'}">${cp ? '-¥' + fmtMoney(Math.min(pricing.origFee, cp.amount)) + ' ›' : COUPONS.length + '张可用 ›'}</div>
-    </div>`;
+   if (isDelivery && !mob.oldClient && pricing.origFee > 0 && mob.deliveryParty === 'town') {
+    if (pricing.discountType === 'subsidy') {
+     couponRow = `<div class="m-coupon-wrap"><div class="m-coupon-row" data-action="toast" data-val="当前订单已享配送费补贴，运费券暂不可用">
+      <div class="m-coupon-left"><span class="m-cbadge">运</span><span>运费券</span></div>
+      <div class="m-coupon-right"><span class="m-coupon-unused">暂无可用</span><span class="m-coupon-arrow">›</span></div>
+     </div></div>`;
+    } else {
+     const cp = COUPONS.find(c => c.id === mob.couponId);
+     couponRow = `<div class="m-coupon-wrap"><div class="m-coupon-row" data-action="openModal" data-val="coupon-sheet">
+      <div class="m-coupon-left"><span class="m-cbadge">运</span><span>运费券</span></div>
+      <div class="m-coupon-right">${cp ? `<span class="m-coupon-val">-￥${fmtMoney(cp.amount)}</span>` : `<span class="m-coupon-enable">${COUPONS.length}张可用</span>`}<span class="m-coupon-arrow">›</span></div>
+     </div>${cp ? `<div class="m-coupon-tip"><i>!</i><span>抵扣金额不超过运费</span></div>` : ''}</div>`;
+    }
    } else if (isDelivery && !mob.oldClient && pricing.origFee > 0 && mob.deliveryParty === 'self') {
     couponRow = `<div class="m-weather-note">商家自配送订单不可使用运费补贴与运费券</div>`;
    }
@@ -933,7 +950,7 @@ const pageMarkup = {
       <div class="m-shop-head"><div class="m-shop-name"><span class="m-shop-logo">百</span>百年炒菜</div><span class="m-deliv-badge">${o.orderType === 'pickup' ? '到店自取' : o.snapDeliveryParty === 'self' ? '商家配送' : '小镇配送'}</span></div>
       <div class="m-goods"><div class="m-goods-img">🥘</div><div class="m-goods-info"><div class="m-goods-title">招牌土豆牛肉盖饭</div><div class="m-goods-meta">×1</div></div><div class="m-goods-price"><b>¥${fmtMoney(o.goodsPrice)}</b></div></div>
       <div class="m-fee-row"><div class="m-fee-left"><span>打包费</span></div><div class="m-fee-right"><b>¥0.00</b></div></div>
-      ${o.orderType === 'pickup' ? '' : `<div class="m-fee-row"><div class="m-fee-left"><span>配送费</span>${o.snapDiscountText ? `<span class="m-tag-free">${esc(o.snapDiscountText)}</span>` : ''}</div><div class="m-fee-right">${o.snapOrigFee > o.snapPaidFee ? `<s>¥${fmtMoney(o.snapOrigFee)}</s>` : ''}<b>¥${fmtMoney(o.snapPaidFee)}</b></div></div>`}
+      ${o.orderType === 'pickup' ? '' : o.snapDiscountType === 'subsidy' ? `<div class="m-fee-wrap"><div class="m-fee-row"><div class="m-fee-left"><span>配送费</span></div><div class="m-fee-right">${o.snapOrigFee > o.snapPaidFee ? `<s>¥${fmtMoney(o.snapOrigFee)}</s>` : ''}<b>¥${fmtMoney(o.snapPaidFee)}</b></div></div><div class="m-act-discount">活动抵扣${fmtMoney(o.snapDiscountAmt)}元</div></div>` : `<div class="m-fee-row"><div class="m-fee-left"><span>配送费</span></div><div class="m-fee-right">${o.snapOrigFee > o.snapPaidFee ? `<s>¥${fmtMoney(o.snapOrigFee)}</s>` : ''}<b>¥${fmtMoney(o.snapPaidFee)}</b></div></div>${o.snapDiscountType === 'coupon' ? `<div class="m-coupon-wrap"><div class="m-coupon-row" style="cursor:default"><div class="m-coupon-left"><span class="m-cbadge">运</span><span>运费券</span></div><div class="m-coupon-right"><span class="m-coupon-val">-￥${fmtMoney(o.snapDiscountAmt)}</span></div></div></div>` : ''}`}
       <div class="m-subtotal"><span>实付</span><b>¥${fmtMoney(o.goodsPrice + o.snapPaidFee)}</b></div>
       <div class="m-snap-box">${o.orderType === 'pickup' ? '<b>下单快照：</b><br>到店自取订单，不校验配送半径，无配送费' : `<b>下单快照（用于改址校验与结算）：</b><br>一口价半径 ${o.snapFpRadius}km · 超距单价 ¥${fmtMoney(o.snapExtraPrice)}/km · 配送费原价 ¥${fmtMoney(o.snapOrigFee)} · 实付配送费 ¥${fmtMoney(o.snapPaidFee)} 计入${o.snapDeliveryParty === 'self' ? '商家收益' : '小镇收益'}`}</div>
      </div>
@@ -1164,7 +1181,9 @@ const appActions = {
    snapExtraPrice: cfg.extraPrice,
    snapOrigFee: pr.origFee,
    snapPaidFee: pr.paidFee,
-   snapDiscountText: pr.discountType === 'subsidy' ? `运费补贴减 ¥${fmtMoney(pr.discount)}` : pr.discountType === 'coupon' ? `运费券减 ¥${fmtMoney(pr.discount)}` : '',
+   snapDiscountType: pr.discountType,
+   snapDiscountAmt: pr.discount,
+   snapDiscountText: pr.discountType === 'subsidy' ? `活动抵扣${fmtMoney(pr.discount)}元` : pr.discountType === 'coupon' ? `运费券 -￥${fmtMoney(pr.discount)}` : '',
    snapDeliveryParty: mob.deliveryParty,
    goodsPrice: pr.goodsPrice
   };
