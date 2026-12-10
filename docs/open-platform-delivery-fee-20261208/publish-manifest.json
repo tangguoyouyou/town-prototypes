@@ -1,19 +1,19 @@
 {
-  "name": "开放平台服务商独立配送费规则",
-  "source_identity": "开放平台服务商独立配送费规则_2026-12-08",
-  "source_archive": "2026年需求文档/开放平台服务商独立配送费规则_2026-12-08/",
-  "slug": "open-platform-delivery-fee-20261208",
-  "version": "V1.2（评审修订稿）",
-  "mode": "read-only",
-  "built_at": "2026-12-09 12:04:05+08:00",
-  "url": "https://tangguoyouyou.github.io/town-prototypes/open-platform-delivery-fee-20261208/",
-  "files_sha256": {
-    "index.html": "6ec8bb8672c43fee8f3b47d1d60dc76211b22704dc8c09cd456a930e55ffafc1",
-    "开放平台服务商独立配送费规则_PRD_V1.2.md": "6ad29db7aebd3736efe7636a887ef46cd7deeefd05c654df9acd0d759b90dd8a",
-    "README.md": "691383d4c033f755ca8d53ba0318e67ab1fb02bae274e0aad15dc4a5cded015d"
-  },
-  "source_files_sha256": {
-    "开放平台服务商独立配送费规则_PRD_V1.2.md": "6ad29db7aebd3736efe7636a887ef46cd7deeefd05c654df9acd0d759b90dd8a",
-    "开放平台服务商独立配送费规则_联动评审.html": "6ec8bb8672c43fee8f3b47d1d60dc76211b22704dc8c09cd456a930e55ffafc1"
-  }
+    "name":  "开放平台服务商独立配送费规则",
+    "source_identity":  "开放平台服务商独立配送费规则_2026-12-08",
+    "source_archive":  "2026年需求文档/开放平台服务商独立配送费规则_2026-12-08/",
+    "slug":  "open-platform-delivery-fee-20261208",
+    "version":  "V1.3（2026-12-10 研发评审修订稿）",
+    "mode":  "read-only",
+    "built_at":  "2026-12-10 11:37:37+08:00",
+    "url":  "https://tangguoyouyou.github.io/town-prototypes/open-platform-delivery-fee-20261208/",
+    "files_sha256":  {
+                         "index.html":  "f1e80b674f0f222b523b7741ed5e9416613ae256473646b16d4753de9bc0e8d0",
+                         "开放平台服务商独立配送费规则_PRD_V1.3.md":  "6a7fa50ee1e75982c8ba3335d2e0e7acf072b645cc3f742698b0d53fe3d93794",
+                         "README.md":  "e068dfc5e18a86a31ba742a27dd466974935fa4cd2894cf30b23c3d674784369"
+                     },
+    "source_files_sha256":  {
+                                "开放平台服务商独立配送费规则_PRD_V1.3.md":  "6a7fa50ee1e75982c8ba3335d2e0e7acf072b645cc3f742698b0d53fe3d93794",
+                                "开放平台服务商独立配送费规则_联动评审.html":  "f1e80b674f0f222b523b7741ed5e9416613ae256473646b16d4753de9bc0e8d0"
+                            }
 }
