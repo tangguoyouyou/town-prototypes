@@ -5,15 +5,15 @@
     "slug":  "open-platform-delivery-fee-20261208",
     "version":  "V1.3（2026-12-10 研发评审修订稿）",
     "mode":  "read-only",
-    "built_at":  "2026-12-10 11:37:37+08:00",
+    "built_at":  "2026-12-10 14:47:56+08:00",
     "url":  "https://tangguoyouyou.github.io/town-prototypes/open-platform-delivery-fee-20261208/",
     "files_sha256":  {
-                         "index.html":  "f1e80b674f0f222b523b7741ed5e9416613ae256473646b16d4753de9bc0e8d0",
-                         "开放平台服务商独立配送费规则_PRD_V1.3.md":  "6a7fa50ee1e75982c8ba3335d2e0e7acf072b645cc3f742698b0d53fe3d93794",
+                         "index.html":  "357fddceb159e07665ac7f39265566e2f5456f94e421834aedaf31fb9a8c5e3c",
+                         "开放平台服务商独立配送费规则_PRD_V1.3.md":  "656f8dd48cd6deb982d698bb4ac1a47ec580d347f8d9d91e68697f281ab5cead",
                          "README.md":  "e068dfc5e18a86a31ba742a27dd466974935fa4cd2894cf30b23c3d674784369"
                      },
     "source_files_sha256":  {
-                                "开放平台服务商独立配送费规则_PRD_V1.3.md":  "6a7fa50ee1e75982c8ba3335d2e0e7acf072b645cc3f742698b0d53fe3d93794",
-                                "开放平台服务商独立配送费规则_联动评审.html":  "f1e80b674f0f222b523b7741ed5e9416613ae256473646b16d4753de9bc0e8d0"
+                                "开放平台服务商独立配送费规则_PRD_V1.3.md":  "656f8dd48cd6deb982d698bb4ac1a47ec580d347f8d9d91e68697f281ab5cead",
+                                "开放平台服务商独立配送费规则_联动评审.html":  "357fddceb159e07665ac7f39265566e2f5456f94e421834aedaf31fb9a8c5e3c"
                             }
 }
