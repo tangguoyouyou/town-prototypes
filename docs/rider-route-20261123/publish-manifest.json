@@ -6,18 +6,18 @@
   "mode": "read-only",
   "slug": "rider-route-20261123",
   "files_sha256": {
-    "index.html": "675d3c58a7a2fdfc2abb494313f97abb98987fe17cf9373c3be89da56498e922",
-    "骑手外卖多单路线规划_联动评审.html": "675d3c58a7a2fdfc2abb494313f97abb98987fe17cf9373c3be89da56498e922",
-    "骑手外卖多单路线规划_PRD_V1.3.md": "298e8b77f22dd514cb4a5451b195776eaa7776170b7dc4c3a274b03ee5584d4f"
+    "index.html": "749ba3a904e51369166201c428d35bc64fbfb325684b410bae183d50d79cf8f4",
+    "骑手外卖多单路线规划_联动评审.html": "749ba3a904e51369166201c428d35bc64fbfb325684b410bae183d50d79cf8f4",
+    "骑手外卖多单路线规划_PRD_V1.3.md": "9ecc8a17355866864080bba95a569b4e748d8ca17454dfd10e15ccaa280fc53c"
   },
   "source_files_sha256": {
-    "需求源.json": "fbcbf2d57a05d9556e9b71a89a6c215a76f3068e5b2b5574bff1077b45e291ef",
+    "需求源.json": "f848b9dbbf04d22a706d871b90c8c241ee24ef0f7492f7ccbc300bd489cb6a6a",
     "评审模板.html": "0c7b9b5556aa3e1478e8faf96ad3a775ba754f1520d6963280f854670727e5f3",
     "原型样式.css": "ef9b22bde675f1b3f359f70f338d1f3d2b6d12694ff259031453a37049e3e728",
     "骑手界面样式.css": "cbbb10670430eec0d933b2b83f464507c0d0018cd675eead4ac2d094a786a8a1",
     "后台规划记录.css": "08b8e5e264a50e5300ed1f99179b52f646dd9f581fade7edf960131975343022",
     "公共配置样式.css": "b53f15b94892f9de35771911d096b8289f91488e41cef6f7435a8b89c64d254a",
-    "原型业务.js": "db856cc81c5692c08fd947f4a0e5e4e7d3791ed6e33cb6d7cbd295c864b4d615",
+    "原型业务.js": "3150a20eae474e71645fba56cb95594f85326d0963376c63125b3a01886b7e1c",
     "后台规划记录.js": "7a9e9ae2eb44121ed267836d163d204e6ee2b04b7693af84be6bf6003aa9dbda",
     "公共配置业务.js": "421a7a1f453adef94ff502a37d41d2ae27c3eea8effd1917bbfa7365c82847d5",
     "assets/reference/智能客服_现有UI橙色.png": "b41b74f56585e34ff89f30ded5e06d754887dc82d2486d10613bb3dc60496d35",
